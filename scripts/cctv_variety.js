@@ -1,4 +1,4 @@
-// Ported from cctv_variety.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from cctv_variety.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
@@ -153,7 +153,7 @@
     };
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const first = await fetchCategory(CHANNELS[0][0], 1);
       return {

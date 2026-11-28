@@ -1,4 +1,4 @@
-/// <reference path="../sdk/livedeck-sdk.d.ts" />
+/// <reference path="../sdk/kinodeck-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://www.aipan.me";
@@ -45,7 +45,7 @@
       .filter((it) => Boolean(it.title));
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const data = await fetchApi("/api/movies/list", { page: "1" });
       return { categories: CATEGORIES, featured: mapMovies(data.movies) };

@@ -1,4 +1,4 @@
-// Ported from yiqi.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from yiqi.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.yiqiys.com";
   const UA =
@@ -239,7 +239,7 @@
     return 0;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

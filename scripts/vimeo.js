@@ -1,4 +1,4 @@
-// Ported from vimeo.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from vimeo.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const SITE_URL = "https://vimeo.com";
   const API_URL = "https://api.vimeo.com";
@@ -318,7 +318,7 @@
     return streams;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const config = (payload && payload.config) || {};
       const js = await apiGet(config, "/channels/staffpicks/videos", {

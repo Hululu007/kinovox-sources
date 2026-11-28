@@ -1,4 +1,4 @@
-// Ported from xinjianpian.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from xinjianpian.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://api.ztcgi.com";
   const DEFAULT_IMG_HOST = "https://img.zgbkz.com";
@@ -170,7 +170,7 @@
     return imgHost;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const [imgHost, slideRes] = await Promise.all([

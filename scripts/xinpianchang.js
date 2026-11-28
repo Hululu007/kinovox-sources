@@ -1,4 +1,4 @@
-// Ported from xinpianchang.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from xinpianchang.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const SITE_URL = "https://www.xinpianchang.com";
   const MOD_API = "https://mod-api.xinpianchang.com/mod/api/v2/media";
@@ -188,7 +188,7 @@
     return detail;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const featured = [];
       const seen = Object.create(null);

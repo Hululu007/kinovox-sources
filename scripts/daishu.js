@@ -1,4 +1,4 @@
-// Ported from daishu.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from daishu.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://dsystv.com";
   const UA =
@@ -357,7 +357,7 @@
     return sources;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

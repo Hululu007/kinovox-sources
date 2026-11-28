@@ -1,4 +1,4 @@
-// Ported from duanjubashi.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from duanjubashi.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.duanju84.com";
   const UA =
@@ -245,7 +245,7 @@
     return eps;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const [homeHtml, showFilters] = await Promise.all([

@@ -1,4 +1,4 @@
-// Ported from ppnix.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from ppnix.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.ppnix.com";
   const UA =
@@ -105,7 +105,7 @@
     return items;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/cn/");

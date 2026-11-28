@@ -1,4 +1,4 @@
-// Ported from uvod.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from uvod.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_API = "https://api-h5.uvod.tv";
   const DEFAULT_WEB = "https://www.uvod.tv";
@@ -219,7 +219,7 @@
     return out;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const results = await Promise.all([

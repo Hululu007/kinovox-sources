@@ -1,4 +1,4 @@
-// Ported from yy6080.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from yy6080.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.yy8060.cc";
   const UA =
@@ -305,7 +305,7 @@
     return sources;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

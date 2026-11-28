@@ -1,4 +1,4 @@
-// Ported from acfun.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from acfun.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const SITE_URL = "https://www.acfun.cn";
   const UA =
@@ -203,7 +203,7 @@
     return streams;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const html = await fetchHtml(SITE_URL + "/bangumilist?pageNum=1");
       const featured = parseBangumiList(html, "anime");

@@ -1,4 +1,4 @@
-// Ported from hema.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from hema.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.kuaikaw.cn";
   const UA =
@@ -102,7 +102,7 @@
     return String(v.mp4 || v.mp4720p || v.vodMp4Url || "").trim();
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

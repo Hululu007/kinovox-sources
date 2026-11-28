@@ -1,4 +1,4 @@
-// Ported from weishi.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from weishi.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://weishitv.xyz";
   const UA =
@@ -172,7 +172,7 @@
     return maxPage;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

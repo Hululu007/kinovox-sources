@@ -1,4 +1,4 @@
-// Ported from guazi.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from guazi.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = [
     "https://apinew.uozvr.com",
@@ -341,7 +341,7 @@
     return out;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const data = await requestApi(payload && payload.config, "/App/IndexList/indexList", {
         area: "0",

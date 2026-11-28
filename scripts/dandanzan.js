@@ -1,4 +1,4 @@
-// Ported from dandanzan.py -> LiveDeck script_js (QuickJS Sandbox, mainstream categories only)
+// Ported from dandanzan.py -> KinoDeck script_js (QuickJS Sandbox, mainstream categories only)
 (function () {
   const DEFAULT_HOST = "https://www.dandanzan.club";
   const UA =
@@ -100,7 +100,7 @@
     return items;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

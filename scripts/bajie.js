@@ -1,4 +1,4 @@
-// Ported from bajie.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from bajie.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DOMAIN_CONFIG_URL =
     "http://osstexll.oss-rg-china-mainland.aliyuncs.com/domainPath.json";
@@ -165,7 +165,7 @@
     return out;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const session = await ensureSession(payload && payload.config);
       const [typeResp, recResp] = await Promise.all([

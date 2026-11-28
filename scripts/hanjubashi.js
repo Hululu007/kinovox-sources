@@ -1,4 +1,4 @@
-// Ported from hanjubashi.py -> LiveDeck script_js (QuickJS Sandbox, adult category 20 stripped)
+// Ported from hanjubashi.py -> KinoDeck script_js (QuickJS Sandbox, adult category 20 stripped)
 (function () {
   const DEFAULT_HOST = "https://www.hanju84.cc";
   const BACKUP_HOSTS = [
@@ -386,7 +386,7 @@
     return total;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const res = await resolveHostAndHome(payload && payload.config);
       const dynamicMap = await loadFiltersMap(res.host);

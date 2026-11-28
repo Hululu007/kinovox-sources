@@ -1,4 +1,4 @@
-// Ported from damahou.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from damahou.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://dmhyy.com";
   const UA =
@@ -305,7 +305,7 @@
     return rawSources;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const j = await apiGet(

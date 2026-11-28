@@ -1,4 +1,4 @@
-/// <reference path="../sdk/livedeck-sdk.d.ts" />
+/// <reference path="../sdk/kinodeck-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://quark4k.com";
@@ -45,7 +45,7 @@
     return items;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const payload = await fetchApi("/api/discussions", {
         "filter[tag]": "yingshiziyuan",

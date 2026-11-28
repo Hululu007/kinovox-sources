@@ -1,4 +1,4 @@
-// Ported from hanjuwang.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from hanjuwang.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://dyvip2.cc";
   const UA =
@@ -135,7 +135,7 @@
     return items;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchText(host, "/");

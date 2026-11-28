@@ -1,4 +1,4 @@
-// Ported from oulevod.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from oulevod.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.olevod.com";
   const DEFAULT_API = "https://api.olelive.com";
@@ -269,7 +269,7 @@
     return list;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       let featured = [];

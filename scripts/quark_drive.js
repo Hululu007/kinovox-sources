@@ -1,9 +1,9 @@
-/// <reference path="../sdk/livedeck-sdk.d.ts" />
+/// <reference path="../sdk/kinodeck-sdk.d.ts" />
 
 (function () {
   const cloud = Host.cloud;
   const quark = cloud.quark;
-  const IGNORED_FOLDERS = { _LiveDeck_Temp: true };
+  const IGNORED_FOLDERS = { _KinoDeck_Temp: true };
 
   function isIgnoredFolder(file) {
     if (!file || file.file) return false;
@@ -42,7 +42,7 @@
     });
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home() {
       const { list } = await quark.listFolder("0", 1, 100);
       const rootDirs = [];

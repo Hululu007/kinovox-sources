@@ -1,5 +1,5 @@
 /**
- * LiveDeck VOD & Live Script Plugin SDK (QuickJS Sandbox)
+ * KinoDeck VOD & Live Script Plugin SDK (QuickJS Sandbox)
  */
 
 declare global {
@@ -589,7 +589,7 @@ declare global {
     stripImageHeader?: boolean;
   }
 
-  interface LiveDeckVodPlugin {
+  interface KinoDeckVodPlugin {
     home(payload: { config: Record<string, unknown> }):
       | Promise<{ categories: SdkVodCategory[]; featured: SdkVodItem[] }>
       | { categories: SdkVodCategory[]; featured: SdkVodItem[] };
@@ -647,7 +647,7 @@ declare global {
       | SdkTimedDanmakuComment[];
   }
 
-  var LiveDeckVod: LiveDeckVodPlugin | undefined;
+  var KinoDeckVod: KinoDeckVodPlugin | undefined;
 }
 
 export {};

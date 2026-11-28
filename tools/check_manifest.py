@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 def validate_manifest(path: pathlib.Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema") != "livedeck.manifest/v1":
+    if data.get("schema") != "kinodeck.manifest/v1":
         raise ValueError(f"unexpected schema: {data.get('schema')!r}")
     if not data.get("name") or not isinstance(data.get("items"), list):
         raise ValueError("manifest must declare name and items[]")
@@ -26,7 +26,7 @@ def validate_manifest(path: pathlib.Path) -> dict:
         seen_ids.add(iid)
         if item.get("driver") == "script_js":
             url = (item.get("source") or {}).get("url", "")
-            prefix = "https://raw.githubusercontent.com/unifangg/livedeck-sources/main/"
+            prefix = "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/"
             if url.startswith(prefix):
                 local_file = ROOT / url[len(prefix):]
                 if not local_file.is_file():

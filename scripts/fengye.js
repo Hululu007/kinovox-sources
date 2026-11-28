@@ -1,4 +1,4 @@
-// Ported from fengye.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from fengye.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.fyeys.com";
   const DEFAULT_SIGN_KEY = "cb808529bae6b6be45ecfab29a4889bc";
@@ -213,7 +213,7 @@
     };
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const html = await fetchHtml(cfg.host, "/");

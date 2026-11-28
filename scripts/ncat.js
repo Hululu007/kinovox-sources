@@ -1,4 +1,4 @@
-// Ported from ncat.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from ncat.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = ["https://www.ncat25.com", "https://www.ncat1.app"];
   const UA =
@@ -313,7 +313,7 @@
     return false;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const config = payload && payload.config;
       const host = await ensureHost(config);

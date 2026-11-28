@@ -1,4 +1,4 @@
-// Ported from feiliu.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from feiliu.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.flixflop.com";
   const UA =
@@ -196,7 +196,7 @@
     return eps;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const catsRes = await apiGet(cfg, "/categories");

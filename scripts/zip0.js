@@ -1,4 +1,4 @@
-// Ported from zip0.py -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from zip0.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://zip0.com";
   const UA =
@@ -350,7 +350,7 @@
     };
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const txt = await fetchText(host, host + "/api/danmaku-rooms", 15);

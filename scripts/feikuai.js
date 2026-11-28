@@ -1,4 +1,4 @@
-// Ported from feikuai.js -> LiveDeck script_js (QuickJS Sandbox)
+// Ported from feikuai.js -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = ["https://feikuai.in", "https://feikuai.tv"];
   const UA =
@@ -160,7 +160,7 @@
     return u;
   }
 
-  globalThis.LiveDeckVod = {
+  globalThis.KinoDeckVod = {
     async home(payload) {
       const html = await fetchHtml(payload && payload.config, "/");
       return {
