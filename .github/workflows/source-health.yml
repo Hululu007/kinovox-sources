@@ -2,8 +2,8 @@ name: Daily Source Health Check
 
 on:
   schedule:
-    # Daily at 09:00 UTC+8 (01:00 UTC)
-    - cron: "0 1 * * *"
+    # Daily at 10:00 UTC+8 (02:00 UTC)
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       fail_on_broken:
@@ -11,6 +11,11 @@ on:
         required: false
         type: boolean
         default: true
+      always_notify:
+        description: "Send Telegram notification even if 0 broken sources are detected"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -135,13 +140,77 @@ jobs:
               });
             }
 
+      - name: Send Telegram Bot notification
+        if: always() && env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALWAYS_NOTIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.always_notify }}
+        run: |
+          python3 - <<'PY'
+          import html, json, os, urllib.request
+          report_path = "/tmp/source-health-report.json"
+          if not os.path.exists(report_path):
+              raise SystemExit(0)
+          r = json.load(open(report_path, encoding="utf-8"))
+          s = r["summary"]
+          always = os.environ.get("ALWAYS_NOTIFY", "").lower() == "true"
+          if s["broken"] == 0 and not always:
+              raise SystemExit(0)
+
+          broken = [x for x in r["results"] if x["status"] == "broken"]
+          warned = [x for x in r["results"] if x["status"] == "warn"]
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+
+          header = (
+              f"❌ <b>[KinoDeck 源巡检] 发现 {s['broken']} 个失效源</b>"
+              if s["broken"] > 0
+              else "✅ <b>[KinoDeck 源巡检] 所有主要站源正常</b>"
+          )
+          lines = [
+              header,
+              f"总计 <b>{s['total']}</b> ｜ 正常 <b>{s['ok']}</b> ｜ 警告 <b>{s['warn']}</b> ｜ 失效 <b>{s['broken']}</b> ｜ 跳过 <b>{s['skipped']}</b>",
+          ]
+          if broken:
+              lines.append("")
+              lines.append("<b>失效列表:</b>")
+              for x in broken[:12]:
+                  lines.append(f"• {html.escape(x['name'])} (<code>{html.escape(x['id'])}</code>): {html.escape(x['message'][:90])}")
+              if len(broken) > 12:
+                  lines.append(f"...其余 {len(broken) - 12} 个请查看报告")
+          if warned:
+              lines.append("")
+              lines.append("<b>警告 (空推荐):</b> " + ", ".join(html.escape(x["name"]) for x in warned[:8]))
+          lines.append("")
+          lines.append(f'<a href="{html.escape(run_url)}">查看巡检报告与产物</a>')
+
+          payload = {
+              "chat_id": os.environ["TELEGRAM_CHAT_ID"],
+              "text": "\n".join(lines),
+              "parse_mode": "HTML",
+              "disable_web_page_preview": True,
+          }
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              body = json.loads(resp.read().decode("utf-8"))
+              if not body.get("ok"):
+                  raise RuntimeError(f"Telegram API error: {body}")
+              print("Telegram notification sent ok")
+          PY
+
       - name: Send optional webhook notification
         if: always() && env.NOTIFY_WEBHOOK_URL != ''
         env:
           NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
         run: |
           python3 - <<'PY'
-          import json, os, os, urllib.request
+          import json, os, urllib.request
           r = json.load(open("/tmp/source-health-report.json", encoding="utf-8"))
           s = r["summary"]
           if s["broken"] == 0:
