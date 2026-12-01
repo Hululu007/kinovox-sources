@@ -1,8 +1,7 @@
 // Ported from jaychou123 IMXVOD影视.py -> KinoDeck script_js (QuickJS Sandbox)
 (function () {
   const HOST = "https://imxvod.com";
-  const UA =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const UA = "okhttp/4.12.0";
 
   const CATEGORIES = [
     ["dianying", "电影"],
@@ -229,6 +228,38 @@
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw || ADULT_RE.test(kw)) return { items: [], page: 1, totalPages: 1, hasMore: false };
+      try {
+        const resp = await Host.http.get(
+          HOST + "/index.php/ajax/suggest?mid=1&wd=" + Host.codec.urlEncode(kw) + "&page=" + page,
+          { headers: getHeaders(), insecureTls: true, timeout: 15 }
+        );
+        if (resp && resp.ok) {
+          const json = typeof resp.json === "function" ? resp.json() : JSON.parse(resp.bodyText || resp.body || "{}");
+          const list = Array.isArray(json && json.list) ? json.list : [];
+          if (list.length > 0 || json.code === 1) {
+            const items = [];
+            for (var i = 0; i < list.length; i++) {
+              const row = list[i];
+              if (!row || !row.id) continue;
+              const title = cleanText(row.name || "");
+              if (!title || ADULT_RE.test(title)) continue;
+              items.push({
+                vodId: String(row.id),
+                title: title,
+                poster: absUrl(row.pic),
+                remark: null,
+              });
+            }
+            const totalPages = Math.max(page, parseInt(json.pagecount || 1, 10) || 1);
+            return {
+              items: items,
+              page: page,
+              totalPages: totalPages,
+              hasMore: page < totalPages && list.length > 0,
+            };
+          }
+        }
+      } catch (_) {}
       const html = await fetchHtml(
         "/vodsearch/" + Host.codec.urlEncode(kw) + "----------" + page + "---.html"
       );

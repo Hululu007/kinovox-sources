@@ -45,7 +45,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
