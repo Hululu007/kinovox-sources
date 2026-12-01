@@ -16,11 +16,16 @@ https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/manifest.json
 
 本仓库不单独罗列具体影视站点清单，所有内置源均移植或整理自以下开源社区配置与规则生态，并统一重写为 KinoDeck 协议与沙盒接口：
 
-- **上游配置参考来源**：
-  - [`wliqi495-create/jaychou123` (`yingshi/test1.json`)](https://raw.githubusercontent.com/wliqi495-create/jaychou123/refs/heads/main/yingshi/test1.json)（主要 Python Spider、T4 与部分 CMS 源移植来源）
-  - [`qist/tvbox` (`fty.json`)](https://raw.githubusercontent.com/qist/tvbox/master/fty.json)（TVBox 社区配置参考来源）
-  - [Bright Harbor `tvbox.json`](https://bright-harbor.pages.dev/v1/tvbox.json)（TVBox 社区配置参考来源）
-  - [`fangkuia/XPTV` (`VOD/TV.json`)](https://raw.githubusercontent.com/fangkuia/XPTV/refs/heads/main/VOD/TV.json)（XPTV JavaScript 点播源参考来源）
+### 上游配置参考来源
+
+| 来源仓库 / 项目 | 完整链接 | 说明 |
+| :--- | :--- | :--- |
+| [wliqi495-create/jaychou123](https://github.com/wliqi495-create/jaychou123) | `https://raw.githubusercontent.com/wliqi495-create/jaychou123/refs/heads/main/yingshi/test1.json` | 主要 Python Spider、T4 与部分 CMS 源移植来源 |
+| [qist/tvbox](https://github.com/qist/tvbox) | `https://raw.githubusercontent.com/qist/tvbox/master/fty.json` | TVBox 社区配置参考来源 |
+| [Bright Harbor](https://bright-harbor.pages.dev/) | `https://bright-harbor.pages.dev/v1/tvbox.json` | TVBox 社区配置参考来源 |
+| [fangkuia/XPTV](https://github.com/fangkuia/XPTV) | `https://raw.githubusercontent.com/fangkuia/XPTV/refs/heads/main/VOD/TV.json` | XPTV 点播源配置参考来源 |
+| [Yswag/xptv-extensions](https://github.com/Yswag/xptv-extensions) | `https://github.com/Yswag/xptv-extensions` | XPTV 扩展脚本规则参考来源（由 `fangkuia/XPTV` 配置引用） |
+
 - **移植与重写方式**：
   - 将原本依赖 Python 运行时、本地 HTTP 代理与 `BeautifulSoup` / `PyQuery` 的爬虫规则，重写为无外部依赖的单文件 QuickJS `script_js` 插件（通过 `Host.http`、`Host.html`、`Host.crypto`、`Host.codec` 与 `Host.text` 原生桥接运行）。
   - 保留原有 `drpy` 选择器链路（`Host.html.pdfa` / `pdfh` / `pd`）与标准 `cms` / `t4` 声明式配置，配合 `adRules` 完成 HLS 广告切片净化。
