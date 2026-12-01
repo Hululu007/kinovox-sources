@@ -33,23 +33,28 @@
   ],
   "items": [
     {
-      "id": "hanjudada-js",
-      "name": "韩剧大大",
+      "id": "imxvod-js",
+      "name": "IMX影视",
       "driver": "script_js",
       "capabilities": [
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/hanjudada.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/imxvod.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/hanjudada.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
         "version": "1.0.0"
       },
       "meta": {
         "tags": [
-          "韩剧",
+          "电影",
+          "剧集",
+          "综艺",
+          "动漫",
+          "短剧",
+          "筛选",
           "原生态JS"
         ],
         "geoHint": "CN",
@@ -63,7 +68,47 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": false
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "agedm-js",
+      "name": "AGE动漫",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/agedm.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/agedm.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "动漫",
+          "番剧",
+          "新番",
+          "筛选",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
       },
       "playback": {
         "relay": "auto"
@@ -1832,46 +1877,6 @@
       }
     },
     {
-      "id": "agedm-js",
-      "name": "AGE动漫",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/agedm.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/agedm.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "动漫",
-          "番剧",
-          "新番",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "qisefan-js",
       "name": "七色番动漫",
       "driver": "script_js",
@@ -1922,48 +1927,6 @@
         "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/yiys.js",
         "urls": [
           "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/yiys.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "综艺",
-          "动漫",
-          "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "imxvod-js",
-      "name": "IMX影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/imxvod.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
         "version": "1.0.0"
