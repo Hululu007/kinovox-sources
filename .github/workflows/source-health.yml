@@ -46,6 +46,7 @@ jobs:
           NODE_TLS_REJECT_UNAUTHORIZED: "0"
         run: |
           node tools/check_health.mjs \
+            --classify-geo \
             --json-out /tmp/source-health-report.json \
             --md-out /tmp/source-health-report.md
           python3 - <<'PY'
@@ -55,6 +56,7 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               for k in ("total", "ok", "warn", "broken", "skipped"):
                   out.write(f"{k}_count={s[k]}\n")
+              out.write(f"geo_blocked_count={s.get('geoBlocked', 0)}\n")
           PY
 
       - name: Write GitHub Step Summary
@@ -159,6 +161,7 @@ jobs:
               raise SystemExit(0)
 
           broken = [x for x in r["results"] if x["status"] == "broken"]
+          geo_blocked = [x for x in r["results"] if x["status"] == "geo_blocked"]
           warned = [x for x in r["results"] if x["status"] == "warn"]
           run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
 
@@ -167,9 +170,10 @@ jobs:
               if s["broken"] > 0
               else "✅ <b>[KinoDeck 源巡检] 所有主要站源正常</b>"
           )
+          geo_part = f" ｜ 海外受限 <b>{len(geo_blocked)}</b>" if geo_blocked else ""
           lines = [
               header,
-              f"总计 <b>{s['total']}</b> ｜ 正常 <b>{s['ok']}</b> ｜ 警告 <b>{s['warn']}</b> ｜ 失效 <b>{s['broken']}</b> ｜ 跳过 <b>{s['skipped']}</b>",
+              f"总计 <b>{s['total']}</b> ｜ 正常 <b>{s['ok']}</b>{geo_part} ｜ 警告 <b>{s['warn']}</b> ｜ 失效 <b>{s['broken']}</b> ｜ 跳过 <b>{s['skipped']}</b>",
           ]
           if broken:
               lines.append("")
@@ -178,6 +182,9 @@ jobs:
                   lines.append(f"• {html.escape(x['name'])} (<code>{html.escape(x['id'])}</code>): {html.escape(x['message'][:90])}")
               if len(broken) > 12:
                   lines.append(f"...其余 {len(broken) - 12} 个请查看报告")
+          if geo_blocked:
+              lines.append("")
+              lines.append("<b>🌐 海外机房受限 (阿里DNS正常，未计入失效):</b> " + ", ".join(html.escape(x["name"]) for x in geo_blocked[:12]))
           if warned:
               lines.append("")
               lines.append("<b>警告 (空推荐):</b> " + ", ".join(html.escape(x["name"]) for x in warned[:8]))

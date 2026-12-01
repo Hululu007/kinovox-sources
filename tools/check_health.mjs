@@ -25,6 +25,7 @@ function parseArgs(argv) {
     concurrency: 6,
     timeoutMs: 15000,
     failOnBroken: false,
+    classifyGeo: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -34,6 +35,7 @@ function parseArgs(argv) {
     else if (a === "--concurrency" && argv[i + 1]) args.concurrency = Math.max(1, parseInt(argv[++i], 10) || 6);
     else if (a === "--timeout-ms" && argv[i + 1]) args.timeoutMs = Math.max(3000, parseInt(argv[++i], 10) || 15000);
     else if (a === "--fail-on-broken") args.failOnBroken = true;
+    else if (a === "--classify-geo") args.classifyGeo = true;
   }
   return args;
 }
@@ -106,7 +108,48 @@ function extractBalancedJson(html, prefix) {
   return null;
 }
 
-function makeHostShim(defaultTimeoutMs) {
+const aliDnsCache = new Map();
+
+async function checkAliDns(hostname) {
+  const host = String(hostname || "").trim().toLowerCase();
+  if (!host) return { ok: false, ips: [], reason: "empty hostname" };
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) {
+    return { ok: true, ips: [host], reason: "ip-literal" };
+  }
+  if (aliDnsCache.has(host)) return aliDnsCache.get(host);
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(new Error("AliDNS timeout")), 5000);
+  try {
+    const resp = await fetch(`https://dns.alidns.com/resolve?name=${encodeURIComponent(host)}&type=A`, {
+      headers: { Accept: "application/dns-json" },
+      signal: ac.signal,
+    });
+    if (!resp.ok) {
+      const res = { ok: false, ips: [], reason: `AliDNS HTTP ${resp.status}` };
+      aliDnsCache.set(host, res);
+      return res;
+    }
+    const data = await resp.json();
+    const ips = Array.isArray(data?.Answer)
+      ? data.Answer.filter((a) => a && a.type === 1 && a.data).map((a) => String(a.data))
+      : [];
+    const res = {
+      ok: data?.Status === 0 && ips.length > 0,
+      ips,
+      reason: data?.Status === 0 ? (ips.length > 0 ? "ok" : "no A record") : `DNS Status ${data?.Status}`,
+    };
+    aliDnsCache.set(host, res);
+    return res;
+  } catch (err) {
+    const res = { ok: false, ips: [], reason: (err && err.message ? err.message : String(err)).slice(0, 80) };
+    aliDnsCache.set(host, res);
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function makeHostShim(defaultTimeoutMs, telemetry) {
   const cacheMap = new Map();
   const storageMap = new Map();
   const cookieMap = new Map();
@@ -121,6 +164,10 @@ function makeHostShim(defaultTimeoutMs) {
       }
       urlStr = u.toString();
     }
+    let hostname = "";
+    try {
+      hostname = new URL(urlStr).hostname;
+    } catch {}
     const method = String(opts.method || "GET").toUpperCase();
     const headers = { ...(opts.headers || {}) };
     if (!Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
@@ -152,6 +199,13 @@ function makeHostShim(defaultTimeoutMs) {
         redirect: opts.followRedirects === false ? "manual" : "follow",
         signal: ac.signal,
       });
+      if (telemetry) {
+        if (resp.status >= 200 && resp.status < 300) {
+          telemetry.hadHttp200 = true;
+        } else if (resp.status === 403) {
+          telemetry.lastErrorOr403 = { hostname, status: 403, error: "HTTP 403" };
+        }
+      }
       const arrBuf = await resp.arrayBuffer();
       const buf = Buffer.from(arrBuf);
       const text = buf.toString("utf8");
@@ -178,6 +232,15 @@ function makeHostShim(defaultTimeoutMs) {
           return respHeaders[String(name || "").toLowerCase()] ?? null;
         },
       };
+    } catch (err) {
+      if (telemetry) {
+        telemetry.lastErrorOr403 = {
+          hostname,
+          status: 0,
+          error: (err && err.message ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 120),
+        };
+      }
+      throw err;
     } finally {
       clearTimeout(timer);
     }
@@ -435,7 +498,28 @@ function makeHostShim(defaultTimeoutMs) {
   return host;
 }
 
-async function probeItem(item, defaultTimeoutMs) {
+async function maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, err) {
+  if (!classifyGeo || result.status !== "broken") return result;
+  if (item.meta?.geoHint !== "CN") return result;
+  if (err instanceof ReferenceError) return result;
+  if (telemetry.hadHttp200 || !telemetry.lastErrorOr403) return result;
+
+  const { hostname, error } = telemetry.lastErrorOr403;
+  const dns = await checkAliDns(hostname);
+  if (dns.ok) {
+    return {
+      ...result,
+      status: "geo_blocked",
+      message: `海外机房受限 (${error} @ ${hostname}，阿里DNS解析正常: ${dns.ips.slice(0, 2).join(", ")})`,
+    };
+  }
+  return {
+    ...result,
+    message: `${result.message} [阿里DNS(${hostname}): ${dns.reason}]`,
+  };
+}
+
+async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
   const start = Date.now();
   const base = {
     id: item.id,
@@ -448,6 +532,8 @@ async function probeItem(item, defaultTimeoutMs) {
     return { ...base, status: "skipped", durationMs: 0, categories: 0, featured: 0, message: "需要个人夸克 Cookie，跳过自动巡检" };
   }
 
+  const telemetry = { hadHttp200: false, lastErrorOr403: null };
+
   try {
     if (item.driver === "cms" || item.driver === "t4") {
       let url = String(item.source?.url || "");
@@ -455,10 +541,29 @@ async function probeItem(item, defaultTimeoutMs) {
       if (item.driver === "cms" && !url.includes("ac=")) {
         url += (url.includes("?") ? "&" : "?") + "ac=list";
       }
+      let hostname = "";
+      try {
+        hostname = new URL(url).hostname;
+      } catch {}
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(new Error(`timeout after ${defaultTimeoutMs}ms`)), defaultTimeoutMs);
       try {
-        const resp = await fetch(url, { headers: { "User-Agent": "okhttp/4.12.0" }, signal: ac.signal });
+        let resp;
+        try {
+          resp = await fetch(url, { headers: { "User-Agent": "okhttp/4.12.0" }, signal: ac.signal });
+        } catch (fetchErr) {
+          telemetry.lastErrorOr403 = {
+            hostname,
+            status: 0,
+            error: (fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr)).replace(/\s+/g, " ").slice(0, 120),
+          };
+          throw fetchErr;
+        }
+        if (resp.status >= 200 && resp.status < 300) {
+          telemetry.hadHttp200 = true;
+        } else if (resp.status === 403) {
+          telemetry.lastErrorOr403 = { hostname, status: 403, error: "HTTP 403" };
+        }
         const text = await resp.text();
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         let listCount = 0;
@@ -490,7 +595,7 @@ async function probeItem(item, defaultTimeoutMs) {
       const scriptPath = path.join(ROOT, rel);
       const code = fs.readFileSync(scriptPath, "utf8");
 
-      const host = makeHostShim(defaultTimeoutMs);
+      const host = makeHostShim(defaultTimeoutMs, telemetry);
       const ctx = vm.createContext({
         Host: host,
         URL,
@@ -514,12 +619,13 @@ async function probeItem(item, defaultTimeoutMs) {
       const featured = Array.isArray(res?.featured) ? res.featured.length : 0;
       const status = featured > 0 ? "ok" : categories > 0 ? "warn" : "broken";
       const message = featured > 0 ? "OK" : categories > 0 ? "仅返回分类，featured 为空" : "categories 和 featured 均为空";
-      return { ...base, status, durationMs: Date.now() - start, categories, featured, message };
+      const result = { ...base, status, durationMs: Date.now() - start, categories, featured, message };
+      return await maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, null);
     }
 
     return { ...base, status: "skipped", durationMs: Date.now() - start, categories: 0, featured: 0, message: `unsupported driver: ${item.driver}` };
   } catch (err) {
-    return {
+    const result = {
       ...base,
       status: "broken",
       durationMs: Date.now() - start,
@@ -527,21 +633,24 @@ async function probeItem(item, defaultTimeoutMs) {
       featured: 0,
       message: (err && err.message ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 220),
     };
+    return await maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, err);
   }
 }
 
 function buildMarkdown(report) {
   const { summary, results, generatedAt } = report;
   const broken = results.filter((r) => r.status === "broken");
+  const geoBlocked = results.filter((r) => r.status === "geo_blocked");
   const warned = results.filter((r) => r.status === "warn");
   const ok = results.filter((r) => r.status === "ok");
   const skipped = results.filter((r) => r.status === "skipped");
 
+  const geoSummaryPart = summary.geoBlocked > 0 ? ` ｜ 海外机房受限: **${summary.geoBlocked}**` : "";
   const lines = [
     `# KinoDeck 源健康巡检报告`,
     ``,
     `- 生成时间 (UTC): \`${generatedAt}\``,
-    `- 总计: **${summary.total}** ｜ 正常: **${summary.ok}** ｜ 警告(空列表): **${summary.warn}** ｜ 失效: **${summary.broken}** ｜ 跳过: **${summary.skipped}**`,
+    `- 总计: **${summary.total}** ｜ 正常: **${summary.ok}**${geoSummaryPart} ｜ 警告(空列表): **${summary.warn}** ｜ 失效: **${summary.broken}** ｜ 跳过: **${summary.skipped}**`,
     ``,
   ];
 
@@ -551,6 +660,17 @@ function buildMarkdown(report) {
     lines.push(`| :--- | :--- | :--- | :--- | ---: | :--- |`);
     for (const r of broken) {
       lines.push(`| ${r.name} | \`${r.id}\` | \`${r.driver}\` | ${r.geoHint || "-"} | ${r.durationMs}ms | ${r.message.replace(/\|/g, "/")} |`);
+    }
+    lines.push(``);
+  }
+
+  if (geoBlocked.length > 0) {
+    lines.push(`## 🌐 海外机房受限 — 国内通常可用 (${geoBlocked.length})`, ``);
+    lines.push(`> 以下源设置了 \`geoHint: CN\`，在海外机房返回 HTTP 403 或连接阻断，但经阿里 DNS (DoH) 验证域名解析正常；未计入失效报警，建议本地网络二次确认。`, ``);
+    lines.push(`| 名称 | ID | 地区提示 | 耗时 | 检测详情 |`);
+    lines.push(`| :--- | :--- | :--- | ---: | :--- |`);
+    for (const r of geoBlocked) {
+      lines.push(`| ${r.name} | \`${r.id}\` | ${r.geoHint || "-"} | ${r.durationMs}ms | ${r.message.replace(/\|/g, "/")} |`);
     }
     lines.push(``);
   }
@@ -593,9 +713,18 @@ async function main() {
   const workers = Array.from({ length: Math.min(args.concurrency, items.length) }, async () => {
     while (next < items.length) {
       const idx = next++;
-      results[idx] = await probeItem(items[idx], args.timeoutMs);
+      results[idx] = await probeItem(items[idx], args.timeoutMs, args.classifyGeo);
       const r = results[idx];
-      const tag = r.status === "ok" ? "OK  " : r.status === "warn" ? "WARN" : r.status === "skipped" ? "SKIP" : "FAIL";
+      const tag =
+        r.status === "ok"
+          ? "OK  "
+          : r.status === "geo_blocked"
+            ? "GEO "
+            : r.status === "warn"
+              ? "WARN"
+              : r.status === "skipped"
+                ? "SKIP"
+                : "FAIL";
       console.log(`[${tag}] ${r.name} (${r.id}) cat=${r.categories} feat=${r.featured} ${r.durationMs}ms - ${r.message}`);
     }
   });
@@ -604,6 +733,7 @@ async function main() {
   const summary = {
     total: results.length,
     ok: results.filter((r) => r.status === "ok").length,
+    geoBlocked: results.filter((r) => r.status === "geo_blocked").length,
     warn: results.filter((r) => r.status === "warn").length,
     broken: results.filter((r) => r.status === "broken").length,
     skipped: results.filter((r) => r.status === "skipped").length,
@@ -620,7 +750,7 @@ async function main() {
     fs.writeFileSync(args.mdOut, md, "utf8");
   }
 
-  console.log(`\nSummary: total=${summary.total} ok=${summary.ok} warn=${summary.warn} broken=${summary.broken} skipped=${summary.skipped}`);
+  console.log(`\nSummary: total=${summary.total} ok=${summary.ok} geo_blocked=${summary.geoBlocked} warn=${summary.warn} broken=${summary.broken} skipped=${summary.skipped}`);
   if (args.failOnBroken && summary.broken > 0) {
     process.exitCode = 1;
   }
