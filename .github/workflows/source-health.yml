@@ -1,0 +1,174 @@
+name: Daily Source Health Check
+
+on:
+  schedule:
+    # Daily at 09:00 UTC+8 (01:00 UTC)
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+    inputs:
+      fail_on_broken:
+        description: "Fail workflow job if any broken sources are detected"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate manifest schema
+        run: python3 tools/check_manifest.py
+
+      - name: Install ephemeral probe HTML dependency
+        run: npm install --no-save --prefix /tmp/probe-deps cheerio@1.0.0
+
+      - name: Probe all manifest sources
+        id: probe
+        env:
+          NODE_PATH: /tmp/probe-deps/node_modules
+          NODE_TLS_REJECT_UNAUTHORIZED: "0"
+        run: |
+          node tools/check_health.mjs \
+            --json-out /tmp/source-health-report.json \
+            --md-out /tmp/source-health-report.md
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("/tmp/source-health-report.json", encoding="utf-8"))
+          s = r["summary"]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              for k in ("total", "ok", "warn", "broken", "skipped"):
+                  out.write(f"{k}_count={s[k]}\n")
+          PY
+
+      - name: Write GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f /tmp/source-health-report.md ]; then
+            cat /tmp/source-health-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload health report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-health-report
+          path: |
+            /tmp/source-health-report.md
+            /tmp/source-health-report.json
+          retention-days: 30
+
+      - name: Create or update health tracking issue
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const reportPath = "/tmp/source-health-report.json";
+            const mdPath = "/tmp/source-health-report.md";
+            if (!fs.existsSync(reportPath) || !fs.existsSync(mdPath)) return;
+
+            const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+            const md = fs.readFileSync(mdPath, "utf8");
+            const brokenCount = report.summary.broken || 0;
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const labelName = "source-health";
+
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: labelName });
+            } catch {
+              await github.rest.issues.createLabel({
+                ...context.repo,
+                name: labelName,
+                color: "d93f0b",
+                description: "Automated daily source health check report",
+              });
+            }
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              ...context.repo,
+              state: "open",
+              labels: labelName,
+              per_page: 5,
+            });
+            const existing = openIssues[0];
+
+            if (brokenCount > 0) {
+              const title = `[源巡检] 发现 ${brokenCount} 个异常/失效源`;
+              const body = `> 本 Issue 由每日源巡检自动维护，详细产物见 [Actions Run #${context.runId}](${runUrl})。\n\n${md}`;
+              if (existing) {
+                await github.rest.issues.update({
+                  ...context.repo,
+                  issue_number: existing.number,
+                  title,
+                  body,
+                });
+              } else {
+                await github.rest.issues.create({
+                  ...context.repo,
+                  title,
+                  body,
+                  labels: [labelName],
+                });
+              }
+            } else if (existing) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: existing.number,
+                body: `✅ 所有站源均已恢复正常，自动关闭本巡检 Issue。\n\n见 [Actions Run #${context.runId}](${runUrl})。`,
+              });
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number: existing.number,
+                state: "closed",
+              });
+            }
+
+      - name: Send optional webhook notification
+        if: always() && env.NOTIFY_WEBHOOK_URL != ''
+        env:
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, os, urllib.request
+          r = json.load(open("/tmp/source-health-report.json", encoding="utf-8"))
+          s = r["summary"]
+          if s["broken"] == 0:
+              raise SystemExit(0)
+          broken = [x for x in r["results"] if x["status"] == "broken"]
+          preview = "\n".join(f"- {x['name']} ({x['id']}): {x['message']}" for x in broken[:10])
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          text = f"[KinoDeck 源巡检] 发现 {s['broken']} 个失效源 (正常 {s['ok']}/{s['total']}):\n{preview}\n\n详情: {run_url}"
+          payload = {
+              "msg_type": "text",
+              "content": {"text": text},
+              "text": text,
+          }
+          req = urllib.request.Request(
+              os.environ["NOTIFY_WEBHOOK_URL"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          urllib.request.urlopen(req, timeout=10).read()
+          PY
+
+      - name: Enforce broken-source threshold
+        if: >
+          always() &&
+          steps.probe.outputs.broken_count != '0' &&
+          (github.event_name != 'workflow_dispatch' || inputs.fail_on_broken)
+        run: |
+          echo "::error::Detected ${{ steps.probe.outputs.broken_count }} broken source(s). See summary and artifact 'source-health-report'."
+          exit 1

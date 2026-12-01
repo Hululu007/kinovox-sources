@@ -1,0 +1,632 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import crypto from "node:crypto";
+import zlib from "node:zlib";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+let cheerio = null;
+try {
+  cheerio = require("cheerio");
+} catch {
+  // Optional: fallback without cheerio if unavailable locally
+}
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+function parseArgs(argv) {
+  const args = {
+    manifest: path.join(ROOT, "manifest.json"),
+    jsonOut: "",
+    mdOut: "",
+    concurrency: 6,
+    timeoutMs: 15000,
+    failOnBroken: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--manifest" && argv[i + 1]) args.manifest = path.resolve(argv[++i]);
+    else if (a === "--json-out" && argv[i + 1]) args.jsonOut = path.resolve(argv[++i]);
+    else if (a === "--md-out" && argv[i + 1]) args.mdOut = path.resolve(argv[++i]);
+    else if (a === "--concurrency" && argv[i + 1]) args.concurrency = Math.max(1, parseInt(argv[++i], 10) || 6);
+    else if (a === "--timeout-ms" && argv[i + 1]) args.timeoutMs = Math.max(3000, parseInt(argv[++i], 10) || 15000);
+    else if (a === "--fail-on-broken") args.failOnBroken = true;
+  }
+  return args;
+}
+
+function toBuffer(input, enc = "utf8") {
+  if (Buffer.isBuffer(input)) return input;
+  if (input instanceof ArrayBuffer) return Buffer.from(input);
+  if (ArrayBuffer.isView(input)) return Buffer.from(input.buffer, input.byteOffset, input.byteLength);
+  if (Array.isArray(input)) return Buffer.from(input);
+  const s = String(input ?? "");
+  if (enc === "base64") return Buffer.from(s, "base64");
+  if (enc === "base64url") return Buffer.from(s, "base64url");
+  if (enc === "hex") return Buffer.from(s, "hex");
+  return Buffer.from(s, "utf8");
+}
+
+function encodeOut(buf, enc = "utf8") {
+  if (enc === "base64") return buf.toString("base64");
+  if (enc === "base64url") return buf.toString("base64url");
+  if (enc === "hex") return buf.toString("hex");
+  if (enc === "bytes") return Array.from(buf);
+  return buf.toString("utf8");
+}
+
+function htmlUnescape(str) {
+  return String(str ?? "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
+}
+
+function extractBalancedJson(html, prefix) {
+  const src = String(html ?? "");
+  let start = 0;
+  if (prefix) {
+    const idx = src.indexOf(prefix);
+    if (idx < 0) return null;
+    start = idx + prefix.length;
+  }
+  while (start < src.length && src[start] !== "{" && src[start] !== "[") start++;
+  if (start >= src.length) return null;
+  const open = src[start];
+  const close = open === "{" ? "}" : "]";
+  let depth = 0;
+  let inStr = false;
+  let quote = "";
+  let esc = false;
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === quote) inStr = false;
+    } else {
+      if (ch === '"' || ch === "'") {
+        inStr = true;
+        quote = ch;
+      } else if (ch === open) depth++;
+      else if (ch === close) {
+        depth--;
+        if (depth === 0) return src.slice(start, i + 1);
+      }
+    }
+  }
+  return null;
+}
+
+function makeHostShim(defaultTimeoutMs) {
+  const cacheMap = new Map();
+  const storageMap = new Map();
+  const cookieMap = new Map();
+
+  async function doHttp(options) {
+    const opts = options || {};
+    let urlStr = String(opts.url || "");
+    if (opts.params && typeof opts.params === "object") {
+      const u = new URL(urlStr);
+      for (const [k, v] of Object.entries(opts.params)) {
+        if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+      }
+      urlStr = u.toString();
+    }
+    const method = String(opts.method || "GET").toUpperCase();
+    const headers = { ...(opts.headers || {}) };
+    if (!Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
+      headers["User-Agent"] = "okhttp/4.12.0";
+    }
+    let body = opts.body;
+    if (opts.json !== undefined) {
+      body = JSON.stringify(opts.json);
+      if (!Object.keys(headers).some((k) => k.toLowerCase() === "content-type")) {
+        headers["Content-Type"] = "application/json";
+      }
+    } else if (opts.form && typeof opts.form === "object") {
+      body = new URLSearchParams(Object.entries(opts.form).map(([k, v]) => [k, String(v)])).toString();
+      if (!Object.keys(headers).some((k) => k.toLowerCase() === "content-type")) {
+        headers["Content-Type"] = "application/x-www-form-urlencoded";
+      }
+    } else if (opts.bodyBase64) {
+      body = Buffer.from(String(opts.bodyBase64), "base64");
+    }
+
+    const timeoutMs = opts.timeout ? Number(opts.timeout) * 1000 : defaultTimeoutMs;
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs);
+    try {
+      const resp = await fetch(urlStr, {
+        method,
+        headers,
+        body: method === "GET" || method === "HEAD" ? undefined : body,
+        redirect: opts.followRedirects === false ? "manual" : "follow",
+        signal: ac.signal,
+      });
+      const arrBuf = await resp.arrayBuffer();
+      const buf = Buffer.from(arrBuf);
+      const text = buf.toString("utf8");
+      const respHeaders = {};
+      resp.headers.forEach((v, k) => {
+        respHeaders[k.toLowerCase()] = v;
+      });
+      return {
+        ok: resp.ok,
+        status: resp.status,
+        statusCode: resp.status,
+        url: urlStr,
+        finalUrl: resp.url || urlStr,
+        headers: respHeaders,
+        setCookieHeaders: typeof resp.headers.getSetCookie === "function" ? resp.headers.getSetCookie() : [],
+        body: text,
+        bodyText: text,
+        bodyBase64: buf.toString("base64"),
+        bytes: opts.responseType === "bytes" ? Array.from(buf) : undefined,
+        json() {
+          return JSON.parse(text);
+        },
+        header(name) {
+          return respHeaders[String(name || "").toLowerCase()] ?? null;
+        },
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function snapshot($, el) {
+    if (!el || !el.length) return null;
+    const node = el.get(0);
+    return {
+      tag: (node && node.tagName ? node.tagName : "").toLowerCase(),
+      text: el.text() || "",
+      html: $.html(el) || "",
+      attrs: (node && node.attribs) || {},
+    };
+  }
+
+  function ensureCheerio() {
+    if (!cheerio) throw new Error("cheerio is required for Host.html.*");
+    return cheerio;
+  }
+
+  const host = {
+    capabilities: {
+      loginTransaction: false,
+      loginChallengeProtocol: 0,
+      credentialExposure: false,
+      http: true,
+      multipart: false,
+      brotli: true,
+      html: Boolean(cheerio),
+      xml: false,
+      crypto: true,
+      aesCfb: true,
+      aesOfb: true,
+      des: true,
+      rsa: true,
+      rsaOaep: true,
+      rsaSign: true,
+      pbkdf2: true,
+      sm4: false,
+      codec: true,
+      text: true,
+      cache: true,
+      require: false,
+      runtime: false,
+      danmaku: false,
+      resolvers: false,
+      localProxy: false,
+      streamingRelay: false,
+      cloudSession: false,
+    },
+    http: {
+      request: doHttp,
+      get: (url, opts = {}) => doHttp({ ...opts, url, method: "GET" }),
+      post: (url, body, opts = {}) => doHttp({ ...opts, url, method: "POST", body }),
+      head: (url, opts = {}) => doHttp({ ...opts, url, method: "HEAD" }),
+      put: (url, body, opts = {}) => doHttp({ ...opts, url, method: "PUT", body }),
+      patch: (url, body, opts = {}) => doHttp({ ...opts, url, method: "PATCH", body }),
+      delete: (url, opts = {}) => doHttp({ ...opts, url, method: "DELETE" }),
+      async batch(requests, concurrency = 4) {
+        const out = new Array(requests.length);
+        let idx = 0;
+        const workers = Array.from({ length: Math.min(concurrency, requests.length) }, async () => {
+          while (idx < requests.length) {
+            const cur = idx++;
+            try {
+              const r = await doHttp(requests[cur]);
+              out[cur] = { ok: true, response: r };
+            } catch (err) {
+              out[cur] = { ok: false, error: String(err) };
+            }
+          }
+        });
+        await Promise.all(workers);
+        return out;
+      },
+    },
+    html: {
+      select(html, selector) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return snapshot($, $(selector).first());
+      },
+      selectAll(html, selector) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return $(selector).toArray().map((el) => snapshot($, $(el)));
+      },
+      selectTexts(html, selector) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return $(selector).toArray().map((el) => $(el).text() || "");
+      },
+      selectAttrs(html, selector, attrName) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return $(selector).toArray().map((el) => $(el).attr(attrName) || "");
+      },
+      text(html, selector) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return $(selector).first().text() || "";
+      },
+      attr(html, selector, attrName) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        const v = $(selector).first().attr(attrName);
+        return v === undefined ? null : v;
+      },
+      rawHtml(html, selector) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        const el = $(selector).first();
+        return el.length ? $.html(el) || "" : "";
+      },
+      pdfa(html, rule) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        const sel = String(rule || "").split("&&")[0].trim();
+        return $(sel).toArray().map((el) => $.html($(el)) || "");
+      },
+      pdfh(html, rule) {
+        const $ = ensureCheerio().load(String(html ?? ""));
+        const parts = String(rule || "").split("&&");
+        const sel = parts[0].trim();
+        const attr = parts[1] ? parts[1].trim() : "Text";
+        const el = sel ? $(sel).first() : $.root();
+        if (!el.length) return "";
+        if (attr === "Text") return el.text() || "";
+        if (attr === "Html") return el.html() || "";
+        return el.attr(attr) || "";
+      },
+      pd(html, rule, baseUrl = "") {
+        const raw = host.html.pdfh(html, rule);
+        return baseUrl ? host.text.resolveUrl(baseUrl, raw) : raw;
+      },
+    },
+    crypto: {
+      md5: (input) => crypto.createHash("md5").update(toBuffer(input)).digest("hex"),
+      sha1: (input) => crypto.createHash("sha1").update(toBuffer(input)).digest("hex"),
+      sha256: (input) => crypto.createHash("sha256").update(toBuffer(input)).digest("hex"),
+      sha512: (input) => crypto.createHash("sha512").update(toBuffer(input)).digest("hex"),
+      hmac: (algo, key, data) => crypto.createHmac(algo, toBuffer(key)).update(toBuffer(data)).digest("hex"),
+      randomBytes: (len, outEnc = "hex") => encodeOut(crypto.randomBytes(len), outEnc),
+      uuid: () => crypto.randomUUID(),
+      base64Encode: (input) => toBuffer(input).toString("base64"),
+      base64Decode: (input) => Buffer.from(String(input ?? ""), "base64").toString("utf8"),
+      base64DecodeBytes: (input) => Array.from(Buffer.from(String(input ?? ""), "base64")),
+      base64UrlEncode: (input) => toBuffer(input).toString("base64url"),
+      base64UrlDecode: (input, outEnc = "utf8") => encodeOut(Buffer.from(String(input ?? ""), "base64url"), outEnc),
+      hexEncode: (input) => toBuffer(input).toString("hex"),
+      hexDecode: (input, outEnc = "utf8") => encodeOut(Buffer.from(String(input ?? ""), "hex"), outEnc),
+      aesDecrypt(opts) {
+        const key = toBuffer(opts.key, opts.keyEncoding || "utf8");
+        const iv = opts.iv ? toBuffer(opts.iv, opts.ivEncoding || "utf8") : Buffer.alloc(0);
+        const mode = (opts.mode || "cbc").toLowerCase();
+        const algo = `aes-${key.length * 8}-${mode}`;
+        const decipher = crypto.createDecipheriv(algo, key, mode === "ecb" ? null : iv);
+        if (opts.padding === "none" || opts.padding === "zero") decipher.setAutoPadding(false);
+        const out = Buffer.concat([decipher.update(toBuffer(opts.data, opts.dataEncoding || "base64")), decipher.final()]);
+        return encodeOut(out, opts.outputEncoding || "utf8");
+      },
+      aesEncrypt(opts) {
+        const key = toBuffer(opts.key, opts.keyEncoding || "utf8");
+        const iv = opts.iv ? toBuffer(opts.iv, opts.ivEncoding || "utf8") : Buffer.alloc(0);
+        const mode = (opts.mode || "cbc").toLowerCase();
+        const algo = `aes-${key.length * 8}-${mode}`;
+        const cipher = crypto.createCipheriv(algo, key, mode === "ecb" ? null : iv);
+        if (opts.padding === "none" || opts.padding === "zero") cipher.setAutoPadding(false);
+        const out = Buffer.concat([cipher.update(toBuffer(opts.data, opts.dataEncoding || "utf8")), cipher.final()]);
+        return encodeOut(out, opts.outputEncoding || "base64");
+      },
+      rsaPublicDecrypt(opts) {
+        const pem = opts.publicKey || opts.key;
+        const pad = opts.padding === "oaep" ? crypto.constants.RSA_PKCS1_OAEP_PADDING : crypto.constants.RSA_PKCS1_PADDING;
+        const out = crypto.publicDecrypt({ key: pem, padding: pad }, toBuffer(opts.data, opts.dataEncoding || "base64"));
+        return encodeOut(out, opts.outputEncoding || "utf8");
+      },
+      rsaDecrypt(opts) {
+        const pem = opts.privateKey || opts.key;
+        const pad = opts.padding === "oaep" ? crypto.constants.RSA_PKCS1_OAEP_PADDING : crypto.constants.RSA_PKCS1_PADDING;
+        const out = crypto.privateDecrypt({ key: pem, padding: pad }, toBuffer(opts.data, opts.dataEncoding || "base64"));
+        return encodeOut(out, opts.outputEncoding || "utf8");
+      },
+      rsaEncrypt(opts) {
+        const pem = opts.publicKey || opts.key;
+        const pad = opts.padding === "oaep" ? crypto.constants.RSA_PKCS1_OAEP_PADDING : crypto.constants.RSA_PKCS1_PADDING;
+        const out = crypto.publicEncrypt({ key: pem, padding: pad }, toBuffer(opts.data, opts.dataEncoding || "utf8"));
+        return encodeOut(out, opts.outputEncoding || "base64");
+      },
+    },
+    codec: {
+      urlEncode: (s) => encodeURIComponent(String(s ?? "")),
+      urlDecode: (s) => {
+        try {
+          return decodeURIComponent(String(s ?? ""));
+        } catch {
+          return String(s ?? "");
+        }
+      },
+      decodeText: (input) => toBuffer(input).toString("utf8"),
+      encodeText: (text) => Array.from(Buffer.from(String(text ?? ""), "utf8")),
+      gzipDecompress: (input) => Array.from(zlib.gunzipSync(toBuffer(input))),
+      zlibDecompress: (input) => Array.from(zlib.inflateSync(toBuffer(input))),
+      deflateDecompress: (input) => Array.from(zlib.inflateRawSync(toBuffer(input))),
+    },
+    text: {
+      extractJson: extractBalancedJson,
+      between(str, left, right) {
+        const s = String(str ?? "");
+        const i = s.indexOf(left);
+        if (i < 0) return null;
+        const j = s.indexOf(right, i + left.length);
+        if (j < 0) return null;
+        return s.slice(i + left.length, j);
+      },
+      resolveUrl(base, rel) {
+        try {
+          return new URL(String(rel ?? ""), String(base ?? "")).toString();
+        } catch {
+          return String(rel ?? "");
+        }
+      },
+      htmlUnescape,
+      stripHtml: (html) => htmlUnescape(String(html ?? "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim(),
+    },
+    cache: {
+      get: (k) => (cacheMap.has(k) ? cacheMap.get(k) : null),
+      set: (k, v) => cacheMap.set(k, v),
+      del: (k) => cacheMap.delete(k),
+    },
+    storage: {
+      get: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+      set: (k, v) => storageMap.set(k, v),
+      del: (k) => storageMap.delete(k),
+      keys: () => Array.from(storageMap.keys()),
+    },
+    session: {
+      getCookieHeader: (id = "default") => cookieMap.get(id) || "",
+      setCookieHeader: (id, v) => cookieMap.set(id, String(v ?? "")),
+      seedTransactionCookies: () => {},
+    },
+    time: {
+      nowMillis: () => Date.now(),
+      sleep: () => {},
+    },
+    cloud: {
+      TEMP_DIR_NAME: "kinodeck_temp",
+      isLoggedIn: () => false,
+      extractShares: () => [],
+      resolveShareSources: async () => [],
+      playShare: async () => ({ streams: [] }),
+    },
+    makeError(code, message) {
+      const err = new Error(`[${code}] ${message}`);
+      err.code = code;
+      return err;
+    },
+    raise(code, message) {
+      throw host.makeError(code, message);
+    },
+  };
+  return host;
+}
+
+async function probeItem(item, defaultTimeoutMs) {
+  const start = Date.now();
+  const base = {
+    id: item.id,
+    name: item.name,
+    driver: item.driver,
+    geoHint: item.meta?.geoHint || "",
+  };
+
+  if (item.id === "quark-drive-js") {
+    return { ...base, status: "skipped", durationMs: 0, categories: 0, featured: 0, message: "需要个人夸克 Cookie，跳过自动巡检" };
+  }
+
+  try {
+    if (item.driver === "cms" || item.driver === "t4") {
+      let url = String(item.source?.url || "");
+      if (!url) throw new Error("missing source.url");
+      if (item.driver === "cms" && !url.includes("ac=")) {
+        url += (url.includes("?") ? "&" : "?") + "ac=list";
+      }
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(new Error(`timeout after ${defaultTimeoutMs}ms`)), defaultTimeoutMs);
+      try {
+        const resp = await fetch(url, { headers: { "User-Agent": "okhttp/4.12.0" }, signal: ac.signal });
+        const text = await resp.text();
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        let listCount = 0;
+        let catCount = 0;
+        if (text.trimStart().startsWith("{")) {
+          const j = JSON.parse(text);
+          listCount = Array.isArray(j.list) ? j.list.length : Array.isArray(j.data?.list) ? j.data.list.length : 0;
+          catCount = Array.isArray(j.class) ? j.class.length : Array.isArray(j.filters) ? j.filters.length : 0;
+        } else if (!text.includes("<rss")) {
+          throw new Error("unexpected non-JSON/XML response");
+        }
+        return {
+          ...base,
+          status: listCount > 0 || catCount > 0 ? "ok" : "warn",
+          durationMs: Date.now() - start,
+          categories: catCount,
+          featured: listCount,
+          message: listCount > 0 || catCount > 0 ? "OK" : "响应成功但列表为空",
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (item.driver === "script_js") {
+      const url = String(item.source?.url || "");
+      const prefix = "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/";
+      const rel = url.startsWith(prefix) ? url.slice(prefix.length) : `scripts/${item.id.replace(/-js$/, "")}.js`;
+      const scriptPath = path.join(ROOT, rel);
+      const code = fs.readFileSync(scriptPath, "utf8");
+
+      const host = makeHostShim(defaultTimeoutMs);
+      const ctx = vm.createContext({
+        Host: host,
+        URL,
+        URLSearchParams,
+        TextEncoder,
+        TextDecoder,
+        atob: (s) => Buffer.from(String(s), "base64").toString("binary"),
+        btoa: (s) => Buffer.from(String(s), "binary").toString("base64"),
+        console: { log() {}, warn() {}, error() {} },
+        setTimeout,
+        clearTimeout,
+      });
+      ctx.globalThis = ctx;
+      vm.runInContext(code, ctx, { filename: rel, timeout: 5000 });
+      const driver = ctx.KinoDeckVod;
+      if (!driver || typeof driver.home !== "function") {
+        throw new Error("KinoDeckVod.home is missing");
+      }
+      const res = await driver.home(item.config || {});
+      const categories = Array.isArray(res?.categories) ? res.categories.length : 0;
+      const featured = Array.isArray(res?.featured) ? res.featured.length : 0;
+      const status = featured > 0 ? "ok" : categories > 0 ? "warn" : "broken";
+      const message = featured > 0 ? "OK" : categories > 0 ? "仅返回分类，featured 为空" : "categories 和 featured 均为空";
+      return { ...base, status, durationMs: Date.now() - start, categories, featured, message };
+    }
+
+    return { ...base, status: "skipped", durationMs: Date.now() - start, categories: 0, featured: 0, message: `unsupported driver: ${item.driver}` };
+  } catch (err) {
+    return {
+      ...base,
+      status: "broken",
+      durationMs: Date.now() - start,
+      categories: 0,
+      featured: 0,
+      message: (err && err.message ? err.message : String(err)).replace(/\s+/g, " ").slice(0, 220),
+    };
+  }
+}
+
+function buildMarkdown(report) {
+  const { summary, results, generatedAt } = report;
+  const broken = results.filter((r) => r.status === "broken");
+  const warned = results.filter((r) => r.status === "warn");
+  const ok = results.filter((r) => r.status === "ok");
+  const skipped = results.filter((r) => r.status === "skipped");
+
+  const lines = [
+    `# KinoDeck 源健康巡检报告`,
+    ``,
+    `- 生成时间 (UTC): \`${generatedAt}\``,
+    `- 总计: **${summary.total}** ｜ 正常: **${summary.ok}** ｜ 警告(空列表): **${summary.warn}** ｜ 失效: **${summary.broken}** ｜ 跳过: **${summary.skipped}**`,
+    ``,
+  ];
+
+  if (broken.length > 0) {
+    lines.push(`## ❌ 失效 / 异常源 (${broken.length})`, ``);
+    lines.push(`| 名称 | ID | 驱动 | 地区提示 | 耗时 | 失败原因 |`);
+    lines.push(`| :--- | :--- | :--- | :--- | ---: | :--- |`);
+    for (const r of broken) {
+      lines.push(`| ${r.name} | \`${r.id}\` | \`${r.driver}\` | ${r.geoHint || "-"} | ${r.durationMs}ms | ${r.message.replace(/\|/g, "/")} |`);
+    }
+    lines.push(``);
+  }
+
+  if (warned.length > 0) {
+    lines.push(`## ⚠️ 警告：首页推荐为空 (${warned.length})`, ``);
+    lines.push(`| 名称 | ID | 分类数 | 耗时 | 说明 |`);
+    lines.push(`| :--- | :--- | ---: | ---: | :--- |`);
+    for (const r of warned) {
+      lines.push(`| ${r.name} | \`${r.id}\` | ${r.categories} | ${r.durationMs}ms | ${r.message.replace(/\|/g, "/")} |`);
+    }
+    lines.push(``);
+  }
+
+  if (skipped.length > 0) {
+    lines.push(`## ⏭️ 跳过 (${skipped.length})`, ``);
+    for (const r of skipped) {
+      lines.push(`- **${r.name}** (\`${r.id}\`): ${r.message}`);
+    }
+    lines.push(``);
+  }
+
+  lines.push(`<details><summary>✅ 正常源 (${ok.length})</summary>`, ``);
+  lines.push(`| 名称 | ID | 分类数 | 推荐数 | 耗时 |`);
+  lines.push(`| :--- | :--- | ---: | ---: | ---: |`);
+  for (const r of ok) {
+    lines.push(`| ${r.name} | \`${r.id}\` | ${r.categories} | ${r.featured} | ${r.durationMs}ms |`);
+  }
+  lines.push(``, `</details>`);
+  return lines.join("\n");
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const manifest = JSON.parse(fs.readFileSync(args.manifest, "utf8"));
+  const items = manifest.items || [];
+  const results = new Array(items.length);
+
+  let next = 0;
+  const workers = Array.from({ length: Math.min(args.concurrency, items.length) }, async () => {
+    while (next < items.length) {
+      const idx = next++;
+      results[idx] = await probeItem(items[idx], args.timeoutMs);
+      const r = results[idx];
+      const tag = r.status === "ok" ? "OK  " : r.status === "warn" ? "WARN" : r.status === "skipped" ? "SKIP" : "FAIL";
+      console.log(`[${tag}] ${r.name} (${r.id}) cat=${r.categories} feat=${r.featured} ${r.durationMs}ms - ${r.message}`);
+    }
+  });
+  await Promise.all(workers);
+
+  const summary = {
+    total: results.length,
+    ok: results.filter((r) => r.status === "ok").length,
+    warn: results.filter((r) => r.status === "warn").length,
+    broken: results.filter((r) => r.status === "broken").length,
+    skipped: results.filter((r) => r.status === "skipped").length,
+  };
+  const report = { generatedAt: new Date().toISOString(), summary, results };
+  const md = buildMarkdown(report);
+
+  if (args.jsonOut) {
+    fs.mkdirSync(path.dirname(args.jsonOut), { recursive: true });
+    fs.writeFileSync(args.jsonOut, JSON.stringify(report, null, 2), "utf8");
+  }
+  if (args.mdOut) {
+    fs.mkdirSync(path.dirname(args.mdOut), { recursive: true });
+    fs.writeFileSync(args.mdOut, md, "utf8");
+  }
+
+  console.log(`\nSummary: total=${summary.total} ok=${summary.ok} warn=${summary.warn} broken=${summary.broken} skipped=${summary.skipped}`);
+  if (args.failOnBroken && summary.broken > 0) {
+    process.exitCode = 1;
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
