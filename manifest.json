@@ -70,44 +70,6 @@
       }
     },
     {
-      "id": "fengye-js",
-      "name": "枫叶影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/fengye.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/fengye.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "影视",
-          "多清晰度",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "dandanzan-js",
       "name": "蛋蛋赞影院",
       "driver": "script_js",
@@ -467,46 +429,6 @@
       }
     },
     {
-      "id": "damahou-js",
-      "name": "大马猴影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/damahou.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/damahou.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "naifei-js",
       "name": "奈非工厂",
       "driver": "script_js",
@@ -837,47 +759,6 @@
       }
     },
     {
-      "id": "xinjianpian-js",
-      "name": "新荐片",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/xinjianpian.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/xinjianpian.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "ppnix-js",
       "name": "PPnix影视",
       "driver": "script_js",
@@ -929,7 +810,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ecohub.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1060,48 +941,6 @@
           "动漫",
           "综艺",
           "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "uvod-js",
-      "name": "UVod影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/uvod.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/uvod.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "多清晰度",
           "筛选",
           "原生态JS"
         ],
@@ -1766,45 +1605,6 @@
       }
     },
     {
-      "id": "xinpianchang-js",
-      "name": "新片场",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/xinpianchang.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/xinpianchang.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "短片",
-          "广告",
-          "纪录片",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "vimeo-js",
       "name": "Vimeo精选",
       "driver": "script_js",
@@ -2109,74 +1909,6 @@
         "tags": [
           "韩剧",
           "T4"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "longma-cms",
-      "name": "龙马影视",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "http://jhysj.jiaheyy.top/api.php/provide/vod/"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "CMS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "tingfeng-cms",
-      "name": "听风资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "http://154.219.117.232:9981/jacloudapi.php/provide/vod/"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "CMS"
         ],
         "geoHint": "CN",
         "nsfw": false,

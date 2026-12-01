@@ -278,6 +278,20 @@
         if (!Array.isArray(sources) || sources.length === 0) {
           sources = parseSourcesFallback(playFrom, playUrl);
         }
+        const MEDIA_URL_RE = /\.(m3u8|mp4|flv|mkv|ts|mpd)([?#]|$)/i;
+        const directSources = [];
+        for (var si = 0; si < sources.length; si++) {
+          const src = sources[si];
+          const eps = (src && Array.isArray(src.episodes) ? src.episodes : []).filter(function (ep) {
+            return ep && MEDIA_URL_RE.test(String(ep.playData || "").trim());
+          });
+          if (eps.length > 0) {
+            directSources.push({ sourceId: src.sourceId, name: src.name, episodes: eps });
+          }
+        }
+        if (directSources.length > 0) {
+          sources = directSources;
+        }
       }
 
       return {
