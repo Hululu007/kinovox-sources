@@ -7,7 +7,7 @@
   "ttlSec": 21600,
   "mirrors": [
     "https://gh-proxy.org/{url}",
-    "https://mirror.ghproxy.com/{url}"
+    "https://gh-proxy.com/{url}"
   ],
   "network": {
     "userAgent": "okhttp/4.12.0",

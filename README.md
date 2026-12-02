@@ -10,6 +10,12 @@ Kinovox 官方订阅协议（`kinovox.manifest/v1`）的点播源示例与社区
 https://raw.githubusercontent.com/unifangg/kinovox-sources/main/manifest.json
 ```
 
+GitHub raw 打不开时用这个加速地址：
+
+```text
+https://gh-proxy.org/https://raw.githubusercontent.com/unifangg/kinovox-sources/main/manifest.json
+```
+
 > 本地调试时，也可直接在 Kinovox 中导入本仓库的 [manifest.json](./manifest.json)。
 
 ## 源来源与移植说明

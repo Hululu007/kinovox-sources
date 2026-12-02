@@ -1,0 +1,2161 @@
+{
+  "schema": "kinovox.manifest/v1",
+  "id": "unifangg-kinovox-av",
+  "name": "Kinovox AV 源",
+  "author": "unifangg",
+  "homepage": "https://github.com/unifangg/kinovox-sources",
+  "ttlSec": 21600,
+  "mirrors": [
+    "https://gh-proxy.org/{url}",
+    "https://gh-proxy.com/{url}"
+  ],
+  "network": {
+    "userAgent": "okhttp/4.12.0",
+    "followRedirects": true,
+    "timeoutMs": 10000,
+    "retry": {
+      "maxAttempts": 2,
+      "backoffMs": 300
+    }
+  },
+  "adRules": [
+    {
+      "id": "common-hls-ad-strip",
+      "stripDiscontinuity": true,
+      "stripOffHostSegments": false,
+      "segmentUrlRegex": [
+        "/ad/",
+        "guanggao",
+        "_ad_"
+      ],
+      "maxSuspectSegmentSec": 30.0
+    }
+  ],
+  "items": [
+    {
+      "id": "avtoday",
+      "name": "avtoday",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/avtoday.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avtoday.js"
+        ],
+        "format": "js",
+        "version": "1.0.1"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "xhamster",
+      "name": "xHamster",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/xhamster.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/xhamster.js"
+        ],
+        "format": "js",
+        "version": "1.0.1"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "avdb",
+      "name": "AVDB",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/avdb.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avdb.js"
+        ],
+        "format": "js",
+        "version": "1.0.1"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "kanav",
+      "name": "KanAV",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/kanav.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/kanav.js"
+        ],
+        "format": "js",
+        "version": "1.0.1"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "missav",
+      "name": "MISSAV",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/missav.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/missav.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "spankbang",
+      "name": "SpankBang",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/spankbang.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/spankbang.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "madou",
+      "name": "麻豆社",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/madou.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/madou.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hkdoll",
+      "name": "玩偶姐姐",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hkdoll.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hkdoll.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hanime1",
+      "name": "Hanime1",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hanime1.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hanime1.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "supjav",
+      "name": "SupJav",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/supjav.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/supjav.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "jav91",
+      "name": "91jav",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/jav91.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/jav91.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hohoj",
+      "name": "hohoj",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hohoj.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hohoj.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "koreapornmovie",
+      "name": "KoreaPornMovie",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/koreapornmovie.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/koreapornmovie.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "ppphub",
+      "name": "pppHub",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/ppphub.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/ppphub.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "pornhub",
+      "name": "Pornhub",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/pornhub.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/pornhub.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "jable",
+      "name": "jable",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/jable.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/jable.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hdys",
+      "name": "花都影视",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hdys.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hdys.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "rou",
+      "name": "肉视频",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/rou.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/rou.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "taiav",
+      "name": "Taiav",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/taiav.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/taiav.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "javmove",
+      "name": "JavMove",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/javmove.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/javmove.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "uaa",
+      "name": "有爱爱",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/uaa.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/uaa.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "kbjfan",
+      "name": "kbjfan",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/kbjfan.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/kbjfan.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "twivideo",
+      "name": "twivideo",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/twivideo.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/twivideo.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "javxx",
+      "name": "javxx",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/javxx.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/javxx.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "beeg",
+      "name": "beeg",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/beeg.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/beeg.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": false,
+        "quickSearch": false,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "mitaotun",
+      "name": "蜜桃臀",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/mitaotun.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/mitaotun.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "huangguo",
+      "name": "黄果短剧",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/huangguo.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/huangguo.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "exporntoons",
+      "name": "EXPORNTOONS",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/exporntoons.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/exporntoons.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "harunasan",
+      "name": "秋名山见",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/harunasan.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/harunasan.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": false,
+        "quickSearch": false,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "heiliao",
+      "name": "黑色影视",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://heiliaozyapi.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "shayu",
+      "name": "鲨鱼资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://shayuzy1.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hsck",
+      "name": "仓库",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://hsckzy.vip/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "taohua",
+      "name": "桃花资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://thzy1.me/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "guochan",
+      "name": "国产资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://fqzy.me/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "kanzy",
+      "name": "看资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.pgxdy.com/api/json.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "meishaonv",
+      "name": "美少女资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.msnii.com/api/json.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "baipiao",
+      "name": "白嫖资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.kxgav.com/api/json.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "siren",
+      "name": "私人资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.xrbsp.com/api/json.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "xiangnaier",
+      "name": "香奶儿资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.gdlsp.com/api/json.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "lsb",
+      "name": "lsb资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://apilsbzy1.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "baihuazy",
+      "name": "百花资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://bhziyuan.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "souav",
+      "name": "搜AV资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://souavzy.net/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "jingpin",
+      "name": "精品资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.jingpinx.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "ckzy",
+      "name": "ck资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://ckzy.me/api.php/provide/vod?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "zy155",
+      "name": "155资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://155api.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "aosi",
+      "name": "奥斯卡",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://aosikazy1.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "senlin",
+      "name": "森林资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://slapibf.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "jipin",
+      "name": "极品资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://jipinvip1.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "huosu",
+      "name": "火速资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://api.huosuapi.cc/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "heihei",
+      "name": "嘿嘿资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://api.heiapi.cc/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "lebo",
+      "name": "乐播资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://lbapi9.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "xiangjiao",
+      "name": "香蕉资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://www.xiangjiaozyw.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "piaoling",
+      "name": "飘零资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://p2100.net/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "ckbaihuo",
+      "name": "ck百货",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://ckbh1.xyz/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "av91",
+      "name": "91AV",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://91av.cyou/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "xiangnainai",
+      "name": "香奶奶资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://naixxzy.com/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "zy98",
+      "name": "98资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://98zy.vip/api.php/provide/vod/?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "homevideo",
+      "name": "Chaturbate",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://chaturbate.xvideos4.tk/pb.php?ac=home_video"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "dadi",
+      "name": "大地资源",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://dadiapi.com/api.php?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "madou91",
+      "name": "91麻豆",
+      "driver": "cms",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://19q.cc/api.php/provide/vod?ac=list"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "CMS",
+          "NSFW"
+        ],
+        "geoHint": "CN",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    }
+  ]
+}
