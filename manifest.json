@@ -2547,6 +2547,34 @@
       "playback": {
         "relay": "always"
       }
+    },
+    {
+      "id": "movie-live-iptv",
+      "name": "movie_live (IPTV)",
+      "driver": "playlist",
+      "capabilities": [
+        "live"
+      ],
+      "requiredPermissions": [
+        "network:public"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/DataShare-duo/IPTV-Source/main/movie_live.m3u",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/DataShare-duo/IPTV-Source@main/movie_live.m3u"
+        ]
+      },
+      "meta": {
+        "tags": [
+          "IPTV",
+          "电影",
+          "直播",
+          "M3U"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      }
     }
   ]
 }
