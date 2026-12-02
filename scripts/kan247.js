@@ -1,4 +1,4 @@
-// Ported from kan247.js -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from kan247.js -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://247kan.com";
   const UA =
@@ -94,7 +94,7 @@
     return out;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const json = await apiGet(host, "/api/home", {});

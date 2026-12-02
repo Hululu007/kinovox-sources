@@ -1,4 +1,4 @@
-// Ported from hongdou.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from hongdou.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://hdou.tv";
   const DEFAULT_API = "https://api.dramaplay.shop";
@@ -188,7 +188,7 @@
       .filter(Boolean);
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const listRes = await fetchList(cfg, 1, "0", "");

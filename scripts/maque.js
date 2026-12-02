@@ -1,4 +1,4 @@
-// Ported from maque.js -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from maque.js -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.mqtv.fun";
   const XOR_KEY = "Mcxos@mucho!nmme";
@@ -149,7 +149,7 @@
     return items;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const token = await getAccessToken(host, "/", "");

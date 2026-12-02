@@ -1,4 +1,4 @@
-// Ported from netease_pd.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from netease_pd.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const SITE_URL = "https://public.163.com";
   const HALL_URL = "https://wp.m.163.com/163/html/newsapp/time-hall/index.html";
@@ -219,7 +219,7 @@
     return count >= PAGE_SIZE ? page + 1 : page;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const data = await fetchJsonp(LIST_API, {
         param_entry_kinds: "movie",

@@ -1,4 +1,4 @@
-// Ported from ikanbot.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from ikanbot.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://v.ikanbot.com";
   const UA =
@@ -226,7 +226,7 @@
     return parts.join("");
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

@@ -1,4 +1,4 @@
-// Ported from XPTV yiys.js -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from XPTV yiys.js -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const HOST = "https://aleig4ah.yiys05.com";
   const UA = "Android/OkHttp";
@@ -203,7 +203,7 @@
     return 15;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const typesJson = await apiReq("/vod-app/type/list", { timestamp: ts() });
       const list = Array.isArray(typesJson && typesJson.data) ? typesJson.data : [];

@@ -1,4 +1,4 @@
-// Ported from dieka.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from dieka.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.diekawang.com";
   const UA =
@@ -340,7 +340,7 @@
     return sources;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/vod/list/1/1/0");

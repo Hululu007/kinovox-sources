@@ -480,7 +480,7 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
       sleep: () => {},
     },
     cloud: {
-      TEMP_DIR_NAME: "kinodeck_temp",
+      TEMP_DIR_NAME: "kinovox_temp",
       isLoggedIn: () => false,
       extractShares: () => [],
       resolveShareSources: async () => [],
@@ -590,7 +590,7 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
 
     if (item.driver === "script_js") {
       const url = String(item.source?.url || "");
-      const prefix = "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/";
+      const prefix = "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/";
       const rel = url.startsWith(prefix) ? url.slice(prefix.length) : `scripts/${item.id.replace(/-js$/, "")}.js`;
       const scriptPath = path.join(ROOT, rel);
       const code = fs.readFileSync(scriptPath, "utf8");
@@ -610,9 +610,9 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
       });
       ctx.globalThis = ctx;
       vm.runInContext(code, ctx, { filename: rel, timeout: 5000 });
-      const driver = ctx.KinoDeckVod;
+      const driver = ctx.KinovoxVod;
       if (!driver || typeof driver.home !== "function") {
-        throw new Error("KinoDeckVod.home is missing");
+        throw new Error("KinovoxVod.home is missing");
       }
       const res = await driver.home(item.config || {});
       const categories = Array.isArray(res?.categories) ? res.categories.length : 0;
@@ -647,7 +647,7 @@ function buildMarkdown(report) {
 
   const geoSummaryPart = summary.geoBlocked > 0 ? ` ｜ 海外机房受限: **${summary.geoBlocked}**` : "";
   const lines = [
-    `# KinoDeck 源健康巡检报告`,
+    `# Kinovox 源健康巡检报告`,
     ``,
     `- 生成时间 (UTC): \`${generatedAt}\``,
     `- 总计: **${summary.total}** ｜ 正常: **${summary.ok}**${geoSummaryPart} ｜ 警告(空列表): **${summary.warn}** ｜ 失效: **${summary.broken}** ｜ 跳过: **${summary.skipped}**`,

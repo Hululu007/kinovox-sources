@@ -1,4 +1,4 @@
-// Ported from naifei.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from naifei.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.netflixgc.com";
   const UA =
@@ -182,7 +182,7 @@
     return maxPage;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

@@ -1,4 +1,4 @@
-// Ported from jaychou123 IMXVOD影视.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from jaychou123 IMXVOD影视.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const HOST = "https://imxvod.com";
   const UA = "okhttp/4.12.0";
@@ -187,7 +187,7 @@
     return s.replace(/\\\//g, "/");
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

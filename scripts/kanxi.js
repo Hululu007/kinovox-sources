@@ -1,4 +1,4 @@
-// Ported from kanxi.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from kanxi.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.kanxiya.com";
   const UA =
@@ -218,7 +218,7 @@
     return u;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

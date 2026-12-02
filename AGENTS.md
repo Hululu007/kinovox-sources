@@ -1,4 +1,4 @@
-# AGENTS.md — `kinodeck-sources` 维护指南
+# AGENTS.md — `kinovox-sources` 维护指南
 
 本文档面向负责维护本仓库的 AI Agent 与开发者，说明仓库结构、上游来源、规则移植方式、日常增删改与失效清理流程，以及本地/云端校验规范。
 
@@ -6,16 +6,16 @@
 
 ## 1. 仓库定位与安全红线
 
-- **仓库性质**：`https://github.com/unifangg/kinodeck-sources` 为 **公开仓库（Public）**，按 KinoDeck 订阅协议 `kinodeck.manifest/v1` 提供可直接跨 Windows / macOS / Linux / Android 运行的影视源清单与脚本。
+- **仓库性质**：`https://github.com/unifangg/kinovox-sources` 为 **公开仓库（Public）**，按 Kinovox 订阅协议 `kinovox.manifest/v1` 提供可直接跨 Windows / macOS / Linux / Android 运行的影视源清单与脚本。
 - **绝对红线**：
   - 严禁在提交历史、代码、Workflow 日志或 `manifest.json` 中写入任何个人 Cookie（如夸克、B站等账号凭据）、Telegram Bot Token / Chat ID 或其他私密配置。
   - GitHub Actions 告警凭据仅通过仓库 Secrets（`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`、可选 `NOTIFY_WEBHOOK_URL`）注入。
 - **目录结构**：
-  - `manifest.json`：`kinodeck.manifest/v1` 订阅入口文件（定义 `mirrors`、`network`、`adRules` 与 `items`）。
+  - `manifest.json`：`kinovox.manifest/v1` 订阅入口文件（定义 `mirrors`、`network`、`adRules` 与 `items`）。
   - `scripts/*.js`：单文件 QuickJS `script_js` 点播插件源码（无外部 npm 运行时依赖）。
-  - `sdk/kinodeck-sdk.d.ts`：KinoDeck `Host` 沙盒 TypeScript 类型定义（`Host.http`、`Host.html`、`Host.crypto`、`Host.codec`、`Host.text`、`Host.cloud`、`Host.raise` 等）。
+  - `sdk/kinovox-sdk.d.ts`：Kinovox `Host` 沙盒 TypeScript 类型定义（`Host.http`、`Host.html`、`Host.crypto`、`Host.codec`、`Host.text`、`Host.cloud`、`Host.raise` 等）。
   - `tools/check_manifest.py`：`manifest.json` 结构与引用校验脚本（支持 `--probe` 探测远端 `cms`/`t4` 源）。
-  - `tools/check_health.mjs`：全量点播源真实运行巡检工具（Node VM 模拟 KinoDeck 沙盒执行各插件 `home()` 并探测 `cms`/`t4`）。
+  - `tools/check_health.mjs`：全量点播源真实运行巡检工具（Node VM 模拟 Kinovox 沙盒执行各插件 `home()` 并探测 `cms`/`t4`）。
   - `.github/workflows/source-health.yml`：每日北京时间 `10:00`（`0 2 * * *` UTC）自动巡检工作流。
 
 ---
@@ -34,11 +34,11 @@
 
 ---
 
-## 3. 移植与重写规范（上游 -> KinoDeck）
+## 3. 移植与重写规范（上游 -> Kinovox）
 
 ### 3.1 技术形态对应
 - **Python Spider / 网页爬虫 / XPTV 扩展 -> `driver: "script_js"`**
-  - 在 `scripts/<name>.js` 中以 IIFE 导出 `globalThis.KinoDeckVod = { home, category, detail, search, play }`，仅使用 ES 标准库与 `sdk/kinodeck-sdk.d.ts` 声明的 `Host.*` 接口。
+  - 在 `scripts/<name>.js` 中以 IIFE 导出 `globalThis.KinovoxVod = { home, category, detail, search, play }`，仅使用 ES 标准库与 `sdk/kinovox-sdk.d.ts` 声明的 `Host.*` 接口。
   - 原有 Python `requests` + `BeautifulSoup` / `PyQuery`、XPTV `$fetch` + `cheerio` 或 `drpy` 选择器，统一改写为 `Host.http.*` 配合 `Host.html.parse / select / pdfa / pdfh / pd`、`Host.crypto.*`、`Host.codec.*`、`Host.text.*`。
   - 严禁依赖 Node 内置模块（`fs`、`http` 等）或第三方 npm 包；客户端运行环境为 QuickJS 沙盒。
 - **网盘聚合站点 -> `Host.cloud`**
@@ -48,7 +48,7 @@
   - 可直接在 `manifest.json` 声明 `source.url` 与能力；HLS 广告过滤统一复用顶层 `adRules`（或条目级覆盖）。
 
 ### 3.2 `manifest.json` 条目规范
-- **双镜像脚本地址**：`script_js` 条目的 `source.url` 指向 `https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/<name>.js`，并在 `source.urls` 中提供对应 `https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/<name>.js`。
+- **双镜像脚本地址**：`script_js` 条目的 `source.url` 指向 `https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/<name>.js`，并在 `source.urls` 中提供对应 `https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/<name>.js`。
 - **版本号递增（关键）**：每次修改既有 `scripts/*.js` 后，**必须同步递增** `manifest.json` 中对应条目的 `source.version`（如 `1.0.0` -> `1.0.1`），否则客户端可能继续命中旧脚本缓存。
 - **地域与内容标记**：
   - 对依赖大陆/亚洲出口或易被海外云机房封锁（如 Cloudflare 对数据中心 IP 返回 `403`）的站点，在 `meta.geoHint` 中标注 `"CN"`。
@@ -61,7 +61,7 @@
 ### 4.1 适配上游「新增源」
 1. 拉取上述上游清单，比对新增站点并确认其目标站非空壳/恶意跳转。
 2. **本地网络验证全链路**：依次验证 `home()`（分类与推荐）、`category()`（分页与筛选）、`search()`（关键词搜索）、`detail()`（线路与剧集列表）、`play()`（最终可播放直链与必要 `headers`）。
-3. 编写 `scripts/<name>.js`（可于首行保留来源注释，如 `// Ported from ... -> KinoDeck script_js`），在 `manifest.json` 注册完整元数据并运行校验脚本。
+3. 编写 `scripts/<name>.js`（可于首行保留来源注释，如 `// Ported from ... -> Kinovox script_js`），在 `manifest.json` 注册完整元数据并运行校验脚本。
 
 ### 4.2 适配上游「修改与域名/反爬变更」
 1. 当某个源出现失效告警或用户反馈无法搜索/播放时，先对照上游清单查看其是否更换了主域名、备用域名或改用 JSON/加密接口。
@@ -119,4 +119,4 @@ NODE_PATH=/tmp/probe-deps/node_modules NODE_TLS_REJECT_UNAUTHORIZED=0 \
   - `fix(<id>): ...`（修复域名、UA、解析规则）
   - `chore(sources): remove dead <id>`（经本地网络确认失效后删除）
   - `docs: ...` / `ci(...): ...`
-- 推送至 `origin main`（即 `unifangg/kinodeck-sources`）；若本机存在多 GitHub 账号，请在操作前后保持默认 `gh auth` 账号不被残留篡改。
+- 推送至 `origin main`（即 `unifangg/kinovox-sources`）；若本机存在多 GitHub 账号，请在操作前后保持默认 `gh auth` 账号不被残留篡改。

@@ -1,4 +1,4 @@
-// Ported from ecohub.py -> KinoDeck script_js (QuickJS Sandbox, adult content stripped)
+// Ported from ecohub.py -> Kinovox script_js (QuickJS Sandbox, adult content stripped)
 (function () {
   const DEFAULT_HOST = "https://eco.fe-spark.cn";
   const API_PATH = "/api/provide/vod";
@@ -149,7 +149,7 @@
     return sources;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const [clsData, tvRes, movieRes, animeRes] = await Promise.all([

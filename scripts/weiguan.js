@@ -1,4 +1,4 @@
-// Ported from weiguan.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from weiguan.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://api.drama.9ddm.com";
   const UA =
@@ -107,7 +107,7 @@
     }
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const [tagData, listData] = await Promise.all([

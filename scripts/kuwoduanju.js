@@ -1,4 +1,4 @@
-// Ported from kuwoduanju.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from kuwoduanju.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "http://wapi.kuwo.cn";
   const DEFAULT_PLAY_HOST = "http://nmobi.kuwo.cn";
@@ -102,7 +102,7 @@
     };
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const res = await fetchCategoryPage(cfg.host, "10", 1);

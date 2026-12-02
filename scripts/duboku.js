@@ -1,4 +1,4 @@
-// Ported from duboku.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from duboku.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://api.dbokutv.com";
   const DEFAULT_REFERER = "https://www.duboku.tv/";
@@ -158,7 +158,7 @@
     return isSafeItem(item) ? item : null;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const data = await apiGetJson(cfg, signUrl(cfg.host + "/home"));

@@ -1,4 +1,4 @@
-// Ported from rebo_app.py & rebo.js -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from rebo_app.py & rebo.js -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "http://v.rbotv.cn";
   const UA = "okhttp-okgo/jeasonlzy";
@@ -117,7 +117,7 @@
     return groups;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const results = await Promise.all([

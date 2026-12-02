@@ -1,4 +1,4 @@
-// Ported from wusheng.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from wusheng.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "http://read.api.duodutek.com";
   const UA =
@@ -94,7 +94,7 @@
     };
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const res = await fetchCategory(host, "1287", 1);

@@ -1,4 +1,4 @@
-// Ported from tv123.py -> KinoDeck script_js (QuickJS Sandbox, adult categories/filters stripped)
+// Ported from tv123.py -> Kinovox script_js (QuickJS Sandbox, adult categories/filters stripped)
 (function () {
   const DEFAULT_HOST = "https://a123tv.com";
   const UA =
@@ -211,7 +211,7 @@
     return items;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

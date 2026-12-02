@@ -1,4 +1,4 @@
-// Ported from XPTV 7sefun.js -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from XPTV 7sefun.js -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const SITE = "https://www.7sefun.top";
   const UA =
@@ -188,7 +188,7 @@
     return s.replace(/\\\//g, "/");
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const html = await fetchText(buildShowUrl("1", 1, {}));
       const filters = buildFilters();

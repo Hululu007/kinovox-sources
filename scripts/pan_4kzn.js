@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinodeck-sdk.d.ts" />
+/// <reference path="../sdk/kinovox-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://4kzn.cc";
@@ -44,7 +44,7 @@
     return items;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const html = await fetchHtml("/books/zuixin");
       return { categories: CATEGORIES, featured: parseCards(html).slice(0, 30) };

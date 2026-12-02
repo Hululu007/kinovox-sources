@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinodeck-sdk.d.ts" />
+/// <reference path="../sdk/kinovox-sdk.d.ts" />
 
 (function () {
   const HOSTS = ["https://woog.nxog.eu.org"];
@@ -81,7 +81,7 @@
     return items.length > 0 ? items : parseCards(base, html);
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home() {
       const { base, html } = await fetchSite("/");
       return { categories: CATEGORIES, featured: parseCards(base, html).slice(0, 30) };

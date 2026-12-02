@@ -1,9 +1,9 @@
 {
-  "schema": "kinodeck.manifest/v1",
-  "id": "unifangg-kinodeck-sources",
-  "name": "KinoDeck 精选影视源",
+  "schema": "kinovox.manifest/v1",
+  "id": "unifangg-kinovox-sources",
+  "name": "Kinovox 精选影视源",
   "author": "unifangg",
-  "homepage": "https://github.com/unifangg/kinodeck-sources",
+  "homepage": "https://github.com/unifangg/kinovox-sources",
   "ttlSec": 21600,
   "mirrors": [
     "https://gh-proxy.org/{url}",
@@ -40,9 +40,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/imxvod.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/imxvod.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/imxvod.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
         "version": "1.0.1"
@@ -82,9 +82,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/agedm.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/agedm.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/agedm.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/agedm.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -122,9 +122,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/dandanzan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/dandanzan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/dandanzan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dandanzan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -161,9 +161,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/pianku.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/pianku.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/pianku.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/pianku.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -200,9 +200,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/hongdou.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hongdou.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/hongdou.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hongdou.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -238,9 +238,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/oulevod.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/oulevod.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/oulevod.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/oulevod.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -279,9 +279,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/duboku.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/duboku.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/duboku.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/duboku.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -319,9 +319,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/ncat.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ncat.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ncat.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ncat.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -360,9 +360,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/keke.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/keke.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/keke.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/keke.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -401,9 +401,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/feiliu.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/feiliu.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/feiliu.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/feiliu.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -441,9 +441,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/weishi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/weishi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/weishi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/weishi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -481,9 +481,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/naifei.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/naifei.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/naifei.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/naifei.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -522,9 +522,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/yy6080.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yy6080.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/yy6080.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yy6080.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -563,9 +563,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/daishu.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/daishu.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/daishu.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/daishu.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -604,9 +604,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/dieka.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/dieka.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/dieka.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dieka.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -647,9 +647,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/baihua.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/baihua.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/baihua.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/baihua.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -688,9 +688,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/yiqi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yiqi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/yiqi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yiqi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -729,9 +729,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/zip0.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/zip0.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/zip0.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/zip0.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -771,9 +771,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/bajie.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/bajie.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/bajie.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/bajie.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -811,9 +811,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/ppnix.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ppnix.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ppnix.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ppnix.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -850,9 +850,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/ecohub.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ecohub.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ecohub.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ecohub.js"
         ],
         "format": "js",
         "version": "1.0.1"
@@ -891,9 +891,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/kaiduan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kaiduan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/kaiduan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kaiduan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -931,9 +931,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/rebo.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/rebo.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/rebo.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/rebo.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -972,9 +972,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/guazi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/guazi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/guazi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/guazi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1014,9 +1014,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/ikanbot.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ikanbot.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ikanbot.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ikanbot.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1053,9 +1053,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/fantuan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/fantuan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/fantuan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/fantuan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1094,9 +1094,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/moovie.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/moovie.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/moovie.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/moovie.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1134,9 +1134,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/kanxi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kanxi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/kanxi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kanxi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1175,9 +1175,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/tv123.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/tv123.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/tv123.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/tv123.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1216,9 +1216,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/feikuai.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/feikuai.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/feikuai.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/feikuai.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1256,9 +1256,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/kan247.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kan247.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/kan247.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kan247.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1298,9 +1298,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/maque.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/maque.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/maque.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/maque.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1338,9 +1338,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/hanjuwang.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hanjuwang.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/hanjuwang.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanjuwang.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1377,9 +1377,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/hanjubashi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hanjubashi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/hanjubashi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanjubashi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1419,9 +1419,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/xinhanju_js.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/xinhanju_js.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/xinhanju_js.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/xinhanju_js.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1459,9 +1459,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/acfun.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/acfun.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/acfun.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/acfun.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1499,9 +1499,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/bilibili.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/bilibili.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/bilibili.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/bilibili.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1539,9 +1539,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/sohu.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/sohu.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/sohu.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/sohu.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1580,9 +1580,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/cctv_variety.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/cctv_variety.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/cctv_variety.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/cctv_variety.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1618,9 +1618,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/netease_pd.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/netease_pd.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/netease_pd.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/netease_pd.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1657,9 +1657,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/vimeo.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/vimeo.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/vimeo.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/vimeo.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1696,9 +1696,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/duanjubashi.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/duanjubashi.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/duanjubashi.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/duanjubashi.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1734,9 +1734,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/hema.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hema.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/hema.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hema.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1771,9 +1771,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/weiguan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/weiguan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/weiguan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/weiguan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1810,9 +1810,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/kuwoduanju.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kuwoduanju.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/kuwoduanju.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kuwoduanju.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1847,9 +1847,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/wusheng.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/wusheng.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/wusheng.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/wusheng.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1884,9 +1884,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/qisefan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/qisefan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/qisefan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/qisefan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1924,9 +1924,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/yiys.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yiys.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/yiys.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yiys.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -1966,9 +1966,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/xingya.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/xingya.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/xingya.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/xingya.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -2003,9 +2003,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/xifan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/xifan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/xifan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/xifan.js"
         ],
         "format": "js",
         "version": "1.0.0"
@@ -2177,9 +2177,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/quark_drive.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/quark_drive.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/quark_drive.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/quark_drive.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2231,9 +2231,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/duoduo_pan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/duoduo_pan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/duoduo_pan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/duoduo_pan.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2286,9 +2286,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/ouge_pan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ouge_pan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/ouge_pan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ouge_pan.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2341,9 +2341,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/huban_pan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/huban_pan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/huban_pan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/huban_pan.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2396,9 +2396,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/pan_4kzn.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/pan_4kzn.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/pan_4kzn.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/pan_4kzn.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2451,9 +2451,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/quark4k_pan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/quark4k_pan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/quark4k_pan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/quark4k_pan.js"
         ],
         "format": "js",
         "version": "1.1.0",
@@ -2506,9 +2506,9 @@
         "storage"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinodeck-sources/main/scripts/aipan_pan.js",
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/aipan_pan.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinodeck-sources@main/scripts/aipan_pan.js"
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/aipan_pan.js"
         ],
         "format": "js",
         "version": "1.1.0",

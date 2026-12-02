@@ -1,4 +1,4 @@
-// Ported from kaiduan.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from kaiduan.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://api.kaiduan.fun";
   const UA =
@@ -158,7 +158,7 @@
     return "";
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const data = await apiGet(host, "/user/movie/cms/v1/category", {

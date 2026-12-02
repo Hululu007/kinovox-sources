@@ -1,4 +1,4 @@
-// Ported from keke.py -> KinoDeck script_js (QuickJS Sandbox)
+// Ported from keke.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://103.51.147.112:51120";
   const DEFAULT_IMG_CDN = "https://vres.esadj.com";
@@ -126,7 +126,7 @@
     return out;
   }
 
-  globalThis.KinoDeckVod = {
+  globalThis.KinovoxVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       const html = await fetchHtml(cfg, "/channel/1.html");

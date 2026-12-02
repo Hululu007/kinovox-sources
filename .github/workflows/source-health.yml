@@ -166,9 +166,9 @@ jobs:
           run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
 
           header = (
-              f"❌ <b>[KinoDeck 源巡检] 发现 {s['broken']} 个失效源</b>"
+              f"❌ <b>[Kinovox 源巡检] 发现 {s['broken']} 个失效源</b>"
               if s["broken"] > 0
-              else "✅ <b>[KinoDeck 源巡检] 所有主要站源正常</b>"
+              else "✅ <b>[Kinovox 源巡检] 所有主要站源正常</b>"
           )
           geo_part = f" ｜ 海外受限 <b>{len(geo_blocked)}</b>" if geo_blocked else ""
           lines = [
@@ -225,7 +225,7 @@ jobs:
           broken = [x for x in r["results"] if x["status"] == "broken"]
           preview = "\n".join(f"- {x['name']} ({x['id']}): {x['message']}" for x in broken[:10])
           run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
-          text = f"[KinoDeck 源巡检] 发现 {s['broken']} 个失效源 (正常 {s['ok']}/{s['total']}):\n{preview}\n\n详情: {run_url}"
+          text = f"[Kinovox 源巡检] 发现 {s['broken']} 个失效源 (正常 {s['ok']}/{s['total']}):\n{preview}\n\n详情: {run_url}"
           payload = {
               "msg_type": "text",
               "content": {"text": text},
