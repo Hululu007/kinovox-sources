@@ -1,6 +1,6 @@
 # kinovox-sources
 
-Kinovox 官方订阅协议（`kinovox.manifest/v1`）的点播源示例与社区兼容迁移仓库，提供可跨 Windows / macOS / Linux / Android 运行的原生 `script_js`、`t4` 与 `cms` 订阅清单。
+Kinovox 官方订阅协议（`kinovox.manifest/v1`）的点播源示例与社区兼容迁移仓库，提供可跨 Windows / macOS / Linux / Android 运行的原生 `script_js`、`t4`、`cms` 与 `playlist`（IPTV）订阅清单。
 
 ## 在 Kinovox 中导入
 
@@ -25,6 +25,7 @@ https://raw.githubusercontent.com/unifangg/kinovox-sources/main/manifest.json
 | [Bright Harbor](https://bright-harbor.pages.dev/) | `https://bright-harbor.pages.dev/v1/tvbox.json` | TVBox 社区配置参考来源 |
 | [fangkuia/XPTV](https://github.com/fangkuia/XPTV) | `https://raw.githubusercontent.com/fangkuia/XPTV/refs/heads/main/VOD/TV.json` | XPTV 点播源配置参考来源 |
 | [Yswag/xptv-extensions](https://github.com/Yswag/xptv-extensions) | `https://github.com/Yswag/xptv-extensions` | XPTV 扩展脚本规则参考来源（由 `fangkuia/XPTV` 配置引用） |
+| [DataShare-duo/IPTV-Source](https://github.com/DataShare-duo/IPTV-Source) | `https://raw.githubusercontent.com/DataShare-duo/IPTV-Source/main/movie_live.m3u` | IPTV 直播 M3U 播放列表来源（`movie_live.m3u`） |
 
 - **移植与重写方式**：
   - 将原本依赖 Python 运行时、本地 HTTP 代理与 `BeautifulSoup` / `PyQuery` 的爬虫规则，重写为无外部依赖的单文件 QuickJS `script_js` 插件（通过 `Host.http`、`Host.html`、`Host.crypto`、`Host.codec` 与 `Host.text` 原生桥接运行）。
