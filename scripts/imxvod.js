@@ -308,10 +308,15 @@
       }
 
       const panels = [];
-      const panelRe = /<div[^>]*class="[^"]*module-player-list[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi;
-      let pm;
-      while ((pm = panelRe.exec(html)) !== null) {
-        panels.push(pm[1]);
+      const chunks = html.split(/<div[^>]*class="[^"]*module-player-list[^"]*"[^>]*>/i);
+      for (var c = 1; c < chunks.length; c++) {
+        var chunk = chunks[c];
+        var sbIdx = chunk.indexOf("module-blocklist scroll-box");
+        var endIdx = chunk.indexOf("</div></div>");
+        if (endIdx < 0 || (sbIdx >= 0 && sbIdx < endIdx)) {
+          endIdx = sbIdx;
+        }
+        panels.push(endIdx >= 0 ? chunk.slice(0, endIdx) : chunk.slice(0, 65536));
       }
 
       const sources = [];

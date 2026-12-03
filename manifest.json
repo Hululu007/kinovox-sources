@@ -45,7 +45,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
-        "version": "1.0.1"
+        "version": "1.0.2"
       },
       "meta": {
         "tags": [
@@ -60,6 +60,9 @@
         "geoHint": "CN",
         "nsfw": false,
         "enabledByDefault": true
+      },
+      "network": {
+        "timeoutMs": 15000
       },
       "rateLimit": {
         "maxConcurrent": 3,
