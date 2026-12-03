@@ -887,46 +887,6 @@
       }
     },
     {
-      "id": "kaiduan-js",
-      "name": "开端影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kaiduan.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kaiduan.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "短剧",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "rebo-js",
       "name": "热播影视",
       "driver": "script_js",
@@ -947,48 +907,6 @@
           "剧集",
           "动漫",
           "综艺",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "guazi-js",
-      "name": "瓜子影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/guazi.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/guazi.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "短剧",
           "筛选",
           "原生态JS"
         ],
@@ -1692,44 +1610,6 @@
       }
     },
     {
-      "id": "duanjubashi-js",
-      "name": "短剧巴士",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/duanjubashi.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/duanjubashi.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "hema-js",
       "name": "河马短剧",
       "driver": "script_js",
@@ -1899,48 +1779,6 @@
           "动漫",
           "国漫",
           "番剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "yiys-js",
-      "name": "壹影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yiys.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yiys.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "综艺",
-          "动漫",
-          "短剧",
           "筛选",
           "原生态JS"
         ],
