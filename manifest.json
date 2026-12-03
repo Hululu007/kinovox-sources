@@ -45,7 +45,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
-        "version": "1.0.3"
+        "version": "1.0.4"
       },
       "meta": {
         "tags": [
@@ -130,7 +130,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dandanzan.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -169,7 +169,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/pianku.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -208,7 +208,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hongdou.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -409,7 +409,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/feiliu.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -530,7 +530,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yy6080.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -571,7 +571,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/daishu.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -696,7 +696,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yiqi.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -737,7 +737,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/zip0.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -779,7 +779,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/bajie.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -858,7 +858,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ecohub.js"
         ],
         "format": "js",
-        "version": "1.0.1"
+        "version": "1.0.2"
       },
       "meta": {
         "tags": [
@@ -939,7 +939,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/rebo.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1264,7 +1264,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kan247.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1306,7 +1306,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/maque.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1346,7 +1346,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanjuwang.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1385,7 +1385,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanjubashi.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [

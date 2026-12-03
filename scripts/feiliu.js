@@ -328,6 +328,21 @@
         }
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /龙渊/;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["大陆", "星空"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: vid,
         title: cleanText(data.title || "") || vid,
@@ -340,7 +355,7 @@
         directors: directors,
         synopsis: cleanText(data.description || "") || null,
         kind: inferKind(data.category || data.genre),
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

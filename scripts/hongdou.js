@@ -286,6 +286,20 @@
       const yearStr = String(info.updatetime || "").slice(0, 4);
       const year = /^\d{4}$/.test(yearStr) ? parseInt(yearStr, 10) : null;
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /红豆HLS/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        return pool
+          .map(function (s, idx) {
+            var r = /MP4/i.test(String(s && s.name || "")) ? 0 : 10;
+            return { s: s, r: r, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: vid,
         title: String(info.name || "短剧" + vid),
@@ -296,7 +310,7 @@
         actors: extractActors(info.yyid),
         synopsis: cleanText(info.story || info.info) || null,
         kind: "series",
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

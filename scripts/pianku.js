@@ -351,12 +351,26 @@
         for (var fIdx = 0; fIdx < fallbackSources.length; fIdx++) sources.push(fallbackSources[fIdx]);
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^(?:腾讯|奇异|爱奇艺|优酷|B站|哔哩哔哩|芒果|乐视|搜狐|PPTV)$/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        return pool
+          .map(function (s, idx) {
+            var r = String(s && s.name || "").indexOf("备用") >= 0 ? 0 : 10;
+            return { s: s, r: r, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: vid,
         title: name,
         poster: pic || null,
         synopsis: synopsis,
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

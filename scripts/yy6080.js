@@ -425,6 +425,21 @@
       const am = /<span[^>]*>地区：<\/span>([\s\S]*?)<\/div>/i.exec(html);
       const region = am ? cleanText(am[1]) || null : null;
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /速播云/;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["量子云", "百度云", "高清云", "超清4k"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: href,
         title: title || href,
@@ -435,7 +450,7 @@
         actors: [],
         directors: [],
         synopsis: synopsis,
-        sources: parsePlayGroups(html),
+        sources: filterAndRankSources(parsePlayGroups(html)),
       };
     },
 

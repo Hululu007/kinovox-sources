@@ -359,6 +359,24 @@
         sources.push({ sourceId: "hanjuwang", name: "韩剧网", episodes: eps });
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^(?:bfzym3u8|jsm3u8)$/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = [
+          "ffm3u8", "lzm3u8", "王者TV加速", "王者TV蓝光", "wztv",
+          "dyttm3u8", "超级线路", "1080zyk", "rym3u8", "xiguam3u8"
+        ];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: vid,
         title: name || vid,
@@ -371,7 +389,7 @@
         actors: actors,
         directors: directors,
         synopsis: synopsis,
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

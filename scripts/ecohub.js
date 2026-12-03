@@ -294,6 +294,30 @@
         }
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /速博|subm3u8|光速|gsm3u8|HD\(BF\)|巨量|jlm3u8/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const rankOf = function (name) {
+          if (/红牛|hnm3u8/i.test(name)) return 0;
+          if (/金鹰1/i.test(name)) return 1;
+          if (/金鹰2/i.test(name)) return 2;
+          if (/HD\(SN\)/i.test(name)) return 3;
+          if (/HD\(IK\)/i.test(name)) return 4;
+          if (/HD\(LY\)/i.test(name)) return 5;
+          if (/樱花/i.test(name)) return 6;
+          if (/非凡|ffm3u8/i.test(name)) return 7;
+          return 999;
+        };
+        return pool
+          .map(function (s, idx) {
+            return { s: s, r: rankOf(String(s && s.name || "").trim()), idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: String(it.vod_id || vid),
         title: cleanText(it.vod_name || vid),
@@ -306,24 +330,24 @@
         actors: splitNames(it.vod_actor || ""),
         directors: splitNames(it.vod_director || ""),
         synopsis: cleanText(it.vod_content || it.vod_blurb || "") || null,
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 
     async play(payload) {
-      const cfg = getCfg(payload && payload.config);
-      const headers = { Referer: cfg.host + "/" };
+      const playUa =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
       let url = String((payload && payload.playData) || "").trim();
       if (url.startsWith("//")) url = "https:" + url;
       if (/^https?:\/\//i.test(url) && /\.(m3u8|mp4|flv|mkv|ts|mpd)([?#]|$)/i.test(url)) {
-        return { streams: [{ label: "默认线路", url: url, userAgent: UA, headers: headers }] };
+        return { streams: [{ label: "默认线路", url: url, userAgent: playUa, headers: {} }] };
       }
       const m = /https?:\/\/[^\s"'<>]+?\.(?:m3u8|mp4)[^\s"'<>]*/i.exec(url);
       if (m) {
-        return { streams: [{ label: "默认线路", url: m[0], userAgent: UA, headers: headers }] };
+        return { streams: [{ label: "默认线路", url: m[0], userAgent: playUa, headers: {} }] };
       }
       if (!url) Host.raise("NO_STREAM", "empty ecohub playData");
-      return { streams: [{ label: "默认线路", url: url, userAgent: UA, headers: headers }] };
+      return { streams: [{ label: "默认线路", url: url, userAgent: playUa, headers: {} }] };
     },
   };
 })();

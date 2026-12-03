@@ -576,6 +576,22 @@
         });
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^(?:暴风|极速)$/;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["量子", "非凡", "如意", "天堂", "木偶", "ikun", "360"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
+      const rankedSources = filterAndRankSources(sources);
       const bk = bucketOf(categoryStr);
       const detail = {
         vodId: vid,
@@ -589,10 +605,10 @@
         directors: splitNames(ssrField(h0, "director")),
         synopsis: cleanText(ssrField(h0, "description")).slice(0, 480) || null,
         kind: (bk && KIND_MAP[String(bk)]) || null,
-        sources: sources,
+        sources: rankedSources,
       };
 
-      if (sources.length > 0) {
+      if (rankedSources.length > 0) {
         Host.cache.set(cacheKey, detail, 900);
       }
       return detail;

@@ -484,6 +484,21 @@
 
       const sources = await extractPlaySources(host, html, vid);
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^蓝光专线2$/;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["蓝光专线3", "蓝光专线4", "蓝光专线1"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: vid,
         title: title || "袋鼠影视 " + vid,
@@ -495,7 +510,7 @@
         actors: splitNames(actorStr),
         directors: splitNames(directorStr),
         synopsis: synopsis,
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

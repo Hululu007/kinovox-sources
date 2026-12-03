@@ -215,7 +215,22 @@
         }
       }
 
-      const sources = directSources.length > 0 ? directSources : fallbackSources;
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^jp$/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["ffm3u8", "ikm3u8"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
+      const sources = filterAndRankSources(directSources.length > 0 ? directSources : fallbackSources);
       return {
         vodId: String(data.vod_id || vid),
         title: String(data.vod_name || vid),

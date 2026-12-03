@@ -359,6 +359,21 @@
         });
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /^(?:高清tt|4K-YKT)$/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["高清P", "奇异", "高清N4", "高清BF", "高清O", "优酷"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       return {
         vodId: String(data2.id || vid),
         title: title,
@@ -371,7 +386,7 @@
         directors: splitNames(data2.director || ""),
         synopsis: cleanText(data2.introduce) || null,
         kind: inferKind(data2.classify),
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

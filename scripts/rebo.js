@@ -264,6 +264,21 @@
         }
       }
 
+      function filterAndRankSources(list) {
+        if (!Array.isArray(list) || list.length <= 1) return list;
+        const deadRe = /线路一\(bf\)|\(bf\)|暴风/i;
+        const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
+        const pool = filtered.length > 0 ? filtered : list;
+        const order = ["线路二(nby)", "线路四(ff)", "线路三(lz)"];
+        return pool
+          .map(function (s, idx) {
+            var r = order.indexOf(String(s && s.name || "").trim());
+            return { s: s, r: r >= 0 ? r : 999, idx: idx };
+          })
+          .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+          .map(function (x) { return x.s; });
+      }
+
       const pic = String(v.vod_pic || v.vod_pic_thumb || "").trim();
       const typeName = cleanText(v.type_name || v.vod_class || "");
       return {
@@ -278,7 +293,7 @@
         directors: splitNames(v.vod_director),
         synopsis: cleanText(v.vod_content) || null,
         kind: inferKind(typeName),
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 

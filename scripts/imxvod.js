@@ -189,6 +189,27 @@
     return s.replace(/\\\//g, "/");
   }
 
+  function filterAndRankSources(sources) {
+    if (!Array.isArray(sources) || sources.length <= 1) return sources;
+    const deadRe = /^(?:全网备用\s*[①②]|国内备用\s*[①②③])$/;
+    const filtered = sources.filter(function (s) {
+      return !deadRe.test(String(s && s.name || "").trim());
+    });
+    const pool = filtered.length > 0 ? filtered : sources;
+    const order = [
+      "推荐全网 ⑤", "全网备用 ③", "推荐国内 ①", "国内备用 ④", "国内备用 ⑤",
+      "推荐全网 ①", "推荐全网 ④", "推荐全网 ②", "推荐国内 ②",
+      "国内线路 ③", "国内线路 ④", "国内线路 ⑤", "推荐全网 ③"
+    ];
+    return pool
+      .map(function (s, idx) {
+        var r = order.indexOf(String(s && s.name || "").trim());
+        return { s: s, r: r >= 0 ? r : 999, idx: idx };
+      })
+      .sort(function (a, b) { return a.r !== b.r ? a.r - b.r : a.idx - b.idx; })
+      .map(function (x) { return x.s; });
+  }
+
   globalThis.KinovoxVod = {
     async home() {
       const html = await fetchHtml("/");
@@ -359,7 +380,7 @@
         actors: [],
         directors: [],
         synopsis: desc || null,
-        sources: sources,
+        sources: filterAndRankSources(sources),
       };
     },
 
