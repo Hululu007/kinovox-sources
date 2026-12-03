@@ -2,6 +2,8 @@
 (function () {
   const HOST = "https://imxvod.com";
   const UA = "okhttp/4.12.0";
+  const PLAY_UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
 
   const CATEGORIES = [
     ["dianying", "电影"],
@@ -364,9 +366,13 @@
     async play(payload) {
       const raw = String((payload && payload.playData) || "").trim();
       if (!raw) Host.raise("NO_STREAM", "imxvod empty playData");
-      const headers = getHeaders();
+      const sanitizeStreamUrl = function (u) {
+        return /[^\x00-\x7F]/.test(u) ? encodeURI(u) : u;
+      };
       if (/\.(m3u8|mp4|flv)([?#]|$)/i.test(raw)) {
-        return { streams: [{ label: "默认线路", url: raw, userAgent: UA, headers: headers }] };
+        return {
+          streams: [{ label: "默认线路", url: sanitizeStreamUrl(raw), userAgent: PLAY_UA, headers: {} }],
+        };
       }
 
       const html = await fetchHtml(raw);
@@ -386,7 +392,9 @@
         Host.raise("NO_STREAM", "imxvod failed to extract stream URL");
       }
       return {
-        streams: [{ label: "默认线路", url: streamUrl, userAgent: UA, headers: headers }],
+        streams: [
+          { label: "默认线路", url: sanitizeStreamUrl(streamUrl), userAgent: PLAY_UA, headers: {} },
+        ],
       };
     },
   };
