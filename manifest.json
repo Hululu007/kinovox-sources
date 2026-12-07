@@ -33,19 +33,14 @@
   ],
   "items": [
     {
-      "id": "imxvod-js",
-      "name": "IMX影视",
-      "driver": "script_js",
+      "id": "dytt-io",
+      "name": "电影天堂资源",
+      "driver": "cms",
       "capabilities": [
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/imxvod.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
-        ],
-        "format": "js",
-        "version": "1.0.4"
+        "url": "https://dytt.io/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
@@ -53,28 +48,79 @@
           "剧集",
           "综艺",
           "动漫",
-          "短剧",
-          "筛选",
-          "原生态JS"
+          "采集"
         ],
         "geoHint": "CN",
         "nsfw": false,
         "enabledByDefault": true
       },
-      "network": {
-        "timeoutMs": 15000
-      },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 2,
+        "minIntervalMs": 200
       },
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": true
+        "filterable": false
       },
       "playback": {
         "relay": "auto"
+      }
+    },
+    {
+      "id": "meijumi-js",
+      "name": "美剧迷",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public",
+        "auth:session",
+        "local_proxy",
+        "storage"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/meijumi.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/meijumi.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "auth": {
+        "mode": "cookie",
+        "methods": [
+          "cookie"
+        ],
+        "slots": [
+          "cloud:quark",
+          "cloud:uc"
+        ]
+      },
+      "meta": {
+        "tags": [
+          "美剧",
+          "网盘",
+          "夸克",
+          "迅雷"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "always"
       }
     },
     {
@@ -230,6 +276,51 @@
         "searchable": true,
         "quickSearch": true,
         "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "imxvod-js",
+      "name": "IMX影视",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/imxvod.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
+        ],
+        "format": "js",
+        "version": "1.0.4"
+      },
+      "meta": {
+        "tags": [
+          "电影",
+          "剧集",
+          "综艺",
+          "动漫",
+          "短剧",
+          "筛选",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "network": {
+        "timeoutMs": 15000
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
       },
       "playback": {
         "relay": "auto"
