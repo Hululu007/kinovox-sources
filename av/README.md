@@ -25,6 +25,6 @@ https://gh-proxy.org/https://raw.githubusercontent.com/unifangg/kinovox-sources/
 
 AVDB、KanAV、xHamster、avtoday 已按实测页面单独写解析。其余脚本使用同一套列表页适配：拉 `list_url`，用配置里的选择器取卡片；详情页提取 iframe、`<source>` 和 m3u8/mp4。
 
-## 标记
+## 显示
 
-每条 `meta.nsfw = true`，`enabledByDefault = false`。
+这些站点都标记了 `meta.nsfw = true`，并且默认关闭。导入后先到 Kinovox 的「设置 -> 通用」打开 NSFW 内容开关，订阅里的 AV 站点才会显示。

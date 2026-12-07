@@ -33,6 +33,44 @@
   ],
   "items": [
     {
+      "id": "missav",
+      "name": "MISSAV",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/missav.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/missav.js"
+        ],
+        "format": "js",
+        "version": "1.0.1"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
       "id": "avtoday",
       "name": "avtoday",
       "driver": "script_js",
@@ -157,44 +195,6 @@
         "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/kanav.js",
         "urls": [
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/kanav.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "XPTV",
-          "NSFW"
-        ],
-        "geoHint": "GLOBAL",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 250
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "missav",
-      "name": "MISSAV",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/missav.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/missav.js"
         ],
         "format": "js",
         "version": "1.0.1"
