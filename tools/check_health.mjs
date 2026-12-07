@@ -319,7 +319,24 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
       },
     },
     html: {
-      select(html, selector) {
+      parse(html) {
+        return String(html ?? "");
+      },
+      select(node, selector) {
+        const html = typeof node === "string" ? node : node && node.html;
+        const $ = ensureCheerio().load(String(html ?? ""));
+        return $(selector).toArray().map((el) => snapshot($, $(el)));
+      },
+      nodeAttr(node, name) {
+        if (!node || typeof node !== "object") return "";
+        return node.attrs && node.attrs[name] ? node.attrs[name] : "";
+      },
+      nodeText(node) {
+        if (!node) return "";
+        if (typeof node === "string") return ensureCheerio().load(node).root().text() || "";
+        return node.text || "";
+      },
+      selectQuery(html, selector) {
         const $ = ensureCheerio().load(String(html ?? ""));
         return snapshot($, $(selector).first());
       },
@@ -614,9 +631,18 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
       if (!driver || typeof driver.home !== "function") {
         throw new Error("KinovoxVod.home is missing");
       }
-      const res = await driver.home(item.config || {});
-      const categories = Array.isArray(res?.categories) ? res.categories.length : 0;
-      const featured = Array.isArray(res?.featured) ? res.featured.length : 0;
+      const homeArg = Object.assign({}, item.config || {});
+      const res = await driver.home(homeArg);
+      const categories = Array.isArray(res?.categories)
+        ? res.categories.length
+        : Array.isArray(res?.class)
+          ? res.class.length
+          : 0;
+      const featured = Array.isArray(res?.featured)
+        ? res.featured.length
+        : Array.isArray(res?.list)
+          ? res.list.length
+          : 0;
       const status = featured > 0 ? "ok" : categories > 0 ? "warn" : "broken";
       const message = featured > 0 ? "OK" : categories > 0 ? "仅返回分类，featured 为空" : "categories 和 featured 均为空";
       const result = { ...base, status, durationMs: Date.now() - start, categories, featured, message };

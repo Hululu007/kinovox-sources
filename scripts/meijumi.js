@@ -34,23 +34,21 @@
   function parseCards(html) {
     const seen = Object.create(null);
     const items = [];
-    Host.html.selectAll(html, "article.archive-list").forEach((article) => {
-      const card = article.html || "";
-      const link = Host.html.selectAll(card, "h2.entry-title a")[0] || Host.html.selectAll(card, "a[rel='bookmark']")[0];
-      if (!link) return;
-      const href = abs(link.attr("href"));
+    const cards = Host.html.selectAll(html, "article.archive-list");
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i].html || "";
+      const href = abs(Host.html.attr(card, "h2.entry-title a", "href") || Host.html.attr(card, "a[rel='bookmark']", "href"));
       const id = (href.match(/\/(\d+)\.html/) || [])[1];
-      const title = Host.text.htmlUnescape(link.text || link.attr("title") || "").replace(/\s+/g, " ").trim();
-      if (!id || !title || seen[id]) return;
+      const title = Host.text.htmlUnescape(Host.html.text(card, "h2.entry-title") || Host.html.attr(card, "a[rel='bookmark']", "title") || "").replace(/\s+/g, " ").trim();
+      if (!id || !title || seen[id]) continue;
       seen[id] = true;
-      const img = Host.html.selectAll(card, "img")[0];
       items.push({
         vodId: "meijumi:" + id,
         title: title.replace(/迅雷下载|百度云|网盘下载/g, "").trim(),
-        poster: img ? abs(img.attr("data-src") || img.attr("src")) : undefined,
+        poster: abs(Host.html.attr(card, "img", "data-src") || Host.html.attr(card, "img", "src")),
         remark: "网盘",
       });
-    });
+    }
     return items;
   }
 
@@ -65,7 +63,7 @@
         shares.push(share);
       });
     };
-    Host.html.selectAll(html, "a[href]").forEach((link) => add(link.attr("href") + " " + (link.text || "")));
+    Host.html.selectAttrs(html, "a[href]", "href").forEach((href) => add(href));
     add(html);
     return shares;
   }
@@ -90,14 +88,13 @@
     async detail({ vodId }) {
       const id = String(vodId || "").replace(/^meijumi:/, "");
       const html = await fetchHtml(SITE + "/" + id + ".html");
-      const titleNode = Host.html.selectAll(html, "h1.entry-title")[0] || Host.html.selectAll(html, "h1")[0];
-      const title = Host.text.htmlUnescape((titleNode && titleNode.text) || "美剧迷").replace(/\s+/g, " ").trim();
-      const img = Host.html.selectAll(html, ".entry-content img")[0];
+      const title = Host.text.htmlUnescape(Host.html.text(html, "h1.entry-title") || Host.html.text(html, "h1") || "美剧迷").replace(/\s+/g, " ").trim();
+      const poster = abs(Host.html.attr(html, ".entry-content img", "data-src") || Host.html.attr(html, ".entry-content img", "src"));
       const sources = await Host.cloud.resolveShareSources(collectShares(html));
       return {
         vodId,
         title,
-        poster: img ? abs(img.attr("data-src") || img.attr("src")) : undefined,
+        poster: poster || undefined,
         sources,
       };
     },

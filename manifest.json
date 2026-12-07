@@ -86,7 +86,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/meijumi.js"
         ],
         "format": "js",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "apiVersion": 1
       },
       "auth": {
@@ -2004,40 +2004,6 @@
         "tags": [
           "韩剧",
           "T4"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "juhe-cms",
-      "name": "聚合影视",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "http://150.109.94.44:1112/api.php/provide/vod/"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "CMS"
         ],
         "geoHint": "CN",
         "nsfw": false,

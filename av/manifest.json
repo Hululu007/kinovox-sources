@@ -1372,105 +1372,6 @@
       }
     },
     {
-      "id": "lebo",
-      "name": "乐播资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://lbapi9.com/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "xiangjiao",
-      "name": "香蕉资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://www.xiangjiaozyw.com/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "piaoling",
-      "name": "飘零资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://p2100.net/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "ckbaihuo",
       "name": "ck百货",
       "driver": "cms",
@@ -1504,39 +1405,6 @@
       }
     },
     {
-      "id": "av91",
-      "name": "91AV",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://91av.cyou/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "xiangnainai",
       "name": "香奶奶资源",
       "driver": "cms",
@@ -1544,7 +1412,7 @@
         "vod"
       ],
       "source": {
-        "url": "https://naixxzy.com/api.php/provide/vod/?ac=list"
+        "url": "https://www.gdlsp.com/api/json.php?ac=list"
       },
       "meta": {
         "tags": [
@@ -1603,39 +1471,6 @@
       }
     },
     {
-      "id": "homevideo",
-      "name": "Chaturbate",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://chaturbate.xvideos4.tk/pb.php?ac=home_video"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "dadi",
       "name": "大地资源",
       "driver": "cms",
@@ -1643,7 +1478,7 @@
         "vod"
       ],
       "source": {
-        "url": "https://dadiapi.com/api.php?ac=list"
+        "url": "https://dadiapi.com/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
@@ -1676,7 +1511,7 @@
         "vod"
       ],
       "source": {
-        "url": "https://19q.cc/api.php/provide/vod?ac=list"
+        "url": "https://91md.me/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
