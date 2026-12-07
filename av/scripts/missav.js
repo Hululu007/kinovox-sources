@@ -19,6 +19,9 @@
     return SITE + (u.charAt(0) === "/" ? u : "/" + u);
   }
   async function get(url) {
+    // Kinovox 的 Host.http 现在会补全与 User-Agent 自洽的 Chrome 头
+    // （sec-ch-ua / sec-fetch-* / Accept-Encoding）并按 Chrome 线上顺序发送，
+    // 脚本只保留语义头即可。
     const res = await Host.http.get(url, {
       headers: {
         "User-Agent": UA,
@@ -28,7 +31,20 @@
       },
       timeoutMs: 15000,
     });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
+    if (!res || res.status >= 400) {
+      // 把判定依据带进错误里：cf-ray / cf-mitigated 说明是前置反爬，
+      // 否则是源站自己拒绝。
+      const h = (res && res.headers) || {};
+      const tag = h["cf-mitigated"] || h["cf-ray"] || h["served-by"] || h["x-cache"] || "";
+      const cut = String((res && (res.bodyText || res.body)) || "")
+        .replace(/[\s\u0000-\u001f]+/g, " ")
+        .slice(0, 120);
+      Host.raise(
+        "http " + (res && res.status) +
+        (tag ? " [" + tag + "]" : "") +
+        (cut ? " " + cut : "")
+      );
+    }
     return res.bodyText || res.body || "";
   }
   function cards(html) {
