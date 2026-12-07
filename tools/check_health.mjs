@@ -654,16 +654,12 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
       }
       const homeArg = Object.assign({}, item.config || {});
       const res = await driver.home(homeArg);
-      const categories = Array.isArray(res?.categories)
-        ? res.categories.length
-        : Array.isArray(res?.class)
-          ? res.class.length
-          : 0;
-      const featured = Array.isArray(res?.featured)
-        ? res.featured.length
-        : Array.isArray(res?.list)
-          ? res.list.length
-          : 0;
+      const categories = Array.isArray(res?.categories) ? res.categories.length : 0;
+      const featuredItems = Array.isArray(res?.featured) ? res.featured : [];
+      const featured = featuredItems.length;
+      if (featuredItems.some((item) => !item || typeof item.vodId !== "string" || typeof item.title !== "string")) {
+        throw new Error("home.featured 必须是包含 vodId/title 的 Kinovox VodItem");
+      }
       let playback = "";
       const first = (Array.isArray(res?.featured) ? res.featured : Array.isArray(res?.list) ? res.list : [])[0];
       const vodId = first && (first.vodId || first.vod_id);

@@ -19,7 +19,15 @@
     return SITE + (u.charAt(0) === "/" ? u : "/" + u);
   }
   function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
+    const res = Host.http.get(url, {
+      headers: {
+        "User-Agent": UA,
+        Accept: "text/html,application/xhtml+xml",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+        Referer: SITE + "/",
+      },
+      timeoutMs: 15000,
+    });
     if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
     return res.body || "";
   }
@@ -30,11 +38,11 @@
     for (let i = 0; i < nodes.length; i++) {
       const href = Host.html.attr(nodes[i], "href") || "";
       const title = (Host.html.attr(nodes[i], "alt") || "").replace(/\s+/g, " ").trim();
-      if (href.indexOf("/cn/") < 0 || title.length < 2 || seen[href]) continue;
+      if (href.indexOf("/cn/") < 0 || href.indexOf("#") >= 0 || title.length < 2 || seen[href]) continue;
       seen[href] = 1;
       const img = Host.html.select(nodes[i], "img")[0];
       const pic = img ? (Host.html.attr(img, "data-src") || Host.html.attr(img, "src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
+      out.push({ vodId: abs(href), title: title.slice(0, 120), poster: abs(pic), remark: "" });
       if (out.length >= 40) break;
     }
     return out;
@@ -44,18 +52,26 @@
     if (wd) return SITE + "/cn/search/" + encodeURIComponent(wd) + "?page=" + page;
     return SITE + "/" + (tid || CLASSES[0][0]) + "?page=" + page;
   }
+  function categories() {
+    return CLASSES.map(function (c) { return { id: c[0], name: c[1] }; });
+  }
   function home() {
-    return { class: CLASSES.map(function (c) { return { type_id: c[0], type_name: c[1] }; }), list: cards(get(listUrl(CLASSES[0][0], 1))) };
+    const items = cards(get(listUrl(CLASSES[0][0], 1)));
+    return { categories: categories(), featured: items, items: items, page: 1, hasMore: items.length > 0 };
   }
-  function category(tid, pg) {
+  function category(payload) {
+    const tid = payload && (payload.categoryId || payload.tid);
+    const pg = payload && payload.page;
     const page = Number(pg || 1);
-    const list = cards(get(listUrl(tid, page)));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
+    const items = cards(get(listUrl(tid, page)));
+    return { items: items, page: page, hasMore: items.length > 0 };
   }
-  function search(wd, quick, pg) {
+  function search(payload) {
+    const wd = payload && payload.keyword;
+    const pg = payload && payload.page;
     const page = Number(pg || 1);
-    const list = cards(get(listUrl("", page, wd)));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
+    const items = cards(get(listUrl("", page, wd)));
+    return { items: items, page: page, hasMore: items.length > 0 };
   }
   function decodePacked(html) {
     const m = html.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/);
