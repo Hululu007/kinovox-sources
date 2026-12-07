@@ -192,13 +192,34 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
     const ac = new AbortController();
     const timer = setTimeout(() => ac.abort(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs);
     try {
-      const resp = await fetch(urlStr, {
-        method,
-        headers,
-        body: method === "GET" || method === "HEAD" ? undefined : body,
-        redirect: opts.followRedirects === false ? "manual" : "follow",
-        signal: ac.signal,
-      });
+      let resp;
+      try {
+        resp = await fetch(urlStr, {
+          method,
+          headers,
+          body: method === "GET" || method === "HEAD" ? undefined : body,
+          redirect: opts.followRedirects === false ? "manual" : "follow",
+          signal: ac.signal,
+        });
+      } catch (fetchErr) {
+        const message = fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr);
+        if (telemetry) telemetry.lastErrorOr403 = { hostname, status: 0, error: message.slice(0, 160) };
+        return {
+          ok: false,
+          status: 0,
+          statusCode: 0,
+          url: urlStr,
+          finalUrl: urlStr,
+          headers: {},
+          setCookieHeaders: [],
+          body: "",
+          bodyText: "",
+          text: "",
+          buffer: Buffer.alloc(0),
+          json: null,
+          error: message.slice(0, 160),
+        };
+      }
       if (telemetry) {
         if (resp.status >= 200 && resp.status < 300) {
           telemetry.hadHttp200 = true;
@@ -643,8 +664,29 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
         : Array.isArray(res?.list)
           ? res.list.length
           : 0;
-      const status = featured > 0 ? "ok" : categories > 0 ? "warn" : "broken";
-      const message = featured > 0 ? "OK" : categories > 0 ? "仅返回分类，featured 为空" : "categories 和 featured 均为空";
+      let playback = "";
+      const first = (Array.isArray(res?.featured) ? res.featured : Array.isArray(res?.list) ? res.list : [])[0];
+      const vodId = first && (first.vodId || first.vod_id);
+      if (vodId && typeof driver.detail === "function") {
+        const detail = await driver.detail({ vodId, config: item.config || {} });
+        const source = Array.isArray(detail?.sources) ? detail.sources[0] : null;
+        const episode = source && Array.isArray(source.episodes) ? source.episodes[0] : null;
+        const playData = String(episode?.playData || "");
+        const played = playData && typeof driver.play === "function"
+          ? await driver.play({ vodId, sourceId: source.sourceId || "", episodeId: episode.episodeId || "", playData, config: item.config || {} })
+          : null;
+        playback = String(played?.url || playData || "");
+      }
+      const playable = /^https?:\/\//i.test(playback)
+        && (/\.m3u8|\.mp4|\/provide\/vod|\/play|\/video|viewkey=|playlist/i.test(playback) || playback !== String(vodId));
+      const status = featured > 0 && playable ? "ok" : categories > 0 ? "warn" : "broken";
+      const message = featured > 0 && playable
+        ? "OK"
+        : featured > 0
+          ? "列表可解析，但详情没有可播放地址"
+          : categories > 0
+            ? "仅返回分类，featured 为空"
+            : "categories 和 featured 均为空";
       const result = { ...base, status, durationMs: Date.now() - start, categories, featured, message };
       return await maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, null);
     }

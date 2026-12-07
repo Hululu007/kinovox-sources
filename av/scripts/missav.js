@@ -57,17 +57,37 @@
     const list = cards(get(listUrl("", page, wd)));
     return { page: page, pagecount: list.length ? page + 1 : page, list: list };
   }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
+  function decodePacked(html) {
+    const m = html.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/);
+    if (!m) return "";
+    const words = m[4].split("|");
+    const base = Number(m[2]);
+    const chars = "0123456789abcdefghijklmnopqrstuvwxyz";
+    function encode(n) {
+      let out = "";
+      do { out = chars.charAt(n % base) + out; n = Math.floor(n / base); } while (n > 0);
+      return out || "0";
+    }
+    const table = {};
+    for (let i = 0; i < words.length; i++) table[encode(i)] = words[i] || encode(i);
+    return m[1].replace(/\b\w+\b/g, function (token) { return Object.prototype.hasOwnProperty.call(table, token) ? table[token] : token; });
+  }
+  function detail(payload) {
+    const id = abs(String((payload && (payload.vodId || payload.vod_id)) || payload || ""));
     const html = get(id);
     const root = Host.html.parse(html);
     const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.m3u8[^"'\s>]*/i);
+    const decoded = decodePacked(html);
+    const m = decoded.match(/https?:\/\/[^'"\s]+\.m3u8/i) || html.match(/https?:[^"'\s>]+\.m3u8[^"'\s>]*/i);
     const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "MISSAV", vod_play_url: "播放$" + src }] };
+    return {
+      vodId: id,
+      title: (title || id).slice(0, 120),
+      sources: [{ sourceId: "missav", name: m ? "直链" : "MISSAV", episodes: [{ episodeId: "1", name: "播放", index: 0, playData: src }] }],
+    };
   }
-  function play(flag, id) {
-    const url = abs(id);
+  function play(payload) {
+    const url = abs(String((payload && payload.playData) || ""));
     const header = { "User-Agent": UA, Referer: SITE + "/" };
     if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
     return { parse: 1, url: url, header: header };
