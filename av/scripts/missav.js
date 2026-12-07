@@ -56,9 +56,12 @@
       const title = ((node.attrs && node.attrs.alt) || node.text || "").replace(/\s+/g, " ").trim();
       if (href.indexOf("/dm") >= 0 || !/\/cn\/[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(href) || title.length < 2 || seen[href]) continue;
       seen[href] = 1;
+      // 导航里的分类链接（/cn/chinese-subtitle 等）也匹配上面的路径规则，
+      // 但只有真实卡片带缩略图/预览 video，用这一点把它们排掉。
+      const img = Host.html.selectAll(node.html || "", "img")[0];
+      if (!img && !Host.html.selectAll(node.html || "", "video")[0]) continue;
       // 卡片封面是懒加载的 <img data-src="https://d.surrit.com/<slug>/cover-t.jpg">。
       // 读节点自身的 attrs（node.html 是 innerHTML，取不到 <img> 的属性）。
-      const img = Host.html.selectAll(node.html || "", "img")[0];
       const pic = (img && img.attrs && (img.attrs["data-src"] || img.attrs.src || img.attrs.poster)) || "";
       const slugMatch = String(href).match(/\/([^\/?#]+)\/?$/);
       const slug = slugMatch ? slugMatch[1] : "";
