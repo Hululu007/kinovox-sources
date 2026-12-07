@@ -18,8 +18,8 @@
     if (u.indexOf("//") === 0) return "https:" + u;
     return SITE + (u.charAt(0) === "/" ? u : "/" + u);
   }
-  function get(url) {
-    const res = Host.http.get(url, {
+  async function get(url) {
+    const res = await Host.http.get(url, {
       headers: {
         "User-Agent": UA,
         Accept: "text/html,application/xhtml+xml",
@@ -29,19 +29,19 @@
       timeoutMs: 15000,
     });
     if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+    return res.bodyText || res.body || "";
   }
   function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "a[alt]");
+    const nodes = Host.html.selectAll(html, "a");
     const out = [], seen = {};
     for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      const title = (Host.html.attr(nodes[i], "alt") || "").replace(/\s+/g, " ").trim();
-      if (href.indexOf("/cn/") < 0 || href.indexOf("#") >= 0 || title.length < 2 || seen[href]) continue;
+      const node = nodes[i];
+      const href = (node.attrs && node.attrs.href) || "";
+      const title = ((node.attrs && node.attrs.alt) || node.text || "").replace(/\s+/g, " ").trim();
+      if (href.indexOf("/dm") >= 0 || !/\/cn\/[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(href) || title.length < 2 || seen[href]) continue;
       seen[href] = 1;
-      const img = Host.html.select(nodes[i], "img")[0];
-      const pic = img ? (Host.html.attr(img, "data-src") || Host.html.attr(img, "src") || "") : "";
+      const img = Host.html.selectAll(node.html || "", "img")[0];
+      const pic = img ? (Host.html.attr(img.html, "img", "data-src") || Host.html.attr(img.html, "img", "src") || "") : "";
       out.push({ vodId: abs(href), title: title.slice(0, 120), poster: abs(pic), remark: "" });
       if (out.length >= 40) break;
     }
@@ -55,26 +55,32 @@
   function categories() {
     return CLASSES.map(function (c) { return { id: c[0], name: c[1] }; });
   }
-  function home() {
-    const items = cards(get(listUrl(CLASSES[0][0], 1)));
+  async function home() {
+    let items;
+    try {
+      items = cards(await get(listUrl(CLASSES[0][0], 1)));
+    }
+    catch (e) { Host.raise("MISSAV_HOME", String(e && e.message || e)); }
     return { categories: categories(), featured: items, items: items, page: 1, hasMore: items.length > 0 };
   }
-  function category(payload) {
+  async function category(payload) {
     const tid = payload && (payload.categoryId || payload.tid);
     const pg = payload && payload.page;
     const page = Number(pg || 1);
-    const items = cards(get(listUrl(tid, page)));
+    const items = cards(await get(listUrl(tid, page)));
     return { items: items, page: page, hasMore: items.length > 0 };
   }
-  function search(payload) {
+  async function search(payload) {
     const wd = payload && payload.keyword;
     const pg = payload && payload.page;
     const page = Number(pg || 1);
-    const items = cards(get(listUrl("", page, wd)));
+    const items = cards(await get(listUrl("", page, wd)));
     return { items: items, page: page, hasMore: items.length > 0 };
   }
   function decodePacked(html) {
-    const m = html.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/);
+    const start = html.indexOf("source='https://");
+    const packed = start >= 0 ? html.slice(Math.max(0, start - 3000), start + 5000) : html;
+    const m = packed.match(/eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/);
     if (!m) return "";
     const words = m[4].split("|");
     const base = Number(m[2]);
@@ -88,14 +94,15 @@
     for (let i = 0; i < words.length; i++) table[encode(i)] = words[i] || encode(i);
     return m[1].replace(/\b\w+\b/g, function (token) { return Object.prototype.hasOwnProperty.call(table, token) ? table[token] : token; });
   }
-  function detail(payload) {
+  async function detail(payload) {
     const id = abs(String((payload && (payload.vodId || payload.vod_id)) || payload || ""));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const decoded = decodePacked(html);
-    const m = decoded.match(/https?:\/\/[^'"\s]+\.m3u8/i) || html.match(/https?:[^"'\s>]+\.m3u8[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
+    let html;
+    try { html = await get(id); }
+    catch (e) { Host.raise("MISSAV_DETAIL", String(e && e.message || e)); }
+    const title = String(Host.html.text(html, "h1") || "").replace(/\s+/g, " ").trim();
+    const source = decodePacked(html) + "\n" + html;
+    const m = source.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    const src = m ? "https://c.surrit.com/" + m[0] + "/playlist.m3u8" : id;
     return {
       vodId: id,
       title: (title || id).slice(0, 120),
