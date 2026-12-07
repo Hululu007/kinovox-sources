@@ -56,9 +56,14 @@
       const title = ((node.attrs && node.attrs.alt) || node.text || "").replace(/\s+/g, " ").trim();
       if (href.indexOf("/dm") >= 0 || !/\/cn\/[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(href) || title.length < 2 || seen[href]) continue;
       seen[href] = 1;
+      // 卡片封面是懒加载的 <img data-src="https://d.surrit.com/<slug>/cover-t.jpg">。
+      // 读节点自身的 attrs（node.html 是 innerHTML，取不到 <img> 的属性）。
       const img = Host.html.selectAll(node.html || "", "img")[0];
-      const pic = img ? (Host.html.attr(img.html, "img", "data-src") || Host.html.attr(img.html, "img", "src") || "") : "";
-      out.push({ vodId: abs(href), title: title.slice(0, 120), poster: abs(pic), remark: "" });
+      const pic = (img && img.attrs && (img.attrs["data-src"] || img.attrs.src || img.attrs.poster)) || "";
+      const slugMatch = String(href).match(/\/([^\/?#]+)\/?$/);
+      const slug = slugMatch ? slugMatch[1] : "";
+      const poster = pic || (slug ? "https://d.surrit.com/" + slug + "/cover-t.jpg" : "");
+      out.push({ vodId: abs(href), title: title.slice(0, 120), poster: abs(poster), remark: "" });
       if (out.length >= 40) break;
     }
     return out;
@@ -116,13 +121,22 @@
     try { html = await get(id); }
     catch (e) { Host.raise("MISSAV_DETAIL", String(e && e.message || e)); }
     const title = String(Host.html.text(html, "h1") || "").replace(/\s+/g, " ").trim();
-    const source = decodePacked(html) + "\n" + html;
-    const m = source.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-    const src = m ? "https://c.surrit.com/" + m[0] + "/playlist.m3u8" : id;
+    // 详情页里第一个 UUID 是广告 iframe 的（t.snaptrckr.fun/s1/<uuid>），不是视频。
+    // 真正的视频 UUID 只出现在 c.surrit.com/<uuid>/… 里。注意页面里的 URL 是
+    // JSON/JS 转义形式（https:\/\/c.surrit.com\/…），所以先还原 \/。
+    const source = (decodePacked(html) + "\n" + html).replace(/\\\//g, "/");
+    const UU = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+    const uuid =
+      (source.match(new RegExp("c\\.surrit\\.com/(" + UU + ")", "i")) || [])[1] ||
+      (source.match(new RegExp("(" + UU + ")/seek", "i")) || [])[1] ||
+      (source.match(new RegExp("(" + UU + ")/playlist", "i")) || [])[1] ||
+      (source.match(new RegExp(UU, "i")) || [])[0] ||
+      "";
+    const src = uuid ? "https://c.surrit.com/" + uuid + "/playlist.m3u8" : id;
     return {
       vodId: id,
       title: (title || id).slice(0, 120),
-      sources: [{ sourceId: "missav", name: m ? "直链" : "MISSAV", episodes: [{ episodeId: "1", name: "播放", index: 0, playData: src }] }],
+      sources: [{ sourceId: "missav", name: uuid ? "直链" : "MISSAV", episodes: [{ episodeId: "1", name: "播放", index: 0, playData: src }] }],
     };
   }
   function play(payload) {
