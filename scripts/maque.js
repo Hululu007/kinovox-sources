@@ -54,11 +54,11 @@
     try {
       const jsonStr = JSON.stringify(data);
       const b64 = Host.crypto.base64Encode(jsonStr);
-      let xor = "";
+      const xorBytes = [];
       for (var i = 0; i < b64.length; i++) {
-        xor += String.fromCharCode(b64.charCodeAt(i) ^ XOR_KEY.charCodeAt(i % XOR_KEY.length));
+        xorBytes.push((b64.charCodeAt(i) ^ XOR_KEY.charCodeAt(i % XOR_KEY.length)) & 0xff);
       }
-      return Host.codec.urlEncode(Host.crypto.base64Encode(xor));
+      return Host.codec.urlEncode(Host.crypto.base64Encode(xorBytes));
     } catch (_) {
       return "";
     }
@@ -66,7 +66,14 @@
 
   function decodeData(encodedStr) {
     try {
-      const raw = Host.codec.urlDecode(String(encodedStr || ""));
+      let raw = String(encodedStr || "").trim();
+      if (raw.indexOf("%") >= 0) {
+        try {
+          raw = decodeURIComponent(raw);
+        } catch (_) {}
+      }
+      raw = raw.replace(/\s+/g, "");
+      if (!raw) return {};
       const bytes = Host.crypto.base64DecodeBytes(raw);
       let xor = "";
       for (var i = 0; i < bytes.length; i++) {

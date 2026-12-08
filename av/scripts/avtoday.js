@@ -84,7 +84,7 @@
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw) return { items: [], page: page, hasMore: false };
-      const url = "/cht/search?q=" + encodeURIComponent(kw) + "&page=" + page;
+      const url = "/search?s=" + encodeURIComponent(kw) + (page > 1 ? "&page=" + page : "");
       const items = parseCards(await fetchHtml(url));
       return { items: items, page: page, hasMore: items.length >= 20 };
     },

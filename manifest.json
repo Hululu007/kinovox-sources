@@ -1156,7 +1156,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/maque.js"
         ],
         "format": "js",
-        "version": "1.0.1"
+        "version": "1.0.2"
       },
       "meta": {
         "tags": [
@@ -1455,8 +1455,8 @@
         "minIntervalMs": 150
       },
       "vod": {
-        "searchable": true,
-        "quickSearch": true,
+        "searchable": false,
+        "quickSearch": false,
         "filterable": false
       },
       "playback": {
@@ -1554,7 +1554,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hema.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1683,8 +1683,8 @@
         "minIntervalMs": 150
       },
       "vod": {
-        "searchable": true,
-        "quickSearch": true,
+        "searchable": false,
+        "quickSearch": false,
         "filterable": false
       },
       "playback": {

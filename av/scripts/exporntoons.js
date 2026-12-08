@@ -73,9 +73,7 @@
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw) return { items: [], page: page, hasMore: false };
       const items = parseCards(
-        await fetchHtml(
-          "/search/" + encodeURIComponent(kw) + "/" + (page > 1 ? "?page=" + page : "")
-        )
+        await fetchHtml("/video/" + encodeURIComponent(kw) + (page > 1 ? "?page=" + page : ""))
       );
       return { items: items, page: page, hasMore: items.length >= 16 };
     },

@@ -40,10 +40,10 @@
     return res.bodyText || "";
   }
 
-  function parseCards(html) {
+  function parseCards(html, selector) {
     const seen = Object.create(null);
     const items = [];
-    const nodes = Host.html.selectAll(html, "a[href*='viewkey=']");
+    const nodes = Host.html.selectAll(html, selector || "a[href*='viewkey=']");
     for (var i = 0; i < nodes.length; i++) {
       const a = nodes[i];
       const href = (a.attrs && a.attrs.href) || "";
@@ -101,9 +101,11 @@
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw) return { items: [], page: page, hasMore: false };
-      const items = parseCards(
-        await fetchHtml("/video/search?search=" + encodeURIComponent(kw) + "&page=" + page)
-      );
+      const html = await fetchHtml("/video/search?search=" + encodeURIComponent(kw) + "&page=" + page);
+      let items = parseCards(html, "#videoSearchResult a[href*='viewkey=']");
+      if (items.length === 0) {
+        items = parseCards(html);
+      }
       return { items: items, page: page, hasMore: items.length >= 16 };
     },
 

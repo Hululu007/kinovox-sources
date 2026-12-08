@@ -146,17 +146,38 @@
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw) return { items: [], page: 1, totalPages: 1, hasMore: false };
-      const html = await fetchHtml(
-        host,
-        "/search?searchValue=" + Host.codec.urlEncode(kw) + "&page=" + page
-      );
-      const props = extractPageProps(html);
-      const totalPages = Math.max(page, parseInt(props.pages || 1, 10) || 1);
+      let data = {};
+      try {
+        const resp = await Host.http.post(
+          host + "/seo/video/6007",
+          JSON.stringify({ sourceType: 1, keyword: kw, index: page }),
+          {
+            headers: {
+              "User-Agent": UA,
+              "Content-Type": "application/json",
+              pname: "www.kuaikaw.cn",
+              Origin: host,
+              Referer: host + "/search",
+            },
+            insecureTls: true,
+            timeout: 15,
+          }
+        );
+        if (resp && resp.ok) {
+          const parsed = JSON.parse(resp.bodyText || resp.body || "{}");
+          if (parsed && parsed.retCode === 0 && parsed.data && typeof parsed.data === "object") {
+            data = parsed.data;
+          }
+        }
+      } catch (_) {}
+      const items = mapBooks(data.bookList, null);
+      const totalSize = parseInt(data.totalSize || 0, 10) || 0;
+      const totalPages = totalSize > 0 ? Math.max(page, Math.ceil(totalSize / 10)) : page;
       return {
-        items: mapBooks(props.bookList, null),
+        items: items,
         page: page,
         totalPages: totalPages,
-        hasMore: page < totalPages,
+        hasMore: items.length > 0 && page < totalPages,
       };
     },
 
