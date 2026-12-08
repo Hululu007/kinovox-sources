@@ -465,6 +465,13 @@
         }
       }
 
+      // 4K / APP lines on ncat leave playSource.src empty on web; rank playable web lines first.
+      sources.sort(function (a, b) {
+        const aApp = /(?:^|\b)(?:4K|APP)(?:\b|$)/i.test(a.name || "") ? 1 : 0;
+        const bApp = /(?:^|\b)(?:4K|APP)(?:\b|$)/i.test(b.name || "") ? 1 : 0;
+        return aApp - bApp;
+      });
+
       return {
         vodId: vid,
         title: name || "影片 " + vid,

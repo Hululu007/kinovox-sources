@@ -1,65 +1,120 @@
-// Ported from fangkuia/XPTV js/hanime.js -> Kinovox script_js
-// Verified via proxy 2026-12: https://hanime1.me/ a[href*="/watch?v="]
+// Kinovox script_js driver for hanime1.me
 (function () {
   const SITE = "https://hanime1.me";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
   function abs(u) {
-    if (!u) return "";
-    if (/^https?:/i.test(u)) return u;
-    if (u.indexOf("//") === 0) return "https:" + u;
-    return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
   }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "a[href*='/watch?v=']");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      if (!href || seen[href]) continue;
-      const img = Host.html.select(nodes[i], "img")[0];
-      let title = (img && Host.html.attr(img, "alt")) || Host.html.attr(nodes[i], "title") || "";
-      title = String(title || "").replace(/\s+/g, " ").trim();
-      if (title.length < 2) continue;
-      seen[href] = 1;
-      const pic = img ? (Host.html.attr(img, "src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
-      if (out.length >= 40) break;
+
+  async function fetchHtml(url) {
+    const res = await Host.http.get(abs(url), {
+      headers: { "User-Agent": UA, Referer: SITE + "/" },
+      timeout: 15,
+    });
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "hanime1 HTTP " + (res ? res.status : 0));
     }
-    return out;
+    return res.bodyText || "";
   }
-  function home() {
-    return { class: [{ type_id: "latest", type_name: "最新" }], list: cards(get(SITE + "/")) };
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, "a[href*='/watch?v=']");
+    for (var i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const href = (a.attrs && a.attrs.href) || "";
+      if (!href || seen[href]) continue;
+      const img = Host.html.select(a.html || "", "img");
+      const title = clean(
+        (img && img.attrs && img.attrs.alt) || (a.attrs && a.attrs.title) || a.text
+      );
+      if (title.length < 2) continue;
+      seen[href] = true;
+      const pic = img && img.attrs ? abs(img.attrs["data-src"] || img.attrs.src || "") : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
   }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(SITE + "/search?page=" + page));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function search(wd, quick, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(SITE + "/search?query=" + encodeURIComponent(wd || "") + "&page=" + page));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.(?:m3u8|mp4)[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "Hanime1", vod_play_url: "播放$" + src }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/");
+      return {
+        categories: [{ id: "latest", name: "最新", filters: [] }],
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const items = parseCards(await fetchHtml("/search?page=" + page));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(
+        await fetchHtml("/search?query=" + encodeURIComponent(kw) + "&page=" + page)
+      );
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title = clean(Host.html.text(html, "h1")) || id;
+      const srcs = Host.html.selectAll(html, "video source, source[src]");
+      let streamUrl = "";
+      for (var i = 0; i < srcs.length; i++) {
+        const u = (srcs[i].attrs && srcs[i].attrs.src) || "";
+        if (/\.(?:mp4|m3u8)/i.test(u)) {
+          streamUrl = abs(Host.text.htmlUnescape(u));
+          break;
+        }
+      }
+      if (!streamUrl) {
+        const m = /(https?:\/\/[^\s"'<>]+\.(?:mp4|m3u8)[^\s"'<>]*)/i.exec(
+          html.replace(/\\\//g, "/").replace(/\\u0026/g, "&")
+        );
+        if (m) streamUrl = Host.text.htmlUnescape(m[1]);
+      }
+      const sources = streamUrl
+        ? [
+            {
+              sourceId: "hanime1",
+              name: "Hanime1",
+              episodes: [{ episodeId: "1", name: "正片", index: 0, playData: streamUrl }],
+            },
+          ]
+        : [];
+      return { vodId: id, title: title.slice(0, 120), sources: sources };
+    },
+
+    async play(payload) {
+      const url = abs(payload && payload.playData);
+      if (!url) Host.raise("NO_STREAM", "hanime1 empty stream");
+      return {
+        streams: [{ label: "直链", url: url, userAgent: UA, headers: { Referer: SITE + "/" } }],
+      };
+    },
+  };
 })();

@@ -1,65 +1,151 @@
-// Ported from Yswag/xptv-extensions js/madou.js -> Kinovox script_js
-// Verified via proxy 2026-12: https://madou.club/ article.excerpt h2 a
+// Kinovox script_js driver for madou.club
 (function () {
   const SITE = "https://madou.club";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
   function abs(u) {
-    if (!u) return "";
-    if (/^https?:/i.test(u)) return u;
-    if (u.indexOf("//") === 0) return "https:" + u;
-    return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
   }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "article.excerpt");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const h2 = Host.html.select(nodes[i], "h2 a")[0];
-      const href = h2 ? Host.html.attr(h2, "href") : "";
-      const title = h2 ? Host.html.text(h2).replace(/\s+/g, " ").trim() : "";
-      if (!href || title.length < 2 || seen[href]) continue;
-      seen[href] = 1;
-      const img = Host.html.select(nodes[i], "img")[0];
-      const pic = img ? (Host.html.attr(img, "data-src") || Host.html.attr(img, "src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
-      if (out.length >= 40) break;
+
+  async function fetchHtml(url, referer) {
+    const res = await Host.http.get(abs(url), {
+      headers: { "User-Agent": UA, Referer: referer || SITE + "/" },
+      timeout: 15,
+    });
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "madou HTTP " + (res ? res.status : 0));
     }
-    return out;
+    return res.bodyText || "";
   }
-  function home() {
-    return { class: [{ type_id: "", type_name: "最新" }], list: cards(get(SITE + "/")) };
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, "article.excerpt");
+    for (var i = 0; i < nodes.length; i++) {
+      const card = nodes[i];
+      const a = Host.html.select(card.html || "", "h2 a");
+      const href = (a && a.attrs && a.attrs.href) || "";
+      const title = clean(a && a.text);
+      if (!href || title.length < 2 || seen[href]) continue;
+      seen[href] = true;
+      const img = Host.html.select(card.html || "", "img");
+      const pic = img && img.attrs ? abs(img.attrs["data-src"] || img.attrs.src || "") : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
   }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(page > 1 ? SITE + "/page/" + page : SITE + "/"));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function search(wd, quick, pg) {
-    const list = cards(get(SITE + "/?s=" + encodeURIComponent(wd || "")));
-    return { page: Number(pg || 1), pagecount: 1, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const iframe = Host.html.select(root, "iframe")[0];
-    const src = iframe ? Host.html.attr(iframe, "src") : "";
-    const m = html.match(/https?:[^"'\s>]+\.(?:m3u8|mp4)[^"'\s>]*/i);
-    const play = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : (src || id);
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "麻豆社", vod_play_url: "播放$" + abs(play) }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/");
+      return {
+        categories: [{ id: "", name: "最新", filters: [] }],
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const items = parseCards(await fetchHtml(page > 1 ? "/page/" + page : "/"));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(await fetchHtml("/page/" + page + "/?s=" + encodeURIComponent(kw)));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title = clean(Host.html.text(html, "h1")) || id;
+      const iframe =
+        Host.html.select(html, "article iframe") ||
+        Host.html.select(html, "iframe[src*='dash.madou']") ||
+        Host.html.select(html, "iframe");
+      const src = (iframe && iframe.attrs && iframe.attrs.src) || "";
+      const playUrl = src ? abs(src) : id;
+      return {
+        vodId: id,
+        title: title.slice(0, 120),
+        sources: [
+          {
+            sourceId: "madou",
+            name: "麻豆社",
+            episodes: [
+              {
+                episodeId: "1",
+                name: "正片",
+                index: 0,
+                playData: JSON.stringify({ url: playUrl, referer: id }),
+              },
+            ],
+          },
+        ],
+      };
+    },
+
+    async play(payload) {
+      let target = String((payload && payload.playData) || "");
+      let referer = SITE + "/";
+      if (target.startsWith("{")) {
+        const parsed = JSON.parse(target);
+        target = parsed.url || "";
+        referer = parsed.referer || referer;
+      }
+      if (/\.m3u8|\.mp4/i.test(target)) {
+        return {
+          streams: [{ label: "直链", url: target, userAgent: UA, headers: { Referer: referer } }],
+        };
+      }
+      const html = await fetchHtml(target, referer);
+      const dashOrigin = /^https?:\/\/[^/]+/i.exec(target);
+      const origin = dashOrigin ? dashOrigin[0] : "https://dash.madou.club";
+      const m3 = /var\s+m3u8\s*=\s*['"]([^'"]+)['"]/i.exec(html);
+      const tok = /var\s+token\s*=\s*['"]([^'"]+)['"]/i.exec(html);
+      let streamUrl = "";
+      if (m3) {
+        const pathOrUrl = m3[1];
+        streamUrl = /^https?:\/\//i.test(pathOrUrl) ? pathOrUrl : origin + pathOrUrl;
+        if (tok && tok[1] && streamUrl.indexOf("token=") < 0) {
+          streamUrl += (streamUrl.indexOf("?") >= 0 ? "&" : "?") + "token=" + tok[1];
+        }
+      } else {
+        const direct = /(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)[^\s"'<>]*)/i.exec(
+          html.replace(/\\\//g, "/")
+        );
+        if (direct) streamUrl = direct[1];
+      }
+      if (!streamUrl) Host.raise("NO_STREAM", "madou: no m3u8 found in " + target);
+      return {
+        streams: [
+          {
+            label: "直链",
+            url: streamUrl,
+            userAgent: UA,
+            headers: { Referer: origin + "/", Origin: origin },
+          },
+        ],
+      };
+    },
+  };
 })();

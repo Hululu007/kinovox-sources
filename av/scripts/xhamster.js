@@ -1,73 +1,132 @@
-// Ported from Yswag/xptv-extensions js/xhamster.js -> Kinovox script_js
-// Verified: https://zh.xhamster.com/ has a[href*="/videos/"]
+// Kinovox script_js driver for zh.xhamster.com
 (function () {
   const SITE = "https://zh.xhamster.com";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-  const CLASSES = [["", "首页"], ["newest", "最新"], ["best/weekly", "本周"], ["4k", "4K"]];
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
+  const CLASSES = [
+    ["", "首页"],
+    ["newest", "最新"],
+    ["best/weekly", "本周"],
+    ["4k", "4K"],
+  ];
 
   function abs(u) {
-    if (!u) return "";
-    if (u.indexOf("//") === 0) return "https:" + u;
-    if (/^https?:/i.test(u)) return u;
-    if (u.charAt(0) === "/") return SITE + u;
-    return SITE + "/" + u;
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
   }
-  function listUrl(tid, pg, wd) {
-    const page = Number(pg || 1);
-    if (wd) return SITE + "/search/" + encodeURIComponent(wd) + "?page=" + page;
-    if (!tid) return page > 1 ? SITE + "/newest/" + page : SITE + "/";
-    return SITE + "/" + tid + (page > 1 ? "/" + page : "");
-  }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "a[href*='/videos/']");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      if (!/\/videos\/[^/]+/.test(href) || seen[href]) continue;
-      const img = Host.html.select(nodes[i], "img")[0];
-      let title = (img && (Host.html.attr(img, "alt") || "")) || Host.html.attr(nodes[i], "title") || "";
-      title = String(title || "").replace(/\s+/g, " ").trim();
-      if (title.length < 8) continue;
-      seen[href] = 1;
-      const pic = img ? (Host.html.attr(img, "src") || Host.html.attr(img, "data-src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
-      if (out.length >= 40) break;
+
+  async function fetchHtml(url) {
+    const res = await Host.http.get(abs(url), {
+      headers: { "User-Agent": UA, Referer: SITE + "/" },
+      timeout: 15,
+    });
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "xhamster HTTP " + (res ? res.status : 0));
     }
-    return out;
+    return res.bodyText || "";
   }
-  function home() {
-    return { class: CLASSES.map(function (c) { return { type_id: c[0], type_name: c[1] }; }), list: cards(get(SITE + "/")) };
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, "a[href*='/videos/']");
+    for (var i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const href = (a.attrs && a.attrs.href) || "";
+      if (!/\/videos\/[^/?#]+/.test(href) || seen[href]) continue;
+      if (href.indexOf("/creators/videos") >= 0) continue;
+      const img = Host.html.select(a.html || "", "img");
+      const title = clean(
+        (img && img.attrs && img.attrs.alt) || (a.attrs && a.attrs.title) || a.text
+      );
+      if (title.length < 4) continue;
+      seen[href] = true;
+      const pic = img && img.attrs ? abs(img.attrs["data-src"] || img.attrs.src || "") : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
   }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(listUrl(tid, page)));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function search(wd, quick, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(listUrl("", page, wd)));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.m3u8[^"'\s>]*/i) || html.match(/https?:[^"'\s>]+\.mp4[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "xHamster", vod_play_url: "播放$" + src }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/");
+      return {
+        categories: CLASSES.map(function (c) {
+          return { id: c[0], name: c[1], filters: [] };
+        }),
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const tid = String((payload && payload.categoryId) || "");
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const url = !tid
+        ? page > 1
+          ? "/newest/" + page
+          : "/"
+        : "/" + tid + (page > 1 ? "/" + page : "");
+      const items = parseCards(await fetchHtml(url));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(
+        await fetchHtml("/search/" + encodeURIComponent(kw) + "?page=" + page)
+      );
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title = clean(Host.html.text(html, "h1")) || id;
+      const norm = html.replace(/\\\//g, "/").replace(/\\u0026/g, "&");
+      let mp4Url = "";
+      let hlsUrl = "";
+      const re = /(https?:\/\/[^\s"'<>]+\.(?:mp4|m3u8)[^\s"'<>]*)/gi;
+      let mm;
+      while ((mm = re.exec(norm)) !== null) {
+        const u = mm[1];
+        if (u.indexOf("thumb") >= 0 || u.indexOf("preview") >= 0) continue;
+        if (u.indexOf(".m3u8") >= 0 && !hlsUrl) hlsUrl = u;
+        if (u.indexOf(".mp4") >= 0 && !mp4Url && u.indexOf(".m3u8") < 0) mp4Url = u;
+      }
+      const picked = mp4Url || hlsUrl;
+      const sources = picked
+        ? [
+            {
+              sourceId: "xhamster",
+              name: "xHamster",
+              episodes: [{ episodeId: "1", name: "正片", index: 0, playData: picked }],
+            },
+          ]
+        : [];
+      return { vodId: id, title: title.slice(0, 120), sources: sources };
+    },
+
+    async play(payload) {
+      const url = abs(payload && payload.playData);
+      if (!url) Host.raise("NO_STREAM", "xhamster empty stream");
+      return {
+        streams: [{ label: "直链", url: url, userAgent: UA, headers: { Referer: SITE + "/" } }],
+      };
+    },
+  };
 })();

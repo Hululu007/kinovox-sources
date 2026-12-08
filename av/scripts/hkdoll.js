@@ -1,63 +1,165 @@
-// Ported from Yswag/xptv-extensions js/hkdoll.js -> Kinovox script_js
-// Verified via proxy 2026-12: https://hongkongdollvideo.com/ .video-item .thumb a[title]
+// Kinovox script_js driver for hongkongdollvideo.com
 (function () {
   const SITE = "https://hongkongdollvideo.com";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
+  const CLASSES = [
+    ["", "最新"],
+    ["latest", "最近更新"],
+    ["most-viewed", "最多观看"],
+  ];
 
   function abs(u) {
-    if (!u) return "";
-    if (/^https?:/i.test(u)) return u;
-    if (u.indexOf("//") === 0) return "https:" + u;
-    return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
   }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, ".video-item .thumb a");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      const title = (Host.html.attr(nodes[i], "title") || "").replace(/\s+/g, " ").trim();
-      if (href.indexOf("/video/") < 0 || title.length < 2 || seen[href]) continue;
-      seen[href] = 1;
-      const img = Host.html.select(nodes[i], "img")[0];
-      const pic = img ? (Host.html.attr(img, "src") || "") : "";
-      const dur = Host.html.select(nodes[i], ".duration")[0];
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: dur ? Host.html.text(dur).trim() : "" });
-      if (out.length >= 40) break;
+
+  async function fetchHtml(url) {
+    const res = await Host.http.get(abs(url), {
+      headers: { "User-Agent": UA, Referer: SITE + "/" },
+      timeout: 20,
+    });
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "hkdoll HTTP " + (res ? res.status : 0));
+    }
+    return res.bodyText || "";
+  }
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, ".video-item .thumb a");
+    for (var i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const href = (a.attrs && a.attrs.href) || "";
+      if (!href || href.indexOf("/video/") < 0 || seen[href]) continue;
+      const img = Host.html.select(a.html || "", "img");
+      const title = clean(
+        (a.attrs && a.attrs.title) || (img && img.attrs && img.attrs.alt) || a.text
+      );
+      if (title.length < 2) continue;
+      seen[href] = true;
+      const pic =
+        img && img.attrs
+          ? abs(img.attrs["data-src"] || img.attrs.src || img.attrs["data-original"] || "")
+          : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
+  }
+
+  function xorDec(hexStr, key) {
+    let out = "";
+    const klen = key.length;
+    for (var i = 0; i < hexStr.length; i += 2) {
+      const byteVal = parseInt(hexStr.substr(i, 2), 16);
+      out += String.fromCharCode(byteVal ^ key.charCodeAt((i / 2) % klen));
     }
     return out;
   }
-  function home() {
-    return { class: [{ type_id: "", type_name: "最新" }], list: cards(get(SITE + "/")) };
-  }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(page > 1 ? SITE + "/page/" + page : SITE + "/"));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function search(wd, quick, pg) {
-    const list = cards(get(SITE + "/?s=" + encodeURIComponent(wd || "")));
-    return { page: Number(pg || 1), pagecount: 1, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.(?:m3u8|mp4)[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "玩偶姐姐", vod_play_url: "播放$" + src }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/");
+      return {
+        categories: CLASSES.map(function (c) {
+          return { id: c[0], name: c[1], filters: [] };
+        }),
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const tid = String((payload && payload.categoryId) || "").trim();
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const url = tid
+        ? "/" + tid + (page > 1 ? "/" + page + ".html" : ".html")
+        : page > 1
+          ? "/page/" + page
+          : "/";
+      const items = parseCards(await fetchHtml(url));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(
+        await fetchHtml("/search/" + encodeURIComponent(kw) + "/" + page + ".html")
+      );
+      return { items: items, page: page, hasMore: items.length >= 12 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title =
+        clean(Host.html.text(html, "h1")) ||
+        clean(Host.html.text(html, "title")) ||
+        id;
+      return {
+        vodId: id,
+        title: title.slice(0, 120),
+        sources: [
+          {
+            sourceId: "hkdoll",
+            name: "玩偶姐姐",
+            episodes: [{ episodeId: "1", name: "正片", index: 0, playData: id }],
+          },
+        ],
+      };
+    },
+
+    async play(payload) {
+      const playPage = abs(payload && payload.playData);
+      const html = await fetchHtml(playPage);
+      let url = "";
+      const pm = /var\s+__PAGE__PARAMS__\s*=\s*"([^"]+)"/.exec(html);
+      if (pm && pm[1] && pm[1].length > 32) {
+        try {
+          const rawParam = pm[1];
+          const cfg = JSON.parse(xorDec(rawParam.slice(0, -32), rawParam.slice(-32)));
+          const embedUrl = cfg && cfg.player && cfg.player.embedUrl;
+          if (embedUrl && embedUrl.indexOf("?token=") >= 0) {
+            const token = embedUrl.split("?token=")[1];
+            const key2 = Host.crypto
+              .md5(token.slice(-10))
+              .slice(8, 24)
+              .split("")
+              .reverse()
+              .join("");
+            const streamObj = JSON.parse(xorDec(token.slice(0, -10), key2));
+            if (streamObj && streamObj.stream) {
+              url = String(streamObj.stream).trim();
+            }
+          }
+        } catch (_) {}
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        const norm = html.replace(/\\\//g, "/").replace(/\\u0026/g, "&");
+        const direct = /(https?:\/\/[^\s"'<>]+\.(?:m3u8|mp4)[^\s"'<>]*)/i.exec(norm);
+        if (direct) url = direct[1];
+      }
+      if (!/^https?:\/\//i.test(url)) {
+        Host.raise("NO_STREAM", "hkdoll: could not decode stream URL");
+      }
+      return {
+        streams: [{ label: "直链", url: url, userAgent: UA, headers: { Referer: SITE + "/" } }],
+      };
+    },
+  };
 })();

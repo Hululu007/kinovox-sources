@@ -1,66 +1,153 @@
-// Ported from fangkuia/XPTV js/taiav.js -> Kinovox script_js
-// Verified via proxy 2026-12: https://taiav.com/ a[href*="/movie/"]
+// Kinovox script_js driver for taiav.com
 (function () {
   const SITE = "https://taiav.com";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-  const CLASSES = [["cn", "首页"], ["cn/genre/censored", "有码"], ["cn/genre/uncensored", "无码"], ["cn/genre/chinese-subtitle", "中字"]];
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
+  const CLASSES = [
+    ["cn", "首页"],
+    ["cn/genre/censored", "有码"],
+    ["cn/genre/uncensored", "无码"],
+    ["cn/genre/chinese-subtitle", "中字"],
+  ];
 
   function abs(u) {
-    if (!u) return "";
-    if (/^https?:/i.test(u)) return u;
-    if (u.indexOf("//") === 0) return "https:" + u;
-    return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, { headers: { "User-Agent": UA, Referer: SITE + "/" }, timeoutMs: 15000 });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
   }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "a[href*='/movie/']");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      if (!href || seen[href]) continue;
-      const img = Host.html.select(nodes[i], "img")[0];
-      const title = ((img && Host.html.attr(img, "alt")) || Host.html.attr(nodes[i], "title") || "").replace(/\s+/g, " ").trim();
-      if (title.length < 2) continue;
-      seen[href] = 1;
-      const pic = img ? (Host.html.attr(img, "src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
-      if (out.length >= 40) break;
+
+  async function fetchHtml(url, referer) {
+    const res = await Host.http.get(abs(url), {
+      headers: { "User-Agent": UA, Referer: referer || SITE + "/" },
+      timeout: 15,
+    });
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "taiav HTTP " + (res ? res.status : 0));
     }
-    return out;
+    return res.bodyText || "";
   }
-  function home() {
-    return { class: CLASSES.map(function (c) { return { type_id: c[0], type_name: c[1] }; }), list: cards(get(SITE + "/")) };
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, "a[href*='/movie/']");
+    for (var i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const href = (a.attrs && a.attrs.href) || "";
+      if (!href || seen[href]) continue;
+      const img = Host.html.select(a.html || "", "img");
+      const title = clean(
+        (img && img.attrs && img.attrs.alt) || (a.attrs && a.attrs.title) || a.text
+      );
+      if (title.length < 2) continue;
+      seen[href] = true;
+      const pic = img && img.attrs ? abs(img.attrs["data-src"] || img.attrs.src || "") : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
   }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const path = "/" + String(tid || "cn").replace(/^\//, "");
-    const list = cards(get(SITE + path + (page > 1 ? "?page=" + page : "")));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function search(wd, quick, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(SITE + "/cn/search?q=" + encodeURIComponent(wd || "") + "&page=" + page));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.(?:m3u8|mp4)[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "Taiav", vod_play_url: "播放$" + src }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/");
+      return {
+        categories: CLASSES.map(function (c) {
+          return { id: c[0], name: c[1], filters: [] };
+        }),
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const tid = String((payload && payload.categoryId) || "cn").replace(/^\//, "");
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const url = "/" + tid + (page > 1 ? "?page=" + page : "");
+      const items = parseCards(await fetchHtml(url));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(
+        await fetchHtml("/cn/search?q=" + encodeURIComponent(kw) + "&page=" + page)
+      );
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title = clean(Host.html.text(html, "h1")) || id;
+      const hdM = /var\s+hd\s*=\s*["']([^"']+)["']/i.exec(html);
+      const idM = /\/movie\/([a-f0-9]+)/i.exec(id);
+      const hd = hdM ? hdM[1] : "1280";
+      const movieId = idM ? idM[1] : "";
+      const sources = movieId
+        ? [
+            {
+              sourceId: "taiav",
+              name: "Taiav",
+              episodes: [
+                {
+                  episodeId: "1",
+                  name: "正片 (" + hd + ")",
+                  index: 0,
+                  playData: JSON.stringify({ movieId: movieId, hd: hd, referer: id }),
+                },
+              ],
+            },
+          ]
+        : [];
+      return { vodId: id, title: title.slice(0, 120), sources: sources };
+    },
+
+    async play(payload) {
+      const parsed = JSON.parse(String((payload && payload.playData) || "{}"));
+      const movieId = parsed.movieId;
+      const hd = parsed.hd || "1280";
+      const referer = parsed.referer || SITE + "/";
+      if (!movieId) Host.raise("NO_STREAM", "taiav missing movieId");
+      const res = await Host.http.get(
+        SITE + "/api/getmovie?type=" + encodeURIComponent(hd) + "&id=" + encodeURIComponent(movieId),
+        {
+          headers: {
+            "User-Agent": UA,
+            Referer: referer,
+            Accept: "application/json, text/plain, */*",
+          },
+          timeout: 15,
+        }
+      );
+      if (!res || !res.ok) Host.raise("UPSTREAM_ERROR", "taiav api HTTP " + (res ? res.status : 0));
+      const data = res.json();
+      const rawUrl = data && data.m3u8;
+      if (!rawUrl) {
+        Host.raise("NO_STREAM", (data && data.message) || "taiav returned no m3u8");
+      }
+      return {
+        streams: [
+          {
+            label: "直链",
+            url: abs(rawUrl),
+            userAgent: UA,
+            headers: { Referer: referer, Origin: SITE },
+          },
+        ],
+      };
+    },
+  };
 })();

@@ -44,6 +44,7 @@
   };
 
   const TAB_REMOVE = {
+    bfzym3u8: true,
     wjm3u8: true,
     ikm3u8: true,
     sdm3u8: true,
@@ -51,22 +52,25 @@
     jinyingm3u8: true,
     fsm3u8: true,
     ukm3u8: true,
+    yhm3u8: true,
+    dbm3u8: true,
+    mtm3u8: true,
   };
 
   const TAB_ORDER = [
-    "bfzym3u8",
-    "1080zyk",
-    "kuaikan",
-    "lzm3u8",
     "ffm3u8",
-    "snm3u8",
-    "qhm3u8",
+    "lzm3u8",
+    "1080zyk",
+    "dyttm3u8",
     "gsm3u8",
-    "zuidam3u8",
-    "bjm3u8",
-    "wolong",
+    "snm3u8",
     "xlm3u8",
-    "yhm3u8",
+    "hhm3u8",
+    "hym3u8",
+    "rym3u8",
+    "kuaikan",
+    "wolong",
+    "bjm3u8",
   ];
 
   const CLASSES = [
@@ -344,6 +348,7 @@
                 let u = String(f.url).trim();
                 const dIdx = u.indexOf("$");
                 if (dIdx >= 0) u = u.slice(dIdx + 1).trim();
+                if (!/^https?:\/\//i.test(u)) continue;
                 const epName = cleanText(f.name || "") || "第" + (eps.length + 1) + "集";
                 eps.push({
                   episodeId: (rawFlag || "src") + "-" + (eps.length + 1),

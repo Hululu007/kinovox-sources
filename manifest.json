@@ -203,44 +203,6 @@
       }
     },
     {
-      "id": "hongdou-js",
-      "name": "红豆短剧",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hongdou.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hongdou.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "oulevod-js",
       "name": "欧乐影院",
       "driver": "script_js",
@@ -564,47 +526,6 @@
         "searchable": true,
         "quickSearch": true,
         "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "yy6080-js",
-      "name": "6080影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yy6080.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yy6080.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
       },
       "playback": {
         "relay": "auto"
@@ -1202,48 +1123,6 @@
           "剧集",
           "综艺",
           "动漫",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "kan247-js",
-      "name": "247看",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kan247.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kan247.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "综艺",
-          "动漫",
-          "短剧",
-          "纪录片",
           "原生态JS"
         ],
         "geoHint": "CN",
@@ -1929,17 +1808,22 @@
     {
       "id": "55-yingshi",
       "name": "55影视",
-      "driver": "t4",
+      "driver": "script_js",
       "capabilities": [
         "vod"
       ],
       "source": {
-        "url": "http://192.129.140.23:5757/api/55%E5%BD%B1%E8%A7%86?pwd=dzyyds"
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/yingshi55.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/yingshi55.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
       },
       "meta": {
         "tags": [
           "影视",
-          "T4"
+          "原生态JS"
         ],
         "geoHint": "CN",
         "nsfw": false,
@@ -1961,17 +1845,22 @@
     {
       "id": "fenglin-t4",
       "name": "枫林影视T4",
-      "driver": "t4",
+      "driver": "script_js",
       "capabilities": [
         "vod"
       ],
       "source": {
-        "url": "http://192.129.140.23:5757/api/%E6%9E%AB%E6%9E%97%E5%BD%B1%E8%A7%86?pwd=dzyyds"
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/fenglin.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/fenglin.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
       },
       "meta": {
         "tags": [
           "影视",
-          "T4"
+          "原生态JS"
         ],
         "geoHint": "CN",
         "nsfw": false,

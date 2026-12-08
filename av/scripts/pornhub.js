@@ -1,81 +1,166 @@
-// Ported from fangkuia/XPTV js/pornhub.js -> Kinovox script_js
-// Verified in browser 2026-12: https://cn.pornhub.com/video
-// cards: a[href*="viewkey="][title]
+// Kinovox script_js driver for www.pornhub.com
 (function () {
-  const SITE = "https://cn.pornhub.com";
-  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-  const CLASSES = [["sy", "首页"], ["cm", "最新"], ["mv", "最多观看"], ["ht", "最热"], ["tr", "最高分"]];
+  const SITE = "https://www.pornhub.com";
+  const UA =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
+  const CLASSES = [
+    ["sy", "推荐"],
+    ["cm", "最新"],
+    ["mv", "最多观看"],
+    ["ht", "最热"],
+    ["tr", "最高分"],
+  ];
 
   function abs(u) {
-    if (!u) return "";
-    if (/^https?:/i.test(u)) return u;
-    if (u.indexOf("//") === 0) return "https:" + u;
-    return SITE + (u.charAt(0) === "/" ? u : "/" + u);
+    const s = String(u || "").trim();
+    if (!s) return "";
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return SITE + (s.startsWith("/") ? s : "/" + s);
   }
-  function get(url) {
-    const res = Host.http.get(url, {
+
+  function clean(s) {
+    return Host.text.htmlUnescape(String(s || "")).replace(/\s+/g, " ").trim();
+  }
+
+  async function fetchHtml(url) {
+    const res = await Host.http.get(abs(url), {
       headers: {
         "User-Agent": UA,
         Referer: SITE + "/",
-        Accept: "text/html,application/xhtml+xml",
-        "Accept-Language": "zh-CN,zh;q=0.9",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
         Cookie: "accessAgeDisclaimerPH=1",
       },
-      timeoutMs: 15000,
+      timeout: 20,
     });
-    if (!res || res.status >= 400) Host.raise("http " + (res && res.status));
-    return res.body || "";
-  }
-  function listUrl(id, pg) {
-    const page = Number(pg || 1);
-    let url = id && id !== "sy" ? SITE + "/video?o=" + id : SITE + "/video";
-    if (page > 1) url += (url.indexOf("?") >= 0 ? "&" : "?") + "page=" + page;
-    return url;
-  }
-  function cards(html) {
-    const root = Host.html.parse(html);
-    const nodes = Host.html.select(root, "a[href*='viewkey=']");
-    const out = [], seen = {};
-    for (let i = 0; i < nodes.length; i++) {
-      const href = Host.html.attr(nodes[i], "href") || "";
-      const title = (Host.html.attr(nodes[i], "title") || "").replace(/\s+/g, " ").trim();
-      const key = (href.match(/viewkey=([^&]+)/) || [])[1] || href;
-      if (!key || title.length < 2 || seen[key]) continue;
-      seen[key] = 1;
-      const img = Host.html.select(nodes[i], "img")[0];
-      const pic = img ? (Host.html.attr(img, "data-mediumthumb") || Host.html.attr(img, "src") || "") : "";
-      out.push({ vod_id: abs(href), vod_name: title.slice(0, 120), vod_pic: abs(pic), vod_remarks: "" });
-      if (out.length >= 40) break;
+    if (!res || !res.ok) {
+      Host.raise("UPSTREAM_ERROR", "pornhub HTTP " + (res ? res.status : 0));
     }
-    return out;
+    return res.bodyText || "";
   }
-  function home() {
-    return { class: CLASSES.map(function (c) { return { type_id: c[0], type_name: c[1] }; }), list: cards(get(listUrl("sy", 1))) };
+
+  function parseCards(html) {
+    const seen = Object.create(null);
+    const items = [];
+    const nodes = Host.html.selectAll(html, "a[href*='viewkey=']");
+    for (var i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      const href = (a.attrs && a.attrs.href) || "";
+      const km = /viewkey=([^&]+)/.exec(href);
+      const key = (km && km[1]) || href;
+      if (!key || seen[key]) continue;
+      const img = Host.html.select(a.html || "", "img");
+      const title = clean(
+        (a.attrs && a.attrs.title) || (img && img.attrs && img.attrs.alt) || a.text
+      );
+      if (title.length < 2) continue;
+      seen[key] = true;
+      const pic =
+        img && img.attrs
+          ? abs(img.attrs["data-mediumthumb"] || img.attrs["data-src"] || img.attrs.src || "")
+          : null;
+      items.push({
+        vodId: abs(href),
+        title: title.slice(0, 120),
+        poster: pic || null,
+        remark: null,
+      });
+      if (items.length >= 40) break;
+    }
+    return items;
   }
-  function category(tid, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(listUrl(tid, page)));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
+
+  function listPath(tid, page) {
+    const t = String(tid || "sy");
+    if (t && t !== "sy") {
+      return "/video?o=" + encodeURIComponent(t) + (page > 1 ? "&page=" + page : "");
+    }
+    return page > 1 ? "/video?page=" + page : "/video";
   }
-  function search(wd, quick, pg) {
-    const page = Number(pg || 1);
-    const list = cards(get(SITE + "/video/search?search=" + encodeURIComponent(wd || "") + "&page=" + page));
-    return { page: page, pagecount: list.length ? page + 1 : page, list: list };
-  }
-  function detail(ids) {
-    const id = abs(String(Array.isArray(ids) ? ids[0] : ids));
-    const html = get(id);
-    const root = Host.html.parse(html);
-    const title = Host.html.text(Host.html.select(root, "h1")[0] || root).replace(/\s+/g, " ").trim();
-    const m = html.match(/https?:[^"'\s>]+\.(?:m3u8|mp4)[^"'\s>]*/i);
-    const src = m ? m[0].replace(/\\u0026/g, "&").replace(/\\\//g, "/") : id;
-    return { list: [{ vod_id: id, vod_name: (title || id).slice(0, 120), vod_play_from: m ? "直链" : "Pornhub", vod_play_url: "播放$" + src }] };
-  }
-  function play(flag, id) {
-    const url = abs(id);
-    const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
-  }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+
+  globalThis.KinovoxVod = {
+    async home() {
+      const html = await fetchHtml("/video");
+      return {
+        categories: CLASSES.map(function (c) {
+          return { id: c[0], name: c[1], filters: [] };
+        }),
+        featured: parseCards(html),
+      };
+    },
+
+    async category(payload) {
+      const tid = String((payload && payload.categoryId) || "sy");
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const items = parseCards(await fetchHtml(listPath(tid, page)));
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async search(payload) {
+      const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
+      const kw = String((payload && payload.keyword) || "").trim();
+      if (!kw) return { items: [], page: page, hasMore: false };
+      const items = parseCards(
+        await fetchHtml("/video/search?search=" + encodeURIComponent(kw) + "&page=" + page)
+      );
+      return { items: items, page: page, hasMore: items.length >= 16 };
+    },
+
+    async detail(payload) {
+      const id = abs(payload && payload.vodId);
+      const html = await fetchHtml(id);
+      const title =
+        clean(Host.html.text(html, "h1")) ||
+        clean(Host.html.text(html, "title")) ||
+        id;
+      return {
+        vodId: id,
+        title: title.slice(0, 120),
+        sources: [
+          {
+            sourceId: "pornhub",
+            name: "Pornhub",
+            episodes: [{ episodeId: "1", name: "正片", index: 0, playData: id }],
+          },
+        ],
+      };
+    },
+
+    async play(payload) {
+      const playPage = abs(payload && payload.playData);
+      const html = await fetchHtml(playPage);
+      const m = /var\s+flashvars_\d+\s*=\s*/.exec(html);
+      const streams = [];
+      if (m) {
+        const rawJson = Host.text.extractJson(html.slice(m.index), m[0]);
+        if (rawJson) {
+          try {
+            const obj = JSON.parse(rawJson);
+            const defs = Array.isArray(obj.mediaDefinitions) ? obj.mediaDefinitions : [];
+            const hlsDefs = defs
+              .filter(function (d) {
+                return d && d.format === "hls" && /^https?:\/\//i.test(String(d.videoUrl || ""));
+              })
+              .sort(function (a, b) {
+                return (parseInt(b.quality, 10) || 0) - (parseInt(a.quality, 10) || 0);
+              });
+            for (var i = 0; i < hlsDefs.length; i++) {
+              const d = hlsDefs[i];
+              streams.push({
+                label: d.quality ? String(d.quality) + "P" : "HLS",
+                url: String(d.videoUrl).trim(),
+                userAgent: UA,
+                headers: { Referer: SITE + "/" },
+              });
+            }
+          } catch (_) {}
+        }
+      }
+      if (streams.length === 0) {
+        Host.raise("NO_STREAM", "pornhub: no HLS stream in flashvars");
+      }
+      return { streams: streams };
+    },
+  };
 })();

@@ -5,15 +5,17 @@
   const SITE_UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
   const CATEGORIES = [
-    { id: "yingshiziyuan", name: "影视资源" },
-    { id: "dongmanziyuan", name: "动漫资源" },
-    { id: "zhzl", name: "综合资料" },
+    { id: "1-dianshijuziyuan", name: "电视剧资源" },
+    { id: "2-dianyingziyuan", name: "电影资源" },
+    { id: "3-dongmanziyuan", name: "动漫资源" },
+    { id: "4-zongyiziyuan", name: "综艺资源" },
   ];
 
   async function fetchApi(pathname, params) {
     const res = await Host.http.get(BASE_URL + pathname, {
       params: params || {},
       headers: { "User-Agent": SITE_UA, Accept: "application/json" },
+      channel: "native",
       insecureTls: true,
       timeout: 15,
     });
@@ -48,7 +50,6 @@
   globalThis.KinovoxVod = {
     async home() {
       const payload = await fetchApi("/api/discussions", {
-        "filter[tag]": "yingshiziyuan",
         "page[limit]": "20",
         include: "firstPost",
       });
@@ -57,7 +58,7 @@
     async category({ categoryId, page }) {
       const pg = Math.max(1, Number(page || 1));
       const payload = await fetchApi("/api/discussions", {
-        "filter[tag]": String(categoryId || "yingshiziyuan"),
+        "filter[tag]": String(categoryId || "1-dianshijuziyuan"),
         "page[offset]": String((pg - 1) * 20),
         "page[limit]": "20",
         include: "firstPost",

@@ -1214,7 +1214,10 @@
         "vod"
       ],
       "source": {
-        "url": "https://aosikazy1.com/api.php/provide/vod/?ac=list"
+        "url": "https://aosikazy.com/api.php/provide/vod/",
+        "urls": [
+          "https://aosikazy6.com/api.php/provide/vod/"
+        ]
       },
       "meta": {
         "tags": [
@@ -1413,39 +1416,6 @@
       ],
       "source": {
         "url": "https://www.gdlsp.com/api/json.php?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "zy98",
-      "name": "98资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://98zy.vip/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
