@@ -47,26 +47,126 @@
     }
     return res.bodyText || res.body || "";
   }
+  function pickPoster(img, href) {
+    const attrs = img && img.attrs ? img.attrs : {};
+    const dataSrc = String(attrs["data-src"] || "").trim();
+    const rawSrc = String(attrs.src || "").trim();
+    const posterAttr = String(attrs.poster || "").trim();
+    const pic =
+      dataSrc ||
+      (rawSrc && !/^data:/i.test(rawSrc) ? rawSrc : "") ||
+      posterAttr;
+    const slugMatch = String(href || "").match(/\/([^\/?#]+)\/?$/);
+    const slug = slugMatch ? slugMatch[1] : "";
+    return pic || (slug ? "https://d.surrit.com/" + slug + "/cover-t.jpg" : "");
+  }
+
+  function isSkippedVideoHref(href) {
+    if (!href) return true;
+    const path = String(href).split("?")[0].split("#")[0];
+    if (!/\/(?:dm\d+\/)?cn\/[^\/?#]+$/i.test(path)) return true;
+    return /\/cn\/(?:search|genres|actresses|makers|tags|playlists|saved|history|login|register)(?:\/|$)/i.test(
+      path
+    );
+  }
+
+  function isDurationOrBadge(text) {
+    return (
+      /^\d+:\d{2}(?::\d{2})?$/.test(text) ||
+      /^(?:无码影片|無碼影片|中文字幕)$/i.test(text)
+    );
+  }
+
   function cards(html) {
+    const out = [];
+    const seen = Object.create(null);
+    const blocks = Host.html.selectAll(html, ".thumbnail");
+    for (let i = 0; i < blocks.length; i++) {
+      const blockHtml = (blocks[i] && blocks[i].html) || "";
+      const links = Host.html.selectAll(blockHtml, "a");
+      let videoHref = "";
+      let altFallback = "";
+      for (let j = 0; j < links.length; j++) {
+        const href = (links[j].attrs && links[j].attrs.href) || "";
+        if (isSkippedVideoHref(href)) continue;
+        videoHref = href;
+        if (!altFallback && links[j].attrs && links[j].attrs.alt) {
+          altFallback = String(links[j].attrs.alt).replace(/\s+/g, " ").trim();
+        }
+        break;
+      }
+      if (!videoHref) continue;
+      const fullHref = abs(videoHref);
+      if (!fullHref || seen[fullHref]) continue;
+
+      let title = "";
+      const titleLink = Host.html.select(blockHtml, "a.text-secondary");
+      if (titleLink && titleLink.text) {
+        title = String(titleLink.text).replace(/\s+/g, " ").trim();
+      }
+      if (!title) {
+        for (let j = 0; j < links.length; j++) {
+          const href = (links[j].attrs && links[j].attrs.href) || "";
+          if (abs(href) !== fullHref) continue;
+          const t = String(links[j].text || "").replace(/\s+/g, " ").trim();
+          if (t && !isDurationOrBadge(t)) {
+            title = t;
+            break;
+          }
+        }
+      }
+      const img = Host.html.select(blockHtml, "img");
+      if (!title) {
+        title =
+          ((img && img.attrs && img.attrs.alt) || altFallback || "")
+            .replace(/\s+/g, " ")
+            .trim();
+      }
+      if (!title) continue;
+
+      const spans = Host.html.selectAll(blockHtml, "span");
+      const remarkParts = [];
+      for (let k = 0; k < spans.length && remarkParts.length < 2; k++) {
+        const st = String(spans[k].text || "").replace(/\s+/g, " ").trim();
+        if (st && isDurationOrBadge(st) && remarkParts.indexOf(st) < 0) {
+          remarkParts.push(st);
+        }
+      }
+
+      seen[fullHref] = 1;
+      out.push({
+        vodId: fullHref,
+        title: title.slice(0, 120),
+        poster: abs(pickPoster(img, fullHref)),
+        remark: remarkParts.join(" · "),
+      });
+      if (out.length >= 40) break;
+    }
+
+    if (out.length > 0) return out;
+
     const nodes = Host.html.selectAll(html, "a");
-    const out = [], seen = {};
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       const href = (node.attrs && node.attrs.href) || "";
       const title = ((node.attrs && node.attrs.alt) || node.text || "").replace(/\s+/g, " ").trim();
-      if (href.indexOf("/dm") >= 0 || !/\/cn\/[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(href) || title.length < 2 || seen[href]) continue;
-      seen[href] = 1;
-      // 导航里的分类链接（/cn/chinese-subtitle 等）也匹配上面的路径规则，
-      // 但只有真实卡片带缩略图/预览 video，用这一点把它们排掉。
+      if (
+        !/\/(?:dm\d+\/)?cn\/[a-z0-9]+(?:-[a-z0-9]+)+$/i.test(href) ||
+        title.length < 2
+      ) {
+        continue;
+      }
       const img = Host.html.selectAll(node.html || "", "img")[0];
       if (!img && !Host.html.selectAll(node.html || "", "video")[0]) continue;
-      // 卡片封面是懒加载的 <img data-src="https://d.surrit.com/<slug>/cover-t.jpg">。
-      // 读节点自身的 attrs（node.html 是 innerHTML，取不到 <img> 的属性）。
-      const pic = (img && img.attrs && (img.attrs["data-src"] || img.attrs.src || img.attrs.poster)) || "";
-      const slugMatch = String(href).match(/\/([^\/?#]+)\/?$/);
-      const slug = slugMatch ? slugMatch[1] : "";
-      const poster = pic || (slug ? "https://d.surrit.com/" + slug + "/cover-t.jpg" : "");
-      out.push({ vodId: abs(href), title: title.slice(0, 120), poster: abs(poster), remark: "" });
+      const fullHref = abs(href);
+      if (seen[fullHref]) continue;
+      seen[fullHref] = 1;
+      out.push({
+        vodId: fullHref,
+        title: title.slice(0, 120),
+        poster: abs(pickPoster(img, fullHref)),
+        remark: "",
+      });
       if (out.length >= 40) break;
     }
     return out;

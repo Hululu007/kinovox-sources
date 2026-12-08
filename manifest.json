@@ -342,7 +342,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ncat.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -914,7 +914,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ikanbot.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -2205,7 +2205,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/quark4k_pan.js"
         ],
         "format": "js",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "apiVersion": 1
       },
       "auth": {

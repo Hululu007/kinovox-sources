@@ -1,8 +1,25 @@
 // Kinovox script_js driver for avdbapi.com
 (function () {
   const SITE = "https://avdbapi.com/api.php/provide/vod";
+  const LANG = "zh";
   const UA =
     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/604.1.14 (KHTML, like Gecko)";
+  const CLASS_NAME_ZH = {
+    censored: "有码",
+    uncensored: "无码",
+    "uncensored leaked": "无码流出",
+    amateur: "素人",
+    "chinese av": "国产",
+    hentai: "动漫",
+    "english subtitle": "英文字幕",
+  };
+
+  function translateClassName(name) {
+    const raw = String(name || "").trim();
+    if (!raw) return "";
+    const mapped = CLASS_NAME_ZH[raw.toLowerCase()];
+    return mapped || raw;
+  }
 
   async function getJson(url) {
     const res = await Host.http.get(url, {
@@ -82,8 +99,8 @@
   globalThis.KinovoxVod = {
     async home() {
       const [clsData, listData] = await Promise.all([
-        getJson(SITE),
-        getJson(SITE + "?ac=detail&pg=1"),
+        getJson(SITE + "?lang=" + LANG),
+        getJson(SITE + "?ac=detail&pg=1&lang=" + LANG),
       ]);
       const classes = Array.isArray(clsData.class) ? clsData.class : [];
       const categories =
@@ -91,7 +108,7 @@
           ? classes.map(function (c) {
               return {
                 id: String(c.type_id),
-                name: String(c.type_name || c.type_id),
+                name: translateClassName(c.type_name || c.type_id),
                 filters: [],
               };
             })
@@ -106,7 +123,12 @@
       const tid = String((payload && payload.categoryId) || "").trim();
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const url =
-        SITE + "?ac=detail&pg=" + page + (tid ? "&t=" + encodeURIComponent(tid) : "");
+        SITE +
+        "?ac=detail&pg=" +
+        page +
+        (tid ? "&t=" + encodeURIComponent(tid) : "") +
+        "&lang=" +
+        LANG;
       const data = await getJson(url);
       const items = mapItems(data.list || []);
       const totalPages = parseInt(data.pagecount || page, 10) || page;
@@ -118,7 +140,7 @@
       const kw = String((payload && payload.keyword) || "").trim();
       if (!kw) return { items: [], page: page, hasMore: false };
       const data = await getJson(
-        SITE + "?ac=detail&wd=" + encodeURIComponent(kw) + "&pg=" + page
+        SITE + "?ac=detail&wd=" + encodeURIComponent(kw) + "&pg=" + page + "&lang=" + LANG
       );
       const items = mapItems(data.list || []);
       const totalPages = parseInt(data.pagecount || page, 10) || page;
@@ -127,7 +149,9 @@
 
     async detail(payload) {
       const id = String((payload && payload.vodId) || "").trim();
-      const data = await getJson(SITE + "?ac=detail&ids=" + encodeURIComponent(id));
+      const data = await getJson(
+        SITE + "?ac=detail&ids=" + encodeURIComponent(id) + "&lang=" + LANG
+      );
       const e = (data.list || [])[0] || {};
       const info = pickServerInfo(e);
       if (!info || !info.link) {
