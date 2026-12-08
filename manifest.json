@@ -256,7 +256,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/imxvod.js"
         ],
         "format": "js",
-        "version": "1.0.4"
+        "version": "1.0.5"
       },
       "meta": {
         "tags": [
@@ -273,6 +273,7 @@
         "enabledByDefault": true
       },
       "network": {
+        "userAgent": "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
         "timeoutMs": 15000
       },
       "rateLimit": {

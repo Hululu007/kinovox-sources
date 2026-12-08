@@ -1,9 +1,9 @@
 // Ported from jaychou123 IMXVOD影视.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const HOST = "https://imxvod.com";
-  const UA = "okhttp/4.12.0";
-  const PLAY_UA =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36";
+  const UA =
+    "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+  const PLAY_UA = UA;
 
   const CATEGORIES = [
     ["dianying", "电影"],
