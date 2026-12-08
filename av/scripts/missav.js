@@ -145,8 +145,11 @@
   function play(payload) {
     const url = abs(String((payload && payload.playData) || ""));
     const header = { "User-Agent": UA, Referer: SITE + "/" };
-    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header };
-    return { parse: 1, url: url, header: header };
+    // 片源 CDN 由 Cloudflare 保护，只认脚本给出的 Referer，而且宿主/播放器
+    // 的直连 TLS 指纹会被挡；声明 always 让 Kinovox 用本地 relay 转发，
+    // relay 会注入 header 并在需要时换传输通道。
+    if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header, relay: "always" };
+    return { parse: 1, url: url, header: header, relay: "always" };
   }
   globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
 })();
