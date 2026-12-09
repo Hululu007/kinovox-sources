@@ -26,6 +26,8 @@ function parseArgs(argv) {
     timeoutMs: 15000,
     failOnBroken: false,
     classifyGeo: false,
+    probeMedia: true,
+    only: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -36,6 +38,10 @@ function parseArgs(argv) {
     else if (a === "--timeout-ms" && argv[i + 1]) args.timeoutMs = Math.max(3000, parseInt(argv[++i], 10) || 15000);
     else if (a === "--fail-on-broken") args.failOnBroken = true;
     else if (a === "--classify-geo") args.classifyGeo = true;
+    else if (a === "--no-probe-media") args.probeMedia = false;
+    else if (a === "--only" && argv[i + 1]) {
+      args.only = new Set(String(argv[++i]).split(",").map((s) => s.trim()).filter(Boolean));
+    }
   }
   return args;
 }
@@ -557,7 +563,196 @@ async function maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, err
   };
 }
 
-async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
+function validateMediaPayload(contentType, buf, expectSegment) {
+  if (!buf || buf.length === 0) return "returned 0 bytes";
+  const ct = String(contentType || "").split(";")[0].trim().toLowerCase();
+  if (ct === "text/html" || ct === "application/xhtml+xml") {
+    return `expected media stream, got Content-Type ${ct}`;
+  }
+  if (ct === "application/json" || ct === "text/xml" || ct === "application/xml") {
+    return `expected media stream, got Content-Type ${ct}`;
+  }
+  const trimmed = buf.subarray(0, Math.min(buf.length, 512)).toString("utf8").trimStart().toLowerCase();
+  if (
+    trimmed.startsWith("<!doctype") ||
+    trimmed.startsWith("<html") ||
+    trimmed.startsWith("<head") ||
+    trimmed.startsWith("<body") ||
+    trimmed.startsWith("<script")
+  ) {
+    return "response body is an HTML page instead of media data";
+  }
+  if (trimmed.startsWith("<?xml")) {
+    return "response body is XML instead of media data";
+  }
+  if (trimmed.startsWith("{") && trimmed.slice(1).trimStart().startsWith('"')) {
+    return "response body is JSON instead of media data";
+  }
+  if (expectSegment && trimmed.startsWith("#extm3u")) {
+    return "HLS segment URL returned an M3U8 playlist instead of binary media";
+  }
+  return null;
+}
+
+function extractM3u8NextUri(text, baseUrl) {
+  const lines = String(text || "").split(/\r?\n/).map((l) => l.trim());
+  let expectVariant = false;
+  for (const line of lines) {
+    if (line.startsWith("#EXT-X-STREAM-INF")) {
+      expectVariant = true;
+      continue;
+    }
+    if (expectVariant && line && !line.startsWith("#")) {
+      try {
+        return { isVariant: true, url: new URL(line, baseUrl).toString() };
+      } catch {
+        expectVariant = false;
+      }
+    }
+  }
+  for (const line of lines) {
+    if (line.startsWith("#EXT-X-MAP:")) {
+      const m = /URI="([^"]+)"/i.exec(line);
+      if (m) {
+        try {
+          return { isVariant: false, url: new URL(m[1], baseUrl).toString() };
+        } catch {}
+      }
+    }
+    if (line && !line.startsWith("#")) {
+      try {
+        return { isVariant: false, url: new URL(line, baseUrl).toString() };
+      } catch {}
+    }
+  }
+  return null;
+}
+
+async function fetchMediaBytesLimited(url, range, headers, userAgent, timeoutMs, maxBytes) {
+  const reqHeaders = { ...(headers || {}) };
+  if (!Object.keys(reqHeaders).some((k) => k.toLowerCase() === "user-agent")) {
+    reqHeaders["User-Agent"] = userAgent || "okhttp/4.12.0";
+  }
+  for (const k of Object.keys(reqHeaders)) {
+    if (k.toLowerCase() === "range") delete reqHeaders[k];
+  }
+  if (range) reqHeaders.Range = range;
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(new Error(`timeout after ${timeoutMs}ms`)), timeoutMs);
+  try {
+    const resp = await fetch(url, { headers: reqHeaders, redirect: "follow", signal: ac.signal });
+    const ct = resp.headers.get("content-type") || "";
+    const reader = resp.body ? resp.body.getReader() : null;
+    const chunks = [];
+    let total = 0;
+    if (reader) {
+      while (total < maxBytes) {
+        const { done, value } = await reader.read();
+        if (done || !value) break;
+        const slice = value.byteLength > maxBytes - total ? value.subarray(0, maxBytes - total) : value;
+        chunks.push(Buffer.from(slice));
+        total += slice.byteLength;
+        if (total >= maxBytes) {
+          try { await reader.cancel(); } catch {}
+          break;
+        }
+      }
+    }
+    return { status: resp.status, ct, buf: Buffer.concat(chunks), finalUrl: resp.url || url };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function probeStreamMedia(url, headers, userAgent, timeoutMs) {
+  try {
+    const looksHls = /\.m3u8(\?|$|#)/i.test(url) || url.toLowerCase().includes("m3u8");
+    let first = await fetchMediaBytesLimited(
+      url,
+      looksHls ? null : "bytes=0-65535",
+      headers,
+      userAgent,
+      timeoutMs,
+      looksHls ? 1024 * 1024 : 65536,
+    );
+    if (!looksHls && first.status === 416) {
+      first = await fetchMediaBytesLimited(url, null, headers, userAgent, timeoutMs, 65536);
+    }
+    const textPrefix = first.buf.toString("utf8");
+    if ((first.status === 200 || first.status === 206) && (looksHls || textPrefix.trimStart().startsWith("#EXTM3U"))) {
+      let playlistUrl = first.finalUrl || url;
+      let playlistBody = textPrefix;
+      for (let hop = 0; hop < 2; hop++) {
+        const next = extractM3u8NextUri(playlistBody, playlistUrl);
+        if (!next) {
+          return { ok: false, status: first.status, bytes: playlistBody.length, kind: "hls", error: "HLS playlist contains no segments" };
+        }
+        if (next.isVariant) {
+          const variant = await fetchMediaBytesLimited(next.url, null, headers, userAgent, timeoutMs, 1024 * 1024);
+          if (variant.status < 200 || variant.status >= 400) {
+            return { ok: false, status: variant.status, bytes: 0, kind: "hls", error: `HLS variant HTTP ${variant.status}` };
+          }
+          playlistUrl = variant.finalUrl || next.url;
+          playlistBody = variant.buf.toString("utf8");
+        } else {
+          const seg = await fetchMediaBytesLimited(next.url, "bytes=0-65535", headers, userAgent, timeoutMs, 65536);
+          const payloadErr = seg.status < 200 || seg.status >= 300
+            ? `segment HTTP ${seg.status}`
+            : validateMediaPayload(seg.ct, seg.buf, true);
+          return {
+            ok: !payloadErr,
+            status: seg.status,
+            bytes: seg.buf.length,
+            kind: "hls-segment",
+            error: payloadErr,
+          };
+        }
+      }
+    }
+    const payloadErr = first.status < 200 || first.status >= 300
+      ? `media HTTP ${first.status}`
+      : validateMediaPayload(first.ct, first.buf, false);
+    return {
+      ok: !payloadErr,
+      status: first.status,
+      bytes: first.buf.length,
+      kind: looksHls ? "hls" : "media",
+      error: payloadErr,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      bytes: 0,
+      kind: "media",
+      error: (err && err.message ? err.message : String(err)).slice(0, 140),
+    };
+  }
+}
+
+function isDirectMediaUrl(raw) {
+  const pathOnly = String(raw || "").trim().split("#")[0].split("?")[0].toLowerCase();
+  if (/\.(html?|php|asp|jsp)$/.test(pathOnly) || pathOnly.includes("/share/")) return false;
+  return /\.(m3u8|mp4|flv|mkv|webm|ts|mov|m4s|mpd)$/.test(pathOnly) || pathOnly.includes("m3u8");
+}
+
+function pickCmsPlayUrl(videoItem) {
+  const froms = String(videoItem?.vod_play_from || "").split("$$$");
+  const groups = String(videoItem?.vod_play_url || "").split("$$$");
+  const candidates = [];
+  for (let i = 0; i < groups.length; i++) {
+    const firstEp = String(groups[i] || "").split("#").map((s) => s.trim()).find(Boolean);
+    if (!firstEp) continue;
+    const dollarIdx = firstEp.indexOf("$");
+    const u = (dollarIdx >= 0 ? firstEp.slice(dollarIdx + 1) : firstEp).trim();
+    if (!/^https?:\/\//i.test(u)) continue;
+    candidates.push({ from: (froms[i] || "").trim(), url: u });
+  }
+  const direct = candidates.find((c) => isDirectMediaUrl(c.url) || c.from.toLowerCase().includes("m3u8"));
+  return (direct || candidates[0] || null)?.url || "";
+}
+
+async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia = true) {
   const start = Date.now();
   const base = {
     id: item.id,
@@ -613,6 +808,43 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
         } else if (!text.includes("<rss")) {
           throw new Error("unexpected non-JSON/XML response");
         }
+        if (listCount > 0 && probeMedia) {
+          let detailUrl = String(item.source?.url || "");
+          try {
+            const du = new URL(detailUrl);
+            du.searchParams.set("ac", "detail");
+            du.searchParams.set("pg", "1");
+            detailUrl = du.toString();
+          } catch {}
+          const dAc = new AbortController();
+          const dTimer = setTimeout(() => dAc.abort(new Error(`timeout after ${defaultTimeoutMs}ms`)), defaultTimeoutMs);
+          try {
+            const dResp = await fetch(detailUrl, { headers: { "User-Agent": "okhttp/4.12.0" }, signal: dAc.signal });
+            const dText = await dResp.text();
+            let playUrl = "";
+            if (dText.trimStart().startsWith("{")) {
+              const dj = JSON.parse(dText);
+              const firstVid = Array.isArray(dj.list) ? dj.list[0] : Array.isArray(dj.data?.list) ? dj.data.list[0] : null;
+              playUrl = pickCmsPlayUrl(firstVid);
+            }
+            if (playUrl) {
+              const probe = await probeStreamMedia(playUrl, item.network?.headers, item.network?.userAgent, defaultTimeoutMs);
+              if (!probe.ok) {
+                const brokenRes = {
+                  ...base,
+                  status: "broken",
+                  durationMs: Date.now() - start,
+                  categories: catCount,
+                  featured: listCount,
+                  message: `视频流探测失败 (${probe.kind}): ${probe.error}`,
+                };
+                return await maybeClassifyGeoBlocked(item, brokenRes, telemetry, classifyGeo, null);
+              }
+            }
+          } finally {
+            clearTimeout(dTimer);
+          }
+        }
         return {
           ...base,
           status: listCount > 0 || catCount > 0 ? "ok" : "warn",
@@ -661,6 +893,8 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
         throw new Error("home.featured 必须是包含 vodId/title 的 Kinovox VodItem");
       }
       let playback = "";
+      let playHeaders = item.network?.headers;
+      let playUa = item.network?.userAgent;
       const first = (Array.isArray(res?.featured) ? res.featured : Array.isArray(res?.list) ? res.list : [])[0];
       const vodId = first && (first.vodId || first.vod_id);
       if (vodId && typeof driver.detail === "function") {
@@ -671,18 +905,36 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false) {
         const played = playData && typeof driver.play === "function"
           ? await driver.play({ vodId, sourceId: source.sourceId || "", episodeId: episode.episodeId || "", playData, config: item.config || {} })
           : null;
-        playback = String(played?.url || playData || "");
+        const streamObj = Array.isArray(played?.streams) ? played.streams[0] : played;
+        playback = String(streamObj?.url || playData || "");
+        if (streamObj?.headers && typeof streamObj.headers === "object") {
+          playHeaders = { ...(playHeaders || {}), ...streamObj.headers };
+        }
+        if (streamObj?.userAgent) {
+          playUa = streamObj.userAgent;
+        }
       }
       const playable = /^https?:\/\//i.test(playback)
         && (/\.m3u8|\.mp4|\/provide\/vod|\/play|\/video|viewkey=|playlist/i.test(playback) || playback !== String(vodId));
-      const status = featured > 0 && playable ? "ok" : categories > 0 ? "warn" : "broken";
-      const message = featured > 0 && playable
-        ? "OK"
-        : featured > 0
-          ? "列表可解析，但详情没有可播放地址"
-          : categories > 0
-            ? "仅返回分类，featured 为空"
-            : "categories 和 featured 均为空";
+      const isCloudSource = Array.isArray(item.auth?.slots)
+        && item.auth.slots.some((s) => String(s).toLowerCase().startsWith("cloud:"));
+      let mediaError = null;
+      if (probeMedia && featured > 0 && playable && !isCloudSource && /^https?:\/\//i.test(playback)) {
+        const probe = await probeStreamMedia(playback, playHeaders, playUa, defaultTimeoutMs);
+        if (!probe.ok) {
+          mediaError = `视频流探测失败 (${probe.kind}): ${probe.error}`;
+        }
+      }
+      const status = mediaError ? "broken" : featured > 0 && playable ? "ok" : categories > 0 ? "warn" : "broken";
+      const message = mediaError
+        ? mediaError
+        : featured > 0 && playable
+          ? "OK"
+          : featured > 0
+            ? "列表可解析，但详情没有可播放地址"
+            : categories > 0
+              ? "仅返回分类，featured 为空"
+              : "categories 和 featured 均为空";
       const result = { ...base, status, durationMs: Date.now() - start, categories, featured, message };
       return await maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, null);
     }
@@ -770,14 +1022,16 @@ function buildMarkdown(report) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const manifest = JSON.parse(fs.readFileSync(args.manifest, "utf8"));
-  const items = manifest.items || [];
+  const items = args.only
+    ? (manifest.items || []).filter((it) => args.only.has(it.id))
+    : manifest.items || [];
   const results = new Array(items.length);
 
   let next = 0;
   const workers = Array.from({ length: Math.min(args.concurrency, items.length) }, async () => {
     while (next < items.length) {
       const idx = next++;
-      results[idx] = await probeItem(items[idx], args.timeoutMs, args.classifyGeo);
+      results[idx] = await probeItem(items[idx], args.timeoutMs, args.classifyGeo, args.probeMedia);
       const r = results[idx];
       const tag =
         r.status === "ok"
