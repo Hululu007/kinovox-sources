@@ -176,6 +176,24 @@
       if (!/^https?:\/\//i.test(embedUrl)) {
         Host.raise("NO_STREAM", "avdb: invalid embed URL");
       }
+      const qm = /[?&](?:s|url|src)=([^&]+)/i.exec(embedUrl);
+      if (qm && qm[1]) {
+        try {
+          const decoded = unescapeM3u8(decodeURIComponent(qm[1]));
+          if (/^https?:\/\/.*\.m3u8/i.test(decoded)) {
+            return {
+              streams: [
+                {
+                  label: "直链",
+                  url: decoded,
+                  userAgent: UA,
+                  headers: { Referer: embedUrl },
+                },
+              ],
+            };
+          }
+        } catch (_) {}
+      }
       const r1 = await Host.http.get(embedUrl, {
         headers: { "User-Agent": UA, Referer: "https://avdbapi.com/" },
         timeout: 20,
@@ -185,8 +203,24 @@
       }
       const body1 = r1.bodyText || "";
       let refererForStream = embedUrl;
-      let m = /"m3u8"\s*:\s*"([^"]+)"/i.exec(body1);
-      if (!m) {
+      const extractFromText = function (text) {
+        const src = String(text || "");
+        const patterns = [
+          /"m3u8"\s*:\s*"([^"]+)"/i,
+          /(?:file|source|src|url)\s*[:=]\s*["'](https?:\\?\/\\?\/[^"']+\.m3u8[^"']*)["']/i,
+          /(https?:\\?\/\\?\/[^\s"'<>]+\.m3u8[^\s"'<>]*)/i,
+        ];
+        for (var i = 0; i < patterns.length; i++) {
+          const hit = patterns[i].exec(src);
+          if (hit && hit[1]) {
+            const candidate = unescapeM3u8(hit[1]);
+            if (/^https?:\/\//i.test(candidate)) return candidate;
+          }
+        }
+        return "";
+      };
+      let m3u8Url = extractFromText(body1);
+      if (!m3u8Url) {
         const im = /<iframe[^>]+src=["']([^"']+)["']/i.exec(body1);
         if (im && im[1]) {
           const iframeUrl = resolveAgainst(embedUrl, im[1]);
@@ -196,11 +230,10 @@
             timeout: 20,
           });
           if (r2 && r2.ok) {
-            m = /"m3u8"\s*:\s*"([^"]+)"/i.exec(r2.bodyText || "");
+            m3u8Url = extractFromText(r2.bodyText || "");
           }
         }
       }
-      const m3u8Url = m ? unescapeM3u8(m[1]) : "";
       if (!/^https?:\/\//i.test(m3u8Url)) {
         Host.raise("NO_STREAM", "avdb: no m3u8 found");
       }

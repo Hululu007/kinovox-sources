@@ -159,7 +159,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avdb.js"
         ],
         "format": "js",
-        "version": "1.0.2"
+        "version": "1.0.3"
       },
       "meta": {
         "tags": [
@@ -464,44 +464,6 @@
         ],
         "format": "js",
         "version": "1.0.3"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "XPTV",
-          "NSFW"
-        ],
-        "geoHint": "GLOBAL",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 250
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "hdys",
-      "name": "花都影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hdys.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hdys.js"
-        ],
-        "format": "js",
-        "version": "1.0.2"
       },
       "meta": {
         "tags": [
