@@ -2298,6 +2298,285 @@
       }
     },
     {
+      "id": "anich-js",
+      "name": "AniCh动漫",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/anich.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/anich.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "动漫",
+          "番剧"
+        ],
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "dmbus-js",
+      "name": "动漫巴士",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/dmbus.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dmbus.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "动漫",
+          "番剧"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "akianime-js",
+      "name": "AkiAnime",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/akianime.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/akianime.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "动漫",
+          "番剧"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hanxiaoquan-js",
+      "name": "韩小圈",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public",
+        "local_proxy"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hanxiaoquan.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanxiaoquan.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "韩剧",
+          "剧集"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "always"
+      }
+    },
+    {
+      "id": "wanou-pan-js",
+      "name": "玩偶哥哥",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public",
+        "auth:session",
+        "local_proxy",
+        "storage"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/wanou_pan.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/wanou_pan.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "auth": {
+        "mode": "cookie",
+        "methods": [
+          "cookie"
+        ],
+        "slots": [
+          "cloud:quark",
+          "cloud:uc"
+        ]
+      },
+      "meta": {
+        "tags": [
+          "网盘",
+          "夸克",
+          "4K"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "always"
+      },
+      "network": {
+        "headers": {
+          "Referer": "https://movie.douban.com/"
+        }
+      }
+    },
+    {
+      "id": "pansou-pan-js",
+      "name": "PanSou网盘",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public",
+        "auth:session",
+        "local_proxy",
+        "storage"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/pansou_pan.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/pansou_pan.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "auth": {
+        "mode": "cookie",
+        "methods": [
+          "cookie"
+        ],
+        "slots": [
+          "cloud:quark",
+          "cloud:uc"
+        ]
+      },
+      "meta": {
+        "tags": [
+          "网盘",
+          "夸克",
+          "搜索"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 200
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "always"
+      }
+    },
+    {
       "id": "movie-live-iptv",
       "name": "movie_live (IPTV)",
       "driver": "playlist",
