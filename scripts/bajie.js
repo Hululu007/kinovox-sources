@@ -364,7 +364,7 @@
         const deadRe = /^(?:高清tt|4K-YKT)$/i;
         const filtered = list.filter(function (s) { return !deadRe.test(String(s && s.name || "").trim()); });
         const pool = filtered.length > 0 ? filtered : list;
-        const order = ["高清P", "奇异", "高清N4", "高清BF", "高清O", "优酷"];
+        const order = ["高清O", "MG-4K", "优酷", "奇异", "高清BF", "高清N4", "高清P"];
         return pool
           .map(function (s, idx) {
             var r = order.indexOf(String(s && s.name || "").trim());

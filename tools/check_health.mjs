@@ -159,6 +159,7 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
   const cacheMap = new Map();
   const storageMap = new Map();
   const cookieMap = new Map();
+  const jarMap = new Map();
 
   async function doHttp(options) {
     const opts = options || {};
@@ -178,6 +179,14 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
     const headers = { ...(opts.headers || {}) };
     if (!Object.keys(headers).some((k) => k.toLowerCase() === "user-agent")) {
       headers["User-Agent"] = "okhttp/4.12.0";
+    }
+    if (opts.cookieJar && hostname && !Object.keys(headers).some((k) => k.toLowerCase() === "cookie")) {
+      const hostJar = jarMap.get(hostname);
+      if (hostJar && hostJar.size > 0) {
+        headers.Cookie = Array.from(hostJar.entries())
+          .map(([k, v]) => `${k}=${v}`)
+          .join("; ");
+      }
     }
     let body = opts.body;
     if (opts.json !== undefined) {
@@ -240,6 +249,21 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
       resp.headers.forEach((v, k) => {
         respHeaders[k.toLowerCase()] = v;
       });
+      const setCookies = typeof resp.headers.getSetCookie === "function" ? resp.headers.getSetCookie() : [];
+      if (opts.cookieJar && hostname && setCookies.length > 0) {
+        let hostJar = jarMap.get(hostname);
+        if (!hostJar) {
+          hostJar = new Map();
+          jarMap.set(hostname, hostJar);
+        }
+        for (const sc of setCookies) {
+          const pair = String(sc || "").split(";")[0];
+          const eqIdx = pair.indexOf("=");
+          if (eqIdx > 0) {
+            hostJar.set(pair.slice(0, eqIdx).trim(), pair.slice(eqIdx + 1).trim());
+          }
+        }
+      }
       return {
         ok: resp.ok,
         status: resp.status,
@@ -247,7 +271,7 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
         url: urlStr,
         finalUrl: resp.url || urlStr,
         headers: respHeaders,
-        setCookieHeaders: typeof resp.headers.getSetCookie === "function" ? resp.headers.getSetCookie() : [],
+        setCookieHeaders: setCookies,
         body: text,
         bodyText: text,
         bodyBase64: buf.toString("base64"),
@@ -521,12 +545,35 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
     },
     time: {
       nowMillis: () => Date.now(),
-      sleep: () => {},
+      sleep: (ms) => {
+        const waitMs = Math.min(Math.max(0, Math.trunc(Number(ms) || 0)), 3000);
+        if (waitMs > 0) {
+          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, waitMs);
+        }
+      },
     },
     cloud: {
       TEMP_DIR_NAME: "kinovox_temp",
       isLoggedIn: () => false,
-      extractShares: () => [],
+      extractShares: (text) => {
+        const raw = String(text || "");
+        const out = [];
+        const seen = new Set();
+        const patterns = [
+          ["quark", /https?:\/\/pan\.quark\.cn\/s\/([A-Za-z0-9]+)/gi],
+          ["uc", /https?:\/\/drive\.uc\.cn\/s\/([A-Za-z0-9]+)/gi],
+        ];
+        for (const [provider, re] of patterns) {
+          let m;
+          while ((m = re.exec(raw)) !== null) {
+            if (!seen.has(m[0])) {
+              seen.add(m[0]);
+              out.push({ provider, pwdId: m[1], passcode: "", url: m[0] });
+            }
+          }
+        }
+        return out;
+      },
       resolveShareSources: async () => [],
       playShare: async () => ({ streams: [] }),
     },
@@ -895,6 +942,7 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
       let playback = "";
       let playHeaders = item.network?.headers;
       let playUa = item.network?.userAgent;
+      let authGatedPlay = false;
       const first = (Array.isArray(res?.featured) ? res.featured : Array.isArray(res?.list) ? res.list : [])[0];
       const vodId = first && (first.vodId || first.vod_id);
       if (vodId && typeof driver.detail === "function") {
@@ -902,39 +950,61 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
         const source = Array.isArray(detail?.sources) ? detail.sources[0] : null;
         const episode = source && Array.isArray(source.episodes) ? source.episodes[0] : null;
         const playData = String(episode?.playData || "");
-        const played = playData && typeof driver.play === "function"
-          ? await driver.play({ vodId, sourceId: source.sourceId || "", episodeId: episode.episodeId || "", playData, config: item.config || {} })
-          : null;
-        const streamObj = Array.isArray(played?.streams) ? played.streams[0] : played;
-        playback = String(streamObj?.url || playData || "");
-        if (streamObj?.headers && typeof streamObj.headers === "object") {
-          playHeaders = { ...(playHeaders || {}), ...streamObj.headers };
-        }
-        if (streamObj?.userAgent) {
-          playUa = streamObj.userAgent;
+        if (playData && typeof driver.play === "function") {
+          let played = null;
+          try {
+            played = await driver.play({ vodId, sourceId: source.sourceId || "", episodeId: episode.episodeId || "", playData, config: item.config || {} });
+          } catch (playErr) {
+            const code = playErr && playErr.code ? String(playErr.code) : "";
+            const msg = playErr && playErr.message ? String(playErr.message) : "";
+            if ((code === "AUTH_REQUIRED" || msg.includes("[AUTH_REQUIRED]")) && item.auth?.loginUrl) {
+              authGatedPlay = true;
+            } else {
+              throw playErr;
+            }
+          }
+          const streamObj = Array.isArray(played?.streams) ? played.streams[0] : played;
+          playback = String(streamObj?.url || "");
+          if (streamObj?.headers && typeof streamObj.headers === "object") {
+            playHeaders = { ...(playHeaders || {}), ...streamObj.headers };
+          }
+          if (streamObj?.userAgent) {
+            playUa = streamObj.userAgent;
+          }
         }
       }
-      const playable = /^https?:\/\//i.test(playback)
-        && (/\.m3u8|\.mp4|\/provide\/vod|\/play|\/video|viewkey=|playlist/i.test(playback) || playback !== String(vodId));
+      const playable = authGatedPlay || (/^https?:\/\//i.test(playback)
+        && (/\.m3u8|\.mp4|\/provide\/vod|\/play|\/video|viewkey=|playlist/i.test(playback) || playback !== String(vodId)));
       const isCloudSource = Array.isArray(item.auth?.slots)
         && item.auth.slots.some((s) => String(s).toLowerCase().startsWith("cloud:"));
+      const cloudDirectoryOk = isCloudSource && featured > 0 && !playback;
       let mediaError = null;
-      if (probeMedia && featured > 0 && playable && !isCloudSource && /^https?:\/\//i.test(playback)) {
+      if (!authGatedPlay && probeMedia && featured > 0 && playable && !isCloudSource && /^https?:\/\//i.test(playback)) {
         const probe = await probeStreamMedia(playback, playHeaders, playUa, defaultTimeoutMs);
         if (!probe.ok) {
           mediaError = `视频流探测失败 (${probe.kind}): ${probe.error}`;
         }
       }
-      const status = mediaError ? "broken" : featured > 0 && playable ? "ok" : categories > 0 ? "warn" : "broken";
+      const status = mediaError
+        ? "broken"
+        : featured > 0 && (playable || cloudDirectoryOk)
+          ? "ok"
+          : categories > 0
+            ? "warn"
+            : "broken";
       const message = mediaError
         ? mediaError
-        : featured > 0 && playable
-          ? "OK"
-          : featured > 0
-            ? "列表可解析，但详情没有可播放地址"
-            : categories > 0
-              ? "仅返回分类，featured 为空"
-              : "categories 和 featured 均为空";
+        : authGatedPlay
+          ? "OK (浏览/详情正常，播放需站点登录)"
+          : cloudDirectoryOk
+            ? "OK (网盘聚合目录正常，播放需个人网盘 Cookie)"
+            : featured > 0 && playable
+              ? "OK"
+              : featured > 0
+                ? "列表可解析，但详情没有可播放地址"
+                : categories > 0
+                  ? "仅返回分类，featured 为空"
+                  : "categories 和 featured 均为空";
       const result = { ...base, status, durationMs: Date.now() - start, categories, featured, message };
       return await maybeClassifyGeoBlocked(item, result, telemetry, classifyGeo, null);
     }

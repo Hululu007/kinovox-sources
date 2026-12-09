@@ -49,7 +49,7 @@
       channel: "native",
       headers: { "User-Agent": UA, Referer: BASE + "/" },
       insecureTls: true,
-      timeout: 6,
+      timeout: 10,
     });
     Host.cache.set("akianime:warmed", true, 600);
   }
@@ -68,7 +68,7 @@
             "X-Requested-With": "XMLHttpRequest",
           },
           insecureTls: true,
-          timeout: timeoutSec || 8,
+          timeout: timeoutSec || 12,
         });
         if (res && res.ok) {
           const json = res.json();
@@ -109,7 +109,7 @@
       .selectAll(html, ".search-list, .slide-info, .module-search-item, .public-list-box")
       .forEach((box) => {
         const bh = box.html || "";
-        const a = Host.html.select(bh, "a[href^='/bgmdetail/']");
+        const a = Host.html.selectAll(bh, "a[href^='/bgmdetail/']")[0];
         if (!a || !a.attrs) return;
         const slug = extractSlug(a.attrs.href);
         if (!slug || seen[slug]) return;
@@ -203,9 +203,11 @@
       const sourceNames = [];
       Host.html.selectAll(html, ".swiper-slide").forEach((s) => {
         const sh = s.html || "";
-        if (!Host.html.select(sh, ".badge")) return;
+        if (Host.html.selectAll(sh, ".badge").length === 0) return;
         const cleaned = Host.text
-          .stripHtml(sh.replace(/<(span|i)\b[\s\S]*?<\/\1>/gi, " "))
+          .htmlUnescape(
+            Host.text.stripHtml(sh.replace(/<(span|i)\b[\s\S]*?<\/\1>/gi, " ")),
+          )
           .replace(/[$#]/g, "")
           .replace(/(不要相信|请不要|广告|提示).*$/, "")
           .trim();
@@ -233,10 +235,10 @@
 
       const sourceWeight = (label) => {
         const lower = String(label || "").toLowerCase();
-        if (lower.includes("中画2") || lower.includes("lz") || lower.includes("量子")) return 1;
-        if (lower.includes("中画") || lower.includes("ff") || lower.includes("非凡")) return 2;
+        if (lower.includes("中画2") || lower.includes("超高画") || lower.includes("bf") || lower.includes("暴风")) return 90;
+        if (lower.includes("中画") || lower.includes("lz") || lower.includes("量子")) return 1;
+        if (lower.includes("ff") || lower.includes("非凡")) return 2;
         if (lower.includes("kk") || lower.includes("kuaikan") || lower.includes("快看")) return 3;
-        if (lower.includes("超高画") || lower.includes("bf") || lower.includes("暴风")) return 90;
         return 20;
       };
 

@@ -79,7 +79,7 @@
       channel: "native",
       headers: { "Content-Type": "application/json" },
       insecureTls: true,
-      timeout: timeoutSec || 12,
+      timeout: timeoutSec || 18,
     });
     if (!res || !res.ok) Host.raise("NETWORK_ERROR", "PanSou HTTP " + (res ? res.status : 0));
     const json = res.json() || {};
@@ -89,21 +89,21 @@
 
   globalThis.KinovoxVod = {
     async home({ config }) {
-      const featured = await queryPanSou("4K", config, 10);
+      const featured = await queryPanSou("4K", config, 18);
       return { categories: CATEGORIES, featured: featured.slice(0, 30) };
     },
 
     async category({ categoryId, page, config }) {
       const pg = Math.max(1, Number(page || 1));
       if (pg > 1) return { items: [], page: pg, hasMore: false };
-      const items = await queryPanSou(String(categoryId || "4K"), config, 10);
+      const items = await queryPanSou(String(categoryId || "4K"), config, 18);
       return { items, page: 1, hasMore: false };
     },
 
     async search({ keyword, page, config }) {
       const pg = Math.max(1, Number(page || 1));
       if (pg > 1) return { items: [], page: pg, hasMore: false };
-      const items = await queryPanSou(keyword, config, 7);
+      const items = await queryPanSou(keyword, config, 15);
       return { items, page: 1, hasMore: false };
     },
 
