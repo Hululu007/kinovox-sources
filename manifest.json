@@ -49,7 +49,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dongpiandi.js"
         ],
         "format": "js",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "apiVersion": 1
       },
       "meta": {
@@ -65,7 +65,7 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
+        "maxConcurrent": 4,
         "minIntervalMs": 150
       },
       "vod": {

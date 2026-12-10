@@ -16,6 +16,12 @@
   const SECRET_STORAGE_KEY = "dongpiandi:hmac_secret";
   const SESSION_STORAGE_KEY = "dongpiandi:anon_cookie";
   const SESSION_CACHE_KEY = "dongpiandi:anon_cookie_ttl";
+  const EPISODE_BATCH_LIMIT = 48;
+  const EPISODE_FETCH_CONCURRENCY = 4;
+  const MAX_ALL_EPISODES = 2000;
+  const MAX_OFFICIAL_RESOLVE_FAILURES = 3;
+  const DEAD_PROVIDER_TTL_SEC = 300;
+  const DEAD_PROVIDER_PREFIX = "dongpiandi:dead_prov:";
 
   let memorySecret = "";
   let memoryCookie = "";
@@ -247,62 +253,32 @@
     return out.data;
   }
 
-  async function ensureAnonCookie(base, forceRefresh) {
-    if (!forceRefresh) {
-      if (memoryCookie) return memoryCookie;
-      try {
-        const cached = Host.cache.get(SESSION_CACHE_KEY);
-        if (typeof cached === "string" && cached) {
-          memoryCookie = cached;
-          return cached;
-        }
-      } catch (_) {}
-      try {
-        const stored = Host.storage.get(SESSION_STORAGE_KEY);
-        if (typeof stored === "string" && stored) {
-          memoryCookie = stored;
-          try {
-            Host.cache.set(SESSION_CACHE_KEY, stored, 3600);
-          } catch (_) {}
-          return stored;
-        }
-      } catch (_) {}
-    } else {
-      memoryCookie = "";
-      try {
-        Host.cache.del(SESSION_CACHE_KEY);
-      } catch (_) {}
-      try {
-        Host.storage.del(SESSION_STORAGE_KEY);
-      } catch (_) {}
-    }
-
-    const res = await apiJson(base, "POST", "/v1/users/anonymous", {}, { timeout: 10 });
-    void res;
-    // Wait: apiJson strips response object; use apiRequest to read setCookieHeaders cleanly
+  function getCachedAnonCookie() {
+    if (memoryCookie) return memoryCookie;
+    try {
+      const cached = Host.cache.get(SESSION_CACHE_KEY);
+      if (typeof cached === "string" && cached) {
+        memoryCookie = cached;
+        return cached;
+      }
+    } catch (_) {}
+    try {
+      const stored = Host.storage.get(SESSION_STORAGE_KEY);
+      if (typeof stored === "string" && stored) {
+        memoryCookie = stored;
+        try {
+          Host.cache.set(SESSION_CACHE_KEY, stored, 3600);
+        } catch (_) {}
+        return stored;
+      }
+    } catch (_) {}
     return "";
   }
 
   async function obtainAnonCookie(base, forceRefresh) {
     if (!forceRefresh) {
-      if (memoryCookie) return memoryCookie;
-      try {
-        const cached = Host.cache.get(SESSION_CACHE_KEY);
-        if (typeof cached === "string" && cached) {
-          memoryCookie = cached;
-          return cached;
-        }
-      } catch (_) {}
-      try {
-        const stored = Host.storage.get(SESSION_STORAGE_KEY);
-        if (typeof stored === "string" && stored) {
-          memoryCookie = stored;
-          try {
-            Host.cache.set(SESSION_CACHE_KEY, stored, 3600);
-          } catch (_) {}
-          return stored;
-        }
-      } catch (_) {}
+      const cached = getCachedAnonCookie();
+      if (cached) return cached;
     } else {
       memoryCookie = "";
       try {
@@ -326,7 +302,62 @@
     } catch (_) {}
     return cookie;
   }
-  void ensureAnonCookie;
+
+  function isSessionRequiredResponse(status, rawText) {
+    if (status !== 401) return false;
+    const raw = String(rawText || "");
+    return (
+      raw.indexOf("playback_user_session_required") >= 0 ||
+      raw.indexOf("login_required") >= 0 ||
+      raw.indexOf("User session is required") >= 0 ||
+      raw.indexOf("登录后播放") >= 0
+    );
+  }
+
+  function isGlobalOfficialBlockError(status, rawText) {
+    if (status === 401 || status === 402 || status === 429) return true;
+    const raw = String(rawText || "");
+    return (
+      raw.indexOf("token_quota_exceeded") >= 0 ||
+      raw.indexOf("playback_token_insufficient") >= 0 ||
+      raw.indexOf("insufficient_quota") >= 0 ||
+      raw.indexOf("playback_user_session_required") >= 0 ||
+      raw.indexOf("今日可用额度已用完") >= 0 ||
+      raw.indexOf("词元不足") >= 0 ||
+      raw.indexOf("登录后播放") >= 0
+    );
+  }
+
+  function deadProviderKey(providerId) {
+    const clean = String(providerId || "").trim().toLowerCase();
+    return clean ? DEAD_PROVIDER_PREFIX + clean : "";
+  }
+
+  function isProviderRecentlyDead(providerId) {
+    const key = deadProviderKey(providerId);
+    if (!key) return false;
+    try {
+      return Boolean(Host.cache.get(key));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markProviderDead(providerId) {
+    const key = deadProviderKey(providerId);
+    if (!key) return;
+    try {
+      Host.cache.set(key, "1", DEAD_PROVIDER_TTL_SEC);
+    } catch (_) {}
+  }
+
+  function clearProviderDead(providerId) {
+    const key = deadProviderKey(providerId);
+    if (!key) return;
+    try {
+      Host.cache.del(key);
+    } catch (_) {}
+  }
 
   function mapKind(rawKind) {
     const k = String(rawKind || "")
@@ -569,37 +600,96 @@
 
       const allEps = [];
       const seenEp = Object.create(null);
-      let offset = 0;
-      for (let loop = 0; loop < 50; loop++) {
-        const pq =
-          `/v1/catalog/${encodeURIComponent(vid)}/episodes` +
-          buildQuery([
-            ["limit", "48"],
-            ["offset", String(offset)],
-            ["fallback", "default"],
-          ]);
-        const epPage = await apiJson(base, "GET", pq);
-        const batch = Array.isArray(epPage.episodes) ? epPage.episodes : [];
+      const appendBatch = (list) => {
+        if (!Array.isArray(list) || list.length === 0) return 0;
         let added = 0;
-        for (let i = 0; i < batch.length; i++) {
-          const ep = batch[i];
+        for (let i = 0; i < list.length; i++) {
+          const ep = list[i];
           if (!ep || !ep.token) continue;
           const dedupKey = String(ep.id || ep.token || ep.key);
           if (seenEp[dedupKey]) continue;
           seenEp[dedupKey] = true;
           added++;
           allEps.push(ep);
+          if (allEps.length >= MAX_ALL_EPISODES) break;
         }
-        const pag = epPage.episode_pagination || {};
-        offset += batch.length;
-        if (
-          added === 0 ||
-          batch.length === 0 ||
-          pag.has_more !== true ||
-          (pag.total_count > 0 && offset >= pag.total_count) ||
-          allEps.length >= 2000
-        ) {
-          break;
+        return added;
+      };
+
+      const makeEpisodesPath = (off) =>
+        `/v1/catalog/${encodeURIComponent(vid)}/episodes` +
+        buildQuery([
+          ["limit", String(EPISODE_BATCH_LIMIT)],
+          ["offset", String(off)],
+          ["fallback", "default"],
+        ]);
+
+      const firstPage = await apiJson(base, "GET", makeEpisodesPath(0));
+      const firstBatch = Array.isArray(firstPage.episodes) ? firstPage.episodes : [];
+      const firstAdded = appendBatch(firstBatch);
+      const firstPag = firstPage.episode_pagination || {};
+      let offset = firstBatch.length;
+
+      if (
+        firstAdded > 0 &&
+        firstBatch.length > 0 &&
+        firstPag.has_more === true &&
+        allEps.length < MAX_ALL_EPISODES
+      ) {
+        const targetTotal = Math.min(Number(firstPag.total_count) || 0, MAX_ALL_EPISODES);
+        if (targetTotal > offset) {
+          const pqs = [];
+          for (let off = offset; off < targetTotal; off += EPISODE_BATCH_LIMIT) {
+            pqs.push(makeEpisodesPath(off));
+          }
+          if (pqs.length > 1 && Host.http && typeof Host.http.batch === "function") {
+            const siteHost = hostOf(base);
+            const secret = getSecret();
+            const reqs = pqs.map((pq) => ({
+              method: "GET",
+              url: base + pq,
+              headers: buildSignedHeaders(siteHost, "GET", pq, secret, false, ""),
+              insecureTls: true,
+              timeout: 12,
+            }));
+            const batchResults = await Host.http.batch(reqs, EPISODE_FETCH_CONCURRENCY);
+            for (let i = 0; i < pqs.length && allEps.length < MAX_ALL_EPISODES; i++) {
+              const item = Array.isArray(batchResults) ? batchResults[i] : null;
+              let pageJson = null;
+              if (item && item.ok && item.response && item.response.ok) {
+                try {
+                  pageJson = item.response.json();
+                } catch (_) {
+                  pageJson = null;
+                }
+              }
+              if (!pageJson) {
+                pageJson = await apiJson(base, "GET", pqs[i]);
+              }
+              appendBatch(pageJson && pageJson.episodes);
+            }
+          } else {
+            for (let i = 0; i < pqs.length && allEps.length < MAX_ALL_EPISODES; i++) {
+              const epPage = await apiJson(base, "GET", pqs[i]);
+              appendBatch(epPage && epPage.episodes);
+            }
+          }
+        } else {
+          for (let loop = 1; loop < 50 && allEps.length < MAX_ALL_EPISODES; loop++) {
+            const epPage = await apiJson(base, "GET", makeEpisodesPath(offset));
+            const batch = Array.isArray(epPage.episodes) ? epPage.episodes : [];
+            const added = appendBatch(batch);
+            const pag = epPage.episode_pagination || {};
+            offset += batch.length;
+            if (
+              added === 0 ||
+              batch.length === 0 ||
+              pag.has_more !== true ||
+              (pag.total_count > 0 && offset >= pag.total_count)
+            ) {
+              break;
+            }
+          }
         }
       }
 
@@ -651,7 +741,8 @@
       if (!rawLines.length) Host.raise("PARSE_ERROR", "懂片帝暂未找到可用播放线路");
 
       const lines = rawLines.slice().sort((a, b) => Number(b.preference_weight || 0) - Number(a.preference_weight || 0));
-      const ticketLines = [];
+      const officialHealthy = [];
+      const officialDemoted = [];
       const directLines = [];
       for (let i = 0; i < lines.length; i++) {
         const ln = lines[i];
@@ -660,39 +751,64 @@
         const needsResolve =
           ln.resolve_required === true || rawUrl.indexOf("resolve://") === 0 || ln.url_kind === "resolve_ticket";
         if (needsResolve) {
-          ticketLines.push(ln);
+          const prov = String(ln.provider_id || ln.provider || "").trim();
+          if (isProviderRecentlyDead(prov)) {
+            officialDemoted.push(ln);
+          } else {
+            officialHealthy.push(ln);
+          }
         } else if (/^https?:\/\//i.test(rawUrl)) {
           directLines.push(ln);
         }
       }
 
+      const orderedTickets = officialHealthy.concat(officialDemoted);
       const streams = [];
       const seenUrls = Object.create(null);
-      let cookie = "";
-      if (ticketLines.length > 0) {
-        cookie = await obtainAnonCookie(base, false);
-      }
+      let cookie = getCachedAnonCookie();
+      let officialResolved = 0;
+      let officialFailures = 0;
+      const officialTarget = directLines.length > 0 ? 1 : 2;
 
-      const maxTickets = Math.min(ticketLines.length, 3);
-      for (let i = 0; i < maxTickets; i++) {
-        const ln = ticketLines[i];
+      for (let i = 0; i < orderedTickets.length && officialResolved < officialTarget; i++) {
+        const ln = orderedTickets[i];
+        const prov = String(ln.provider_id || ln.provider || "").trim();
         const ticket = String(ln.url || "")
           .trim()
           .replace(/^resolve:\/\//, "");
         if (!ticket) continue;
 
         let out = await apiRequest(base, "POST", "/v1/playback/resolve-line?view=compact", { ticket }, { cookie });
-        if (!out.ok && out.status === 401 && out.body.indexOf("playback_user_session_required") >= 0) {
+        if (!out.ok && isSessionRequiredResponse(out.status, out.body) && !cookie) {
           cookie = await obtainAnonCookie(base, true);
           if (cookie) {
             out = await apiRequest(base, "POST", "/v1/playback/resolve-line?view=compact", { ticket }, { cookie });
           }
         }
-        if (!out.ok) continue;
+        if (!out.ok) {
+          officialFailures += 1;
+          if (out.status === 404 || String(out.body || "").indexOf("播放资源暂时不可用") >= 0) {
+            markProviderDead(prov);
+          }
+          if (
+            isGlobalOfficialBlockError(out.status, out.body) ||
+            officialFailures >= MAX_OFFICIAL_RESOLVE_FAILURES
+          ) {
+            break;
+          }
+          continue;
+        }
         const resolved = (out.data && out.data.line) || out.data || {};
         const finalUrl = String(resolved.url || "").trim();
-        if (!/^https?:\/\//i.test(finalUrl) || seenUrls[finalUrl]) continue;
+        if (!/^https?:\/\//i.test(finalUrl)) {
+          officialFailures += 1;
+          if (officialFailures >= MAX_OFFICIAL_RESOLVE_FAILURES) break;
+          continue;
+        }
+        clearProviderDead(prov);
+        if (seenUrls[finalUrl]) continue;
         seenUrls[finalUrl] = true;
+        officialResolved += 1;
         streams.push({
           label: String(resolved.label || ln.label || "官方线路").trim(),
           quality: ln.quality ? String(ln.quality) : undefined,
