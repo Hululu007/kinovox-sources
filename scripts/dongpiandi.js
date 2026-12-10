@@ -368,6 +368,9 @@
     if (k === "anime" || k === "comic") return "anime";
     if (k === "variety") return "variety";
     if (k === "documentary") return "documentary";
+    if (k === "short_drama" || k === "shortdrama" || k === "micro_drama" || k === "duanju") {
+      return "short_drama";
+    }
     return "other";
   }
 
@@ -544,10 +547,16 @@
       const pq = "/v1/browse/catalog" + buildQuery(pairs);
       const raw = await apiJson(base, "GET", pq);
       const cards = Array.isArray(raw.cards) ? raw.cards : [];
+      const isShortDramaCat = normFilterVal(categoryId) === "short_drama";
       const items = [];
       for (let i = 0; i < cards.length; i++) {
         const mapped = mapCard(base, cards[i]);
-        if (mapped) items.push(mapped);
+        if (mapped) {
+          if (isShortDramaCat && (!mapped.kind || mapped.kind === "other" || mapped.kind === "series")) {
+            mapped.kind = "short_drama";
+          }
+          items.push(mapped);
+        }
       }
       const pag = raw.pagination || {};
       const outPage = pag.page > 0 ? Math.trunc(pag.page) : pg;

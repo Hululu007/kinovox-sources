@@ -90,7 +90,7 @@
         title: String(b.bookName),
         poster: cleanPoster(b.coverWap || b.wapUrl),
         remark: makeRemark(b.statusDesc, b.totalChapterNum),
-        kind: "series",
+        kind: "short_drama",
       });
     }
     return out;
@@ -239,7 +239,7 @@
 
       return {
         vodId: bookId,
-        title: cleanText(info.title || "") || "短剧 " + bookId,
+        title: cleanText(info.bookName || info.title || "") || "短剧 " + bookId,
         poster: cleanPoster(info.coverWap),
         remark: info.totalChapterNum ? String(info.totalChapterNum) + "集" : null,
         year: null,
@@ -248,7 +248,7 @@
         actors: actors,
         directors: [],
         synopsis: cleanText(info.introduction || "") || null,
-        kind: "series",
+        kind: "short_drama",
         sources: episodes.length > 0 ? [{ sourceId: "hema", name: "河马剧场", episodes: episodes }] : [],
       };
     },

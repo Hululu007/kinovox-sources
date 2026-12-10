@@ -78,6 +78,130 @@
       }
     },
     {
+      "id": "juzhi-js",
+      "name": "橘汁视频",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/juzhi.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/juzhi.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "电影",
+          "剧集",
+          "动漫",
+          "综艺",
+          "4K",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "kanju47-js",
+      "name": "看剧AI",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/kanju47.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kanju47.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "电影",
+          "剧集",
+          "动漫",
+          "综艺",
+          "短剧",
+          "筛选",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "fiveinone-js",
+      "name": "五平台聚合",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/fiveinone.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/fiveinone.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "电影",
+          "剧集",
+          "动漫",
+          "综艺",
+          "高清",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
       "id": "renren-js",
       "name": "人人视频",
       "driver": "script_js",
@@ -1650,6 +1774,85 @@
       }
     },
     {
+      "id": "youtube-js",
+      "name": "YouTube",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/youtube.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/youtube.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "综合",
+          "4K",
+          "海外",
+          "原生态JS"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": false,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
+      "id": "hongguo-js",
+      "name": "红果短剧",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hongguo.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hongguo.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "短剧",
+          "高清",
+          "筛选",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 150
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true,
+        "orientation": "portrait"
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
       "id": "hema-js",
       "name": "河马短剧",
       "driver": "script_js",
@@ -1662,7 +1865,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hema.js"
         ],
         "format": "js",
-        "version": "1.0.1"
+        "version": "1.0.2"
       },
       "meta": {
         "tags": [
@@ -1680,7 +1883,8 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": false
+        "filterable": false,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -1717,7 +1921,8 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": false
+        "filterable": false,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -1754,7 +1959,8 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": false
+        "filterable": false,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -1792,7 +1998,8 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": false
+        "filterable": false,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -1829,7 +2036,8 @@
       "vod": {
         "searchable": false,
         "quickSearch": false,
-        "filterable": false
+        "filterable": false,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -1868,7 +2076,8 @@
       "vod": {
         "searchable": true,
         "quickSearch": true,
-        "filterable": true
+        "filterable": true,
+        "orientation": "portrait"
       },
       "playback": {
         "relay": "auto"
@@ -2375,248 +2584,6 @@
       }
     },
     {
-      "id": "keke-js",
-      "name": "可可影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/keke.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/keke.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "短剧",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "weishi-js",
-      "name": "威视TV",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/weishi.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/weishi.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "综艺",
-          "动漫",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "ikanbot-js",
-      "name": "爱看机器人",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ikanbot.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ikanbot.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "fantuan-js",
-      "name": "饭团影视",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/fantuan.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/fantuan.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "acfun-js",
-      "name": "AcFun番剧",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/acfun.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/acfun.js"
-        ],
-        "format": "js",
-        "version": "1.0.0"
-      },
-      "meta": {
-        "tags": [
-          "番剧",
-          "动漫",
-          "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "dmbus-js",
-      "name": "动漫巴士",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "requiredPermissions": [
-        "network:public"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/dmbus.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dmbus.js"
-        ],
-        "format": "js",
-        "version": "1.0.0",
-        "apiVersion": 1
-      },
-      "meta": {
-        "tags": [
-          "动漫",
-          "番剧"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "meijumi-js",
       "name": "美剧迷",
       "driver": "script_js",
@@ -2708,48 +2675,6 @@
       },
       "playback": {
         "relay": "auto"
-      }
-    },
-    {
-      "id": "hanxiaoquan-js",
-      "name": "韩小圈",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "requiredPermissions": [
-        "network:public",
-        "local_proxy"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/hanxiaoquan.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hanxiaoquan.js"
-        ],
-        "format": "js",
-        "version": "1.0.0",
-        "apiVersion": 1
-      },
-      "meta": {
-        "tags": [
-          "韩剧",
-          "剧集"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "always"
       }
     },
     {
