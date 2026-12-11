@@ -591,7 +591,10 @@ globalThis.KinovoxVod = (function () {
   }
   // 并发轮询 (Hamo v1.1.0 的并发轮): 全部客户端 + 观看页候选同时发,
   // 按优先级取第一个可用; 整轮被风控时换新 visitor 再来一轮。
+  var _roundCache = {};
   async function playerRound(vid) {
+    var cached = _roundCache[vid];
+    if (cached && (Date.now() - cached.at) < 45000) return cached.round;
     var sts = await getSts();
     var results = [];
     for (var round = 0; round < 2; round++) {
@@ -609,7 +612,13 @@ globalThis.KinovoxVod = (function () {
         if (results[i].usable && !best) best = results[i];
         if (results[i].status === 'LOGIN_REQUIRED') sawLogin = true;
       }
-      if (best) return { results: results, best: best };
+      if (best) {
+        var outRound = { results: results, best: best };
+        var rcKeys = Object.keys(_roundCache);
+        if (rcKeys.length >= 16) delete _roundCache[rcKeys[0]];
+        _roundCache[vid] = { at: Date.now(), round: outRound };
+        return outRound;
+      }
       if (sawLogin && round === 0) {
         await getVisitor(true);
         sts = await getSts();
@@ -1057,6 +1066,74 @@ globalThis.KinovoxVod = (function () {
 
     async resolveShare() {
       return {};
+    },
+
+    async resolveStreams(vid) {
+      var round = await playerRound(vid);
+      if (!round.best) {
+        var sawLogin = false, reason = '';
+        for (var i = 0; i < round.results.length; i++) {
+          if (round.results[i].status === 'LOGIN_REQUIRED') sawLogin = true;
+          if (round.results[i].reason) reason = round.results[i].reason;
+        }
+        if (sawLogin) throw err('UNAVAILABLE', 'YouTube 风控拦截（LOGIN_REQUIRED），请稍后重试或更换网络');
+        throw err('UPSTREAM', 'YouTube 播放解析失败' + (reason ? '：' + reason : ''));
+      }
+      var pick = await pickVerified(round);
+      var best = pick ? pick.res : round.best;
+      var streams = [];
+      var seenUrl = {};
+      function addStream(label, quality, url, ua) {
+        if (!url || seenUrl[url]) return;
+        seenUrl[url] = true;
+        streams.push({
+          label: label,
+          quality: quality || null,
+          url: url,
+          userAgent: ua,
+          headers: ua ? { "User-Agent": ua } : {}
+        });
+      }
+      var uaBest = clientUa(best.kind);
+      if (best.master) {
+        var info = pick && pick.res === best ? pick : null;
+        if (!info) {
+          try { info = await fetchMasterVariants(best.master, uaBest); } catch (_) { info = null; }
+        }
+        var variants = (info && info.variants) || [];
+        var demuxed = !!(info && info.demuxed);
+        var topH = variants.length ? variants[0].height : 1080;
+        addStream(variants.length ? ("自动 · " + topH + "P") : "自动", topH || 1080, best.master, uaBest);
+        if (!demuxed) {
+          for (var vi = 0; vi < variants.length; vi++) {
+            addStream(variants[vi].height + "P HLS", variants[vi].height, variants[vi].url, uaBest);
+          }
+        }
+      }
+      var mp4s = roundMp4s(round);
+      for (var mi = 0; mi < mp4s.length; mi++) {
+        var item = mp4s[mi];
+        var uaMp4 = uaBest;
+        for (var ri = 0; ri < round.results.length; ri++) {
+          var rr = round.results[ri];
+          if (rr.usable && rr.mp4s && rr.mp4s.some(function (m) { return m.url === item.url; })) {
+            uaMp4 = clientUa(rr.kind);
+            break;
+          }
+        }
+        addStream(item.height + "P MP4", item.height, item.url, uaMp4);
+      }
+      if (!streams.length && best.progressive) {
+        addStream(best.progressive.height + "P MP4", best.progressive.height, best.progressive.url, uaBest);
+      }
+      if (!streams.length) throw err("UNAVAILABLE", "YouTube 解析失败，请检查网络出口");
+      streams.sort(function (a, b) {
+        var qa = parseInt(a.quality || 0, 10) || 0;
+        var qb = parseInt(b.quality || 0, 10) || 0;
+        if (qb !== qa) return qb - qa;
+        return (String(b.label || "").indexOf("自动") === 0 ? 1 : 0) - (String(a.label || "").indexOf("自动") === 0 ? 1 : 0);
+      });
+      return streams;
     }
   };
 
@@ -1191,28 +1268,7 @@ globalThis.KinovoxVod = (function () {
     async play(payload) {
       var vid = String((payload && payload.playData) || "").trim().replace(/^ytb_/, "");
       if (!vid) _yt_origHost.raise("INVALID_PLAY_DATA", "missing video id");
-      var pb = await plugin.getPlayback({ roomId: "ytb_" + vid });
-      var qs = (Array.isArray(pb) && pb[0] && pb[0].qualitys) || [];
-      if (!qs.length) _yt_origHost.raise("UNAVAILABLE", "YouTube 无可用播放档位");
-      // Resolve primary + fallback stream URLs concurrently (prefer first "自动" HLS + one MP4)
-      var picks = qs.slice(0, 3);
-      var resolved = await Promise.all(picks.map(function (q) {
-        return plugin.refreshPlayback({ roomId: "ytb_" + vid, quality: q }).catch(function () { return null; });
-      }));
-      var streams = [];
-      var seenUrl = {};
-      for (var i = 0; i < resolved.length; i++) {
-        var d = resolved[i];
-        if (!d || !d.url || seenUrl[d.url]) continue;
-        seenUrl[d.url] = true;
-        streams.push({
-          label: String(d.title || "自动"),
-          url: d.url,
-          userAgent: d.userAgent,
-          headers: d.headers || (d.userAgent ? { "User-Agent": d.userAgent } : {})
-        });
-      }
-      if (!streams.length) _yt_origHost.raise("UNAVAILABLE", "YouTube 解析失败，请检查网络出口");
+      var streams = await plugin.resolveStreams(vid);
       return { streams: streams };
     }
   };

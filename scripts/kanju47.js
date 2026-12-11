@@ -405,28 +405,80 @@ function lineUrlFromResolveResponse(r) {
   }
   return "";
 }
-async function resolveEpisodeUrl(token) {
+function parseQualityNum(raw) {
+  const s = String(raw || "").toUpperCase();
+  if (/4K|2160/.test(s)) return 2160;
+  if (/2K|1440/.test(s)) return 1440;
+  if (/1080|蓝光|超清|原画/.test(s)) return 1080;
+  if (/720|高清/.test(s)) return 720;
+  if (/480|标清/.test(s)) return 480;
+  if (/360|流畅/.test(s)) return 360;
+  return null;
+}
+async function resolveEpisodeStreams(token) {
   const j = await apiGet("/v1/playback/resolve/" + encodeURIComponent(token));
   const raw = (j && Array.isArray(j.line_options)) ? j.line_options : [];
   const lines = raw.filter(function (x) { return x && typeof x === "object" && x.url; });
   if (!lines.length) lpThrow("NOT_FOUND", "该集暂无播放线路", {});
   const ordered = rankLines(lines);
+  const streams = [];
+  const seenUrl = Object.create(null);
+  let resolveCount = 0;
+  let directCount = 0;
   for (let i = 0; i < ordered.length; i++) {
-    const url = String(ordered[i].url || "");
+    const ln = ordered[i];
+    const url = String(ln.url || "");
+    const labelBase = cleanText(ln.label || ln.name || "");
+    const qBase = parseQualityNum(ln.quality || labelBase);
     try {
       if (url.indexOf("resolve://") === 0) {
+        if (resolveCount >= 2) continue;
         await ensureSession();
         const ticket = url.slice("resolve://".length);
         const r = await apiPost("/v1/playback/resolve-line?view=compact", { ticket: ticket });
         const play = lineUrlFromResolveResponse(r);
-        if (play) return play;
-      } else if (url.indexOf("http") === 0 && isMediaUrl(url)) {
-        return url;
+        if (play && !seenUrl[play]) {
+          seenUrl[play] = true;
+          resolveCount += 1;
+          const rLine = (r && (r.line || (r.data && r.data.line) || r.data || r)) || {};
+          const lbl = cleanText(rLine.label || labelBase) || ("官方线路 " + resolveCount);
+          const qn = parseQualityNum(rLine.quality || lbl) || qBase;
+          streams.push({ label: lbl, quality: qn, url: play, official: 1 });
+        }
+      } else if (url.indexOf("http") === 0 && isMediaUrl(url) && !seenUrl[url]) {
+        if (directCount >= 4) continue;
+        seenUrl[url] = true;
+        directCount += 1;
+        streams.push({
+          label: labelBase || ("备用线路 " + directCount),
+          quality: qBase,
+          url: url,
+          official: 0,
+        });
       }
-    } catch (e) { /* 换下一条线路 (含 parse 401 时直连线路兜底) */ }
+    } catch (e) { /* 换下一条线路 */ }
   }
-  lpThrow("UPSTREAM", "所有线路均解析失败, 请稍后重试", {});
-  return "";
+  if (!streams.length) lpThrow("UPSTREAM", "所有线路均解析失败, 请稍后重试", {});
+  streams.sort(function (a, b) {
+    const qa = parseInt(a.quality || 0, 10) || 0;
+    const qb = parseInt(b.quality || 0, 10) || 0;
+    if (qb !== qa) return qb - qa;
+    return b.official - a.official;
+  });
+  return streams.map(function (s) {
+    const item = {
+      label: s.label,
+      url: s.url,
+      userAgent: UA,
+      headers: { "User-Agent": UA, Referer: HOST_BASE + "/" },
+    };
+    if (s.quality) item.quality = s.quality;
+    return item;
+  });
+}
+async function resolveEpisodeUrl(token) {
+  const streams = await resolveEpisodeStreams(token);
+  return streams.length ? streams[0].url : "";
 }
 function episodeQuality(roomId, e, idx, url) {
   return {
@@ -584,11 +636,9 @@ async function assertTvAlive() {
     async play(payload) {
       var token = String((payload && payload.playData) || "").trim();
       if (!token) Host.raise("INVALID_PLAY_DATA", "missing episode token");
-      var url = await resolveEpisodeUrl(token);
-      if (!url) Host.raise("NOT_FOUND", "看剧AI解析失败");
-      return {
-        streams: [{ label: "默认线路", url: url, userAgent: UA, headers: { "User-Agent": UA, Referer: HOST_BASE + "/" } }]
-      };
+      var streams = await resolveEpisodeStreams(token);
+      if (!streams.length) Host.raise("NOT_FOUND", "看剧AI解析失败");
+      return { streams: streams };
     }
   };
 })();

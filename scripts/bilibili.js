@@ -375,7 +375,7 @@
         {
           url: "https://api.bilibili.com/x/player/playurl",
           method: "GET",
-          params: { avid: aid, cid: cid, qn: "80", fnval: "4048", fourk: "1" },
+          params: { avid: aid, cid: cid, qn: "127", fnval: "4048", fourk: "1" },
           headers: reqHeaders,
           insecureTls: true,
           timeout: 15,
@@ -469,6 +469,14 @@
       if (streams.length === 0) {
         Host.raise("NO_STREAM", "bilibili returned no playable streams for " + raw);
       }
+      streams.sort(function (a, b) {
+        const qa = parseInt(a.quality || 0, 10) || 0;
+        const qb = parseInt(b.quality || 0, 10) || 0;
+        if (qb !== qa) return qb - qa;
+        const ma = a.url && !a.videoUrl ? 1 : 0;
+        const mb = b.url && !b.videoUrl ? 1 : 0;
+        return mb - ma;
+      });
       return { streams: streams };
     },
   };

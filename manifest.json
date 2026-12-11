@@ -49,7 +49,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/dongpiandi.js"
         ],
         "format": "js",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "apiVersion": 1
       },
       "meta": {
@@ -65,8 +65,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 4,
-        "minIntervalMs": 150
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -90,7 +90,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/juzhi.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -131,7 +131,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/kanju47.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -148,8 +148,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 5,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -173,7 +173,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/fiveinone.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -189,8 +189,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -219,7 +219,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/renren.js"
         ],
         "format": "js",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "apiVersion": 1
       },
       "auth": {
@@ -447,7 +447,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ppnix.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -527,7 +527,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/naifei.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1421,47 +1421,6 @@
       }
     },
     {
-      "id": "akianime-js",
-      "name": "AkiAnime",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "requiredPermissions": [
-        "network:public"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/akianime.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/akianime.js"
-        ],
-        "format": "js",
-        "version": "1.0.1",
-        "apiVersion": 1
-      },
-      "meta": {
-        "tags": [
-          "动漫",
-          "番剧"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "bilibili-js",
       "name": "哔哩哔哩",
       "driver": "script_js",
@@ -1474,7 +1433,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/bilibili.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1489,8 +1448,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -1553,7 +1512,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/sohu.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1569,8 +1528,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 5,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -1747,7 +1706,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/vimeo.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1786,7 +1745,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/youtube.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -1800,8 +1759,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -1839,8 +1798,8 @@
         "enabledByDefault": true
       },
       "rateLimit": {
-        "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
       },
       "vod": {
         "searchable": true,
@@ -1865,7 +1824,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/hema.js"
         ],
         "format": "js",
-        "version": "1.0.2"
+        "version": "1.0.3"
       },
       "meta": {
         "tags": [
@@ -2703,6 +2662,49 @@
         "geoHint": "CN",
         "nsfw": false,
         "enabledByDefault": true
+      }
+    },
+    {
+      "id": "ysp-live-js",
+      "name": "央视频直播",
+      "driver": "script_js",
+      "capabilities": [
+        "live"
+      ],
+      "requiredPermissions": [
+        "network:public"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/scripts/ysp_live.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ysp_live.js"
+        ],
+        "format": "js",
+        "version": "1.0.0",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "直播",
+          "央视",
+          "卫视",
+          "4K",
+          "官方源",
+          "原生态JS"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 3,
+        "minIntervalMs": 100
+      },
+      "live": {
+        "danmaku": false
+      },
+      "playback": {
+        "relay": "auto"
       }
     }
   ]

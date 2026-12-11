@@ -777,7 +777,17 @@
       let cookie = getCachedAnonCookie();
       let officialResolved = 0;
       let officialFailures = 0;
-      const officialTarget = directLines.length > 0 ? 1 : 2;
+      function parseQualityNum(raw) {
+        const s = String(raw || "").toUpperCase();
+        if (/4K|2160/.test(s)) return 2160;
+        if (/2K|1440/.test(s)) return 1440;
+        if (/1080|蓝光|超清|原画/.test(s)) return 1080;
+        if (/720|高清/.test(s)) return 720;
+        if (/480|标清/.test(s)) return 480;
+        if (/360|流畅/.test(s)) return 360;
+        return undefined;
+      }
+      const officialTarget = 2;
 
       for (let i = 0; i < orderedTickets.length && officialResolved < officialTarget; i++) {
         const ln = orderedTickets[i];
@@ -818,12 +828,15 @@
         if (seenUrls[finalUrl]) continue;
         seenUrls[finalUrl] = true;
         officialResolved += 1;
+        const lbl = String(resolved.label || ln.label || "官方线路").trim();
+        const qn = parseQualityNum(resolved.quality || ln.quality || lbl);
         streams.push({
-          label: String(resolved.label || ln.label || "官方线路").trim(),
-          quality: ln.quality ? String(ln.quality) : undefined,
+          label: lbl,
+          quality: qn,
           url: finalUrl,
           relay: "auto",
           headers: { "User-Agent": UA },
+          _rank: 1,
         });
       }
 
@@ -833,18 +846,28 @@
         const finalUrl = String(ln.url || "").trim();
         if (!/^https?:\/\//i.test(finalUrl) || seenUrls[finalUrl]) continue;
         seenUrls[finalUrl] = true;
+        const lbl = String(ln.label || "备用线路 " + (i + 1)).trim();
+        const qn = parseQualityNum(ln.quality || lbl);
         streams.push({
-          label: String(ln.label || "备用线路 " + (i + 1)).trim(),
-          quality: ln.quality ? String(ln.quality) : undefined,
+          label: lbl,
+          quality: qn,
           url: finalUrl,
           relay: "auto",
           headers: { "User-Agent": UA },
+          _rank: 0,
         });
       }
 
       if (!streams.length) {
         Host.raise("PARSE_ERROR", "懂片帝所有线路解析失败");
       }
+      streams.sort((a, b) => {
+        const qa = Number(a.quality || 0) || 0;
+        const qb = Number(b.quality || 0) || 0;
+        if (qb !== qa) return qb - qa;
+        return (b._rank || 0) - (a._rank || 0);
+      });
+      for (let i = 0; i < streams.length; i++) delete streams[i]._rank;
       return { streams };
     },
   };

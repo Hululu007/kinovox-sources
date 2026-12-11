@@ -96,10 +96,55 @@
     return out;
   }
 
-  function pickMp4FromChapter(ch) {
+  function inferHemaQuality(url, defQ) {
+    const s = String(url || "").toLowerCase();
+    if (/2160p|4k/.test(s)) return 2160;
+    if (/1080p/.test(s)) return 1080;
+    if (/720p/.test(s)) return 720;
+    if (/540p/.test(s)) return 540;
+    if (/480p/.test(s)) return 480;
+    if (/360p/.test(s)) return 360;
+    return defQ || 720;
+  }
+
+  function collectStreamsFromChapter(ch, headers) {
     const v = ch && ch.chapterVideoVo;
-    if (!v || typeof v !== "object") return "";
-    return String(v.mp4 || v.mp4720p || v.vodMp4Url || "").trim();
+    if (!v || typeof v !== "object") return [];
+    const cands = [
+      { key: "mp41080p", label: "1080P", quality: 1080 },
+      { key: "m3u81080p", label: "1080P HLS", quality: 1080 },
+      { key: "mp4720p", label: "720P", quality: 720 },
+      { key: "m3u8720p", label: "720P HLS", quality: 720 },
+      { key: "mp4", label: "原画", quality: null },
+      { key: "m3u8", label: "HLS", quality: null },
+      { key: "vodMp4Url", label: "备用线路", quality: null },
+    ];
+    const seen = Object.create(null);
+    const out = [];
+    for (var i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      const u = String(v[c.key] || "").trim();
+      if (!/^https?:\/\//i.test(u) || seen[u]) continue;
+      seen[u] = true;
+      const q = c.quality || inferHemaQuality(u, 720);
+      const lbl = c.label === "原画" || c.label === "HLS" ? q + "P" : c.label;
+      out.push({
+        label: lbl,
+        quality: q,
+        url: u,
+        userAgent: UA,
+        headers: headers || {},
+      });
+    }
+    out.sort(function (a, b) {
+      return (b.quality || 0) - (a.quality || 0);
+    });
+    return out;
+  }
+
+  function pickMp4FromChapter(ch) {
+    const list = collectStreamsFromChapter(ch, {});
+    return list.length > 0 ? list[0].url : "";
   }
 
   globalThis.KinovoxVod = {
@@ -214,18 +259,30 @@
       }
 
       const episodes = [];
+      const playHeaders = { Referer: host + "/" };
       for (var k = 0; k < chapterList.length; k++) {
         const ch = chapterList[k];
         if (!ch) continue;
         const cid = String(ch.chapterId || "");
         const cname = cleanText(ch.chapterName || "") || "第" + (k + 1) + "集";
-        const mp4 = pickMp4FromChapter(ch);
-        if (mp4 && mp4.indexOf(".mp4") >= 0) {
+        const chStreams = collectStreamsFromChapter(ch, playHeaders);
+        if (chStreams.length > 1) {
           episodes.push({
             episodeId: cid || String(k + 1),
             name: cname,
             index: episodes.length,
-            playData: mp4,
+            playData: JSON.stringify({
+              streams: chStreams.map(function (s) {
+                return { label: s.label, quality: s.quality, url: s.url };
+              }),
+            }),
+          });
+        } else if (chStreams.length === 1) {
+          episodes.push({
+            episodeId: cid || String(k + 1),
+            name: cname,
+            index: episodes.length,
+            playData: chStreams[0].url,
           });
         } else if (cid) {
           episodes.push({
@@ -259,8 +316,28 @@
       const raw = String((payload && payload.playData) || "").trim();
       if (!raw) Host.raise("INVALID_PLAY_DATA", "missing playData");
 
+      if (raw.charAt(0) === "{") {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.streams) && parsed.streams.length > 0) {
+            return {
+              streams: parsed.streams.map(function (s) {
+                return {
+                  label: s.label || "720P",
+                  quality: s.quality || 720,
+                  url: s.url,
+                  userAgent: UA,
+                  headers: headers,
+                };
+              }),
+            };
+          }
+        } catch (_) {}
+      }
+
       if (/^https?:\/\//i.test(raw) && raw.indexOf(".mp4") >= 0) {
-        return { streams: [{ label: "默认线路", url: raw, userAgent: UA, headers: headers }] };
+        const q = inferHemaQuality(raw, 720);
+        return { streams: [{ label: q + "P", quality: q, url: raw, userAgent: UA, headers: headers }] };
       }
 
       const parts = raw.split("/");
@@ -269,18 +346,19 @@
       const html = await fetchHtml(host, "/episode/" + bookId + "/" + chapterId);
       const props = extractPageProps(html);
 
-      let mp4Url = "";
+      let streams = [];
       const chapterList = Array.isArray(props.chapterList) ? props.chapterList : [];
       for (var i = 0; i < chapterList.length; i++) {
         if (String(chapterList[i] && chapterList[i].chapterId) === chapterId) {
-          mp4Url = pickMp4FromChapter(chapterList[i]);
-          if (mp4Url) break;
+          streams = collectStreamsFromChapter(chapterList[i], headers);
+          if (streams.length) break;
         }
       }
-      if (!mp4Url && props.chapterInfo) {
-        mp4Url = pickMp4FromChapter(props.chapterInfo);
+      if (!streams.length && props.chapterInfo) {
+        streams = collectStreamsFromChapter(props.chapterInfo, headers);
       }
-      if (!mp4Url) {
+      if (!streams.length) {
+        let mp4Url = "";
         const re = /https?:\/\/[^"']+\.mp4[^"']*/g;
         let m;
         while ((m = re.exec(html)) !== null) {
@@ -290,12 +368,16 @@
             break;
           }
         }
+        if (mp4Url) {
+          const fq = inferHemaQuality(mp4Url, 720);
+          streams.push({ label: fq + "P", quality: fq, url: mp4Url, userAgent: UA, headers: headers });
+        }
       }
 
-      if (!mp4Url) {
+      if (!streams.length) {
         Host.raise("NO_STREAM", "hema could not extract mp4 for " + raw);
       }
-      return { streams: [{ label: "默认线路", url: mp4Url, userAgent: UA, headers: headers }] };
+      return { streams: streams };
     },
   };
 })();

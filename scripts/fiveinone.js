@@ -566,17 +566,85 @@ async function blDetailByQuery(query) {
     seasonId: r.season_id || ""
   };
 }
-async function blPlayUrl(epId, cid) {
-  const u = "https://api.bilibili.com/pgc/player/web/playurl?ep_id=" + enc(epId) + "&cid=" + enc(cid) + "&fnval=16&qn=64&fnver=0&fourk=0&device=pc&platform=web&otype=json";
-  const j = await httpJson(u, pfHeaders("bl"));
-  const res = j.result || {};
-  if (res.durl && res.durl.length && res.durl[0].url) return String(res.durl[0].url);
-  const dash = res.dash || {};
-  if (dash.video && dash.video.length) {
-    const v = dash.video[0] || {};
-    return String(v.baseUrl || v.base_url || "");
+const BL_QN_MAP = {
+  127: { label: "8K", quality: 4320 },
+  125: { label: "HDR真彩", quality: 2160 },
+  120: { label: "4K", quality: 2160 },
+  116: { label: "1080P60", quality: 1080 },
+  112: { label: "1080P+", quality: 1080 },
+  80: { label: "1080P", quality: 1080 },
+  64: { label: "720P", quality: 720 },
+  32: { label: "480P", quality: 480 },
+  16: { label: "360P", quality: 360 },
+};
+const BL_CODEC_MAP = { 12: "hevc", 7: "avc", 13: "av1" };
+async function blPlayStreams(epId, cid) {
+  const hdrs = pfHeaders("bl");
+  const dashUrl = "https://api.bilibili.com/pgc/player/web/playurl?ep_id=" + enc(epId) + "&cid=" + enc(cid) + "&fnval=4048&qn=127&fnver=0&fourk=1&device=pc&platform=web&otype=json";
+  const mp4Url = "https://api.bilibili.com/pgc/player/web/playurl?ep_id=" + enc(epId) + "&cid=" + enc(cid) + "&fnval=1&qn=64&fnver=0&fourk=0&device=pc&platform=html5&otype=json";
+  const resps = await Promise.all([
+    httpJson(dashUrl, hdrs).catch(function () { return {}; }),
+    httpJson(mp4Url, hdrs).catch(function () { return {}; }),
+  ]);
+  const streams = [];
+  const seenUrl = Object.create(null);
+  const resDash = (resps[0] && resps[0].result) || {};
+  const dash = resDash.dash || {};
+  const audios = (Array.isArray(dash.audio) ? dash.audio : []).slice().sort(function (a, b) {
+    return (parseInt(b.bandwidth || 0, 10) || 0) - (parseInt(a.bandwidth || 0, 10) || 0);
+  });
+  const bestAudio = audios.length > 0 ? String(audios[0].baseUrl || audios[0].base_url || "") : "";
+  const videos = (Array.isArray(dash.video) ? dash.video : []).slice().sort(function (a, b) {
+    const qd = (parseInt(b.id || 0, 10) || 0) - (parseInt(a.id || 0, 10) || 0);
+    return qd !== 0 ? qd : ((parseInt(a.codecid || 99, 10) || 99) - (parseInt(b.codecid || 99, 10) || 99));
+  });
+  const seenQ = Object.create(null);
+  const playHeaders = { Referer: PF_REF.bl, Origin: "https://www.bilibili.com", "User-Agent": UA_PC };
+  for (let i = 0; i < videos.length; i++) {
+    const v = videos[i] || {};
+    const vUrl = String(v.baseUrl || v.base_url || "");
+    if (!vUrl || !bestAudio || seenUrl[vUrl]) continue;
+    const qn = parseInt(v.id || 0, 10) || 0;
+    const codec = BL_CODEC_MAP[parseInt(v.codecid || 0, 10)] || null;
+    const qKey = qn + "|" + (codec || "");
+    if (seenQ[qKey]) continue;
+    seenQ[qKey] = true;
+    seenUrl[vUrl] = true;
+    const qm = BL_QN_MAP[qn] || { label: (v.height || qn) + "P", quality: parseInt(v.height || 0, 10) || null };
+    streams.push({
+      label: qm.label + (codec ? " " + codec.toUpperCase() : "") + " DASH",
+      quality: qm.quality,
+      codec: codec,
+      videoUrl: vUrl,
+      audioUrl: bestAudio,
+      userAgent: UA_PC,
+      headers: playHeaders,
+    });
   }
-  return "";
+  const mp4Data = (resps[1] && resps[1].result) || {};
+  const durls = Array.isArray(mp4Data.durl) && mp4Data.durl.length ? mp4Data.durl : (Array.isArray(resDash.durl) ? resDash.durl : []);
+  if (durls.length && durls[0].url && !seenUrl[String(durls[0].url)]) {
+    const qn = parseInt(mp4Data.quality || resDash.quality || 64, 10);
+    const qm = BL_QN_MAP[qn] || { label: "MP4", quality: 720 };
+    streams.push({
+      label: qm.label + " MP4",
+      quality: qm.quality,
+      url: String(durls[0].url),
+      userAgent: UA_PC,
+      headers: playHeaders,
+    });
+  }
+  streams.sort(function (a, b) {
+    const qa = parseInt(a.quality || 0, 10) || 0;
+    const qb = parseInt(b.quality || 0, 10) || 0;
+    if (qb !== qa) return qb - qa;
+    return (b.url && !b.videoUrl ? 1 : 0) - (a.url && !a.videoUrl ? 1 : 0);
+  });
+  return streams;
+}
+async function blPlayUrl(epId, cid) {
+  const streams = await blPlayStreams(epId, cid);
+  return streams.length > 0 ? (streams[0].url || streams[0].videoUrl || "") : "";
 }
 
 // ================================================================
@@ -1068,6 +1136,15 @@ globalThis.LiveParsePlugin = {
       var raw = String((payload && payload.playData) || "").trim();
       if (!raw) _fi_origHost.raise("INVALID_PLAY_DATA", "missing playData");
       var info = JSON.parse(raw);
+      if (String(info.tok || "").indexOf("blplay|") === 0) {
+        var bParts = String(info.tok).split("|");
+        if (bParts[1] && bParts[2]) {
+          var blStreams = await blPlayStreams(bParts[1], bParts[2]).catch(function () { return []; });
+          if (blStreams.length > 0) {
+            return { streams: blStreams };
+          }
+        }
+      }
       var det = await plugin.refreshPlayback({
         roomId: info.rid,
         quality: {

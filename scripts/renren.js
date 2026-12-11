@@ -581,7 +581,7 @@
       if (!dramaId || !episodeSid) Host.raise("PARSE_ERROR", "人人视频播放参数不完整");
 
       const hasToken = Boolean(readSavedToken());
-      const desiredQuality = hasToken ? "AI_OD" : "SD";
+      const desiredQuality = hasToken ? "AI4K" : "SD";
       async function fetchPlayWithFallback(quality, retryFlag) {
         const q = {
           dramaId,
@@ -604,8 +604,8 @@
         const orderRank = { AI4K: 4, AI_OD: 3, HD: 2, SD: 1 };
         const shouldSwitch =
           (!rawUrl && bestPlayable && bestPlayable !== desiredQuality) ||
-          (!hasToken &&
-            bestPlayable &&
+          (bestPlayable &&
+            bestPlayable !== desiredQuality &&
             (orderRank[bestPlayable] || 0) > (orderRank[desiredQuality] || 0));
         if (shouldSwitch) {
           env = await fetchPlayWithFallback(bestPlayable, "");
@@ -656,25 +656,61 @@
 
       const qCode = activeQuality;
       const qLabels = { AI4K: "AI 4K", AI_OD: "蓝光", HD: "高清", SD: "标清" };
+      const qNumMap = { AI4K: 2160, AI_OD: 1080, HD: 720, SD: 480 };
       const startSec = Number(data.m3u8 && data.m3u8.startingLength ? data.m3u8.startingLength : 0) / 1000;
       const openSec = Number(data.m3u8 && data.m3u8.openingLength ? data.m3u8.openingLength : 0) / 1000;
       const segments = [];
       if (startSec > 0) segments.push({ start: 0, end: startSec, kind: "ad" });
 
-      return {
-        streams: [
-          {
-            label: qLabels[qCode] || String(qCode || "默认线路"),
-            quality: qCode,
-            url: finalUrl,
+      const streams = [
+        {
+          label: qLabels[qCode] || String(qCode || "默认线路"),
+          quality: qNumMap[qCode] || null,
+          url: finalUrl,
+          relay: "auto",
+          expiresAt: parseAuthKeyExpiry(finalUrl),
+          headers: {
+            "User-Agent": UA,
+            Referer: WEB_REFERER,
+          },
+        },
+      ];
+      const seenUrls = Object.create(null);
+      seenUrls[finalUrl] = true;
+      const extraOrder = ["AI4K", "AI_OD", "HD", "SD"];
+      const playableExtras = (Array.isArray(data.sortedItems) ? data.sortedItems : [])
+        .filter((it) => it && it.canPlay && it.qualityCode && it.qualityCode !== qCode)
+        .map((it) => String(it.qualityCode))
+        .sort((a, b) => extraOrder.indexOf(a) - extraOrder.indexOf(b))
+        .slice(0, 2);
+      for (let ei = 0; ei < playableExtras.length; ei++) {
+        const ec = playableExtras[ei];
+        try {
+          const eEnv = await fetchPlayWithFallback(ec, "");
+          const eData = (eEnv && eEnv.data) || {};
+          const eRaw = eData.m3u8 && eData.m3u8.url ? String(eData.m3u8.url).trim() : "";
+          if (!eRaw) continue;
+          const eUrl = decryptPlayUrl(eRaw, eData.newSign);
+          if (!/^https?:\/\//i.test(eUrl) || seenUrls[eUrl]) continue;
+          seenUrls[eUrl] = true;
+          const resolvedCode = String((eData.m3u8 && eData.m3u8.currentQuality) || ec);
+          streams.push({
+            label: qLabels[resolvedCode] || resolvedCode,
+            quality: qNumMap[resolvedCode] || qNumMap[ec] || null,
+            url: eUrl,
             relay: "auto",
-            expiresAt: parseAuthKeyExpiry(finalUrl),
+            expiresAt: parseAuthKeyExpiry(eUrl),
             headers: {
               "User-Agent": UA,
               Referer: WEB_REFERER,
             },
-          },
-        ],
+          });
+        } catch (_) {}
+      }
+      streams.sort((a, b) => (Number(b.quality) || 0) - (Number(a.quality) || 0));
+
+      return {
+        streams,
         skip:
           openSec > startSec || segments.length > 0
             ? {

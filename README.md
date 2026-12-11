@@ -42,9 +42,10 @@ https://gh-proxy.org/https://raw.githubusercontent.com/unifangg/kinovox-sources/
 ## 目录结构
 
 - [manifest.json](./manifest.json)：`kinovox.manifest/v1` 订阅入口文件
-- [scripts/](./scripts/)：原生 QuickJS 点播插件脚本源码（单文件 `.js`）
+- [scripts/](./scripts/)：原生 QuickJS 点播与直播插件脚本源码（单文件 `.js`）
 - [sdk/kinovox-sdk.d.ts](./sdk/kinovox-sdk.d.ts)：Kinovox `Host` 沙盒 TypeScript 类型定义（供开发新插件补全与校验）
 - [tools/check_manifest.py](./tools/check_manifest.py)：清单校验与接口测活工具
+- [tools/check_health.mjs](./tools/check_health.mjs)：基于 Node/QuickJS 沙盒的 `script_js` 点播与直播插件端到端测活脚本
 
 ## 开发与校验
 
@@ -54,6 +55,9 @@ python tools/check_manifest.py
 
 # 额外探测远端 CMS/T4 站点连通性
 python tools/check_manifest.py --probe
+
+# 端到端测活指定 script_js 点播或直播插件
+node tools/check_health.mjs --only=hongguo-js,ysp-live-js
 ```
 
 ## 扩展能力支持（点播弹幕与 `http_api`）

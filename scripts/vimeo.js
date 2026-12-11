@@ -315,6 +315,15 @@
       });
     }
 
+    streams.sort(function (a, b) {
+      const qa = parseInt(a.quality || 0, 10) || 0;
+      const qb = parseInt(b.quality || 0, 10) || 0;
+      if (qb !== qa) return qb - qa;
+      const ma = String(a.label || "").indexOf("MP4") >= 0 ? 1 : 0;
+      const mb = String(b.label || "").indexOf("MP4") >= 0 ? 1 : 0;
+      return mb - ma;
+    });
+
     return streams;
   }
 

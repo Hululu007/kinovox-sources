@@ -227,15 +227,57 @@
       }
       if (params.length === 0) params.push("1080P");
 
-      const episodes = params.map(function (p, idx) {
-        const epName = /^\d+$/.test(p) ? "第" + p + "集" : p;
-        return {
-          episodeId: String(idx + 1),
-          name: epName,
-          index: idx,
-          playData: host + "/info/m3u8/" + infoid + "/" + p + ".m3u8",
-        };
-      });
+      function parseQualityParam(p) {
+        const up = String(p || "").trim().toUpperCase();
+        if (up === "4K" || up === "UHD" || up === "2160P") return 2160;
+        if (up === "2K" || up === "1440P") return 1440;
+        const m = /^(\d{3,4})P$/i.exec(up);
+        if (m) return parseInt(m[1], 10);
+        if (up === "FHD" || up === "BD") return 1080;
+        if (up === "HD") return 720;
+        if (up === "SD") return 480;
+        return null;
+      }
+
+      const isQualityList =
+        path.indexOf("/tv/") === -1 &&
+        params.length > 0 &&
+        params.every(function (p) {
+          return parseQualityParam(p) !== null;
+        });
+
+      let episodes;
+      if (isQualityList) {
+        const qualities = params
+          .map(function (p) {
+            return {
+              label: String(p).toUpperCase(),
+              quality: parseQualityParam(p),
+              url: host + "/info/m3u8/" + infoid + "/" + p + ".m3u8",
+            };
+          })
+          .sort(function (a, b) {
+            return (b.quality || 0) - (a.quality || 0);
+          });
+        episodes = [
+          {
+            episodeId: "1",
+            name: "正片",
+            index: 0,
+            playData: JSON.stringify({ qualities: qualities }),
+          },
+        ];
+      } else {
+        episodes = params.map(function (p, idx) {
+          const epName = /^\d+$/.test(p) ? "第" + p + "集" : p;
+          return {
+            episodeId: String(idx + 1),
+            name: epName,
+            index: idx,
+            playData: host + "/info/m3u8/" + infoid + "/" + p + ".m3u8",
+          };
+        });
+      }
 
       return {
         vodId: path,
@@ -256,17 +298,38 @@
 
     async play(payload) {
       const host = getHost(payload && payload.config);
-      let playUrl = String((payload && payload.playData) || "").trim();
-      if (!playUrl) {
+      let raw = String((payload && payload.playData) || "").trim();
+      if (!raw) {
         Host.raise("INVALID_PLAY_DATA", "missing ppnix playData");
       }
-      if (playUrl.startsWith("/")) playUrl = host + playUrl;
-
+      if (raw.charAt(0) === "{") {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.qualities) && parsed.qualities.length > 0) {
+            return {
+              streams: parsed.qualities.map(function (q) {
+                let u = String(q.url || "").trim();
+                if (u.startsWith("/")) u = host + u;
+                return {
+                  label: q.label || "默认线路",
+                  quality: q.quality || null,
+                  url: u,
+                  userAgent: UA,
+                  headers: { Referer: host + "/cn/" },
+                };
+              }),
+            };
+          }
+        } catch (_) {}
+      }
+      if (raw.startsWith("/")) raw = host + raw;
+      const qMatch = /\/(\d{3,4}P)\.m3u8/i.exec(raw);
       return {
         streams: [
           {
-            label: "默认线路",
-            url: playUrl,
+            label: qMatch ? qMatch[1].toUpperCase() : "默认线路",
+            quality: qMatch ? parseInt(qMatch[1], 10) : null,
+            url: raw,
             userAgent: UA,
             headers: { Referer: host + "/cn/" },
           },

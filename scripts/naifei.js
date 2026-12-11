@@ -408,16 +408,36 @@
       }
 
       if (sources.length > 1) {
-        let blu1Idx = -1;
-        let lastBluIdx = -1;
-        for (var sIdx = 0; sIdx < sources.length; sIdx++) {
-          const sName = sources[sIdx].name.trim();
-          if (sName === "蓝光-1" && blu1Idx < 0) blu1Idx = sIdx;
-          if (sName.startsWith("蓝光")) lastBluIdx = sIdx;
+        function sourceOrderScore(name) {
+          var s = String(name || "").trim();
+          if (s === "蓝光-1" || s === "蓝光-5") return 2;
+          if (/^1080P/i.test(s)) return 0;
+          return 1;
         }
-        if (blu1Idx >= 0 && lastBluIdx > blu1Idx) {
-          const moved = sources.splice(blu1Idx, 1)[0];
-          sources.splice(lastBluIdx, 0, moved);
+        sources.sort(function (a, b) {
+          return sourceOrderScore(a.name) - sourceOrderScore(b.name);
+        });
+      }
+
+      // Attach sibling episode URLs for multi-line resolution & automatic dead-line fallback
+      for (var si = 0; si < sources.length; si++) {
+        var curSrc = sources[si];
+        for (var ei = 0; ei < curSrc.episodes.length; ei++) {
+          var ep = curSrc.episodes[ei];
+          var fallbacks = [];
+          for (var sj = 0; sj < sources.length && fallbacks.length < 4; sj++) {
+            var otherSrc = sources[sj];
+            if (sj === si || !otherSrc.episodes[ei]) continue;
+            fallbacks.push({
+              line: otherSrc.name,
+              url: otherSrc.episodes[ei].playData,
+            });
+          }
+          ep.playData = JSON.stringify({
+            line: curSrc.name,
+            url: ep.playData,
+            fallbacks: fallbacks,
+          });
         }
       }
 
@@ -438,80 +458,127 @@
 
     async play(payload) {
       const host = getHost(payload && payload.config);
-      let url = String((payload && payload.playData) || "").trim();
-      if (!url) {
+      let raw = String((payload && payload.playData) || "").trim();
+      if (!raw) {
         Host.raise("INVALID_PLAY_DATA", "empty naifei playData");
       }
       const headers = { Referer: host + "/" };
 
-      if (
-        /^https?:\/\//i.test(url) &&
-        url.indexOf("/vodplay/") < 0 &&
-        (/\.(m3u8|mp4)(\?|#|$)/i.test(url))
-      ) {
-        return {
-          streams: [{ label: "默认线路", url: url, userAgent: UA, headers: headers }],
-        };
+      function parseQualityFromLabel(lbl) {
+        const s = String(lbl || "").toUpperCase();
+        if (s.indexOf("4K") >= 0 || s.indexOf("2160") >= 0) return 2160;
+        if (s.indexOf("1080") >= 0 || s.indexOf("蓝光") >= 0) return 1080;
+        if (s.indexOf("720") >= 0 || s.indexOf("高清") >= 0) return 720;
+        return null;
       }
 
-      const fullUrl = /^https?:\/\//i.test(url)
-        ? url
-        : host + (url.startsWith("/") ? url : "/" + url);
-      const html = await fetchHtml(host, fullUrl);
-
-      const jsonStr = Host.text.extractJson(html, "player_aaaa");
-      if (jsonStr) {
-        try {
-          const data = JSON.parse(jsonStr);
-          let playUrl = String(data.url || "").trim();
-          if (playUrl) {
-            const enc = parseInt(data.encrypt || 0, 10) || 0;
-            if (enc === 2) {
-              try {
-                playUrl = Host.codec.urlDecode(Host.crypto.base64Decode(playUrl));
-              } catch (_) {
+      function decodePlayPage(html, label) {
+        const jsonStr = Host.text.extractJson(html, "player_aaaa");
+        if (jsonStr) {
+          try {
+            const data = JSON.parse(jsonStr);
+            let playUrl = String(data.url || "").trim();
+            if (playUrl) {
+              const enc = parseInt(data.encrypt || 0, 10) || 0;
+              if (enc === 2) {
+                try {
+                  playUrl = Host.codec.urlDecode(Host.crypto.base64Decode(playUrl));
+                } catch (_) {
+                  playUrl = Host.codec.urlDecode(playUrl);
+                }
+              } else if (enc === 1) {
                 playUrl = Host.codec.urlDecode(playUrl);
               }
-            } else if (enc === 1) {
-              playUrl = Host.codec.urlDecode(playUrl);
+              playUrl = playUrl.replace(/\\\//g, "/").replace(/&amp;/gi, "&").trim();
+              if (/^https?%3a/i.test(playUrl)) {
+                playUrl = Host.codec.urlDecode(playUrl);
+              }
+              if (/%u[0-9a-fA-F]{4}/.test(playUrl)) {
+                playUrl = playUrl.replace(/%u([0-9a-fA-F]{4})/g, function (_, hx) {
+                  return String.fromCharCode(parseInt(hx, 16));
+                });
+              }
+              if (
+                /^https?:\/\//i.test(playUrl) &&
+                !playUrl.startsWith("NBY-") &&
+                (/\.(m3u8|mp4|flv)(\?|#|$)/i.test(playUrl) || playUrl.indexOf(".m3u8") >= 0)
+              ) {
+                return playUrl;
+              }
             }
-            if (/^https?:\/\//i.test(playUrl)) {
-              return {
-                streams: [{ label: "默认线路", url: playUrl, userAgent: UA, headers: headers }],
-              };
-            }
-            if (playUrl.startsWith("NBY-")) {
-              return {
-                streams: [
-                  {
-                    label: "默认线路",
-                    url:
-                      "https://cjbfq.netflixgc.tv/player/ec.php?code=netflix&if=1&url=" +
-                      Host.codec.urlEncode(playUrl),
-                    userAgent: UA,
-                    headers: headers,
-                  },
-                ],
-              };
-            }
-          }
+          } catch (_) {}
+        }
+        const m3u8 = /(https?:\/\/[^\s"'<>]+\.m3u8[^\s"'<>]*)/i.exec(html);
+        if (m3u8) return m3u8[1];
+        const mp4 = /(https?:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*)/i.exec(html);
+        if (mp4) return mp4[1];
+        return "";
+      }
+
+      let primaryUrl = raw;
+      let primaryLine = "默认线路";
+      let fallbacks = [];
+      if (raw.charAt(0) === "{") {
+        try {
+          const parsed = JSON.parse(raw);
+          primaryUrl = String(parsed.url || "");
+          if (parsed.line) primaryLine = String(parsed.line);
+          if (Array.isArray(parsed.fallbacks)) fallbacks = parsed.fallbacks;
         } catch (_) {}
       }
 
-      const m3u8 = /(https?:\/\/[^\s"'<>]+\.m3u8[^\s"'<>]*)/i.exec(html);
-      if (m3u8) {
+      if (
+        /^https?:\/\//i.test(primaryUrl) &&
+        primaryUrl.indexOf("/vodplay/") < 0 &&
+        (/\.(m3u8|mp4)(\?|#|$)/i.test(primaryUrl))
+      ) {
         return {
-          streams: [{ label: "默认线路", url: m3u8[1], userAgent: UA, headers: headers }],
-        };
-      }
-      const mp4 = /(https?:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*)/i.exec(html);
-      if (mp4) {
-        return {
-          streams: [{ label: "默认线路", url: mp4[1], userAgent: UA, headers: headers }],
+          streams: [{ label: primaryLine, quality: parseQualityFromLabel(primaryLine), url: primaryUrl, userAgent: UA, headers: headers }],
         };
       }
 
-      Host.raise("NO_STREAM", "naifei could not extract stream from " + fullUrl);
+      const candidates = [{ line: primaryLine, url: primaryUrl }].concat(fallbacks).filter(function (c) {
+        return c && c.url;
+      });
+      const reqs = candidates.slice(0, 4).map(function (c) {
+        const u = /^https?:\/\//i.test(c.url) ? c.url : host + (c.url.startsWith("/") ? c.url : "/" + c.url);
+        return {
+          url: u,
+          method: "GET",
+          headers: { "User-Agent": UA, Referer: host + "/" },
+          insecureTls: true,
+          timeout: 12,
+        };
+      });
+      const resps = await Host.http.batch(reqs, 4);
+      const streams = [];
+      const seenUrl = Object.create(null);
+      for (var i = 0; i < resps.length; i++) {
+        const r = resps[i];
+        if (!r || !r.ok || !r.response || !r.response.ok) continue;
+        const html = r.response.bodyText || r.response.body || "";
+        const resolved = decodePlayPage(html, candidates[i].line);
+        if (!resolved || seenUrl[resolved]) continue;
+        seenUrl[resolved] = true;
+        const lbl = candidates[i].line || ("线路" + (i + 1));
+        const st = { label: lbl, url: resolved, userAgent: UA, headers: headers };
+        const qn = parseQualityFromLabel(lbl);
+        if (qn) st.quality = qn;
+        streams.push(st);
+      }
+
+      // Deprioritize slow/dead legacy CDN hosts only if healthy alternatives exist
+      streams.sort(function (a, b) {
+        const deadA = /feifei-play\.com/i.test(a.url) ? 1 : 0;
+        const deadB = /feifei-play\.com/i.test(b.url) ? 1 : 0;
+        if (deadA !== deadB) return deadA - deadB;
+        return (parseInt(b.quality || 0, 10) || 0) - (parseInt(a.quality || 0, 10) || 0);
+      });
+
+      if (!streams.length) {
+        Host.raise("NO_STREAM", "naifei could not extract stream from " + primaryUrl);
+      }
+      return { streams: streams };
     },
   };
 })();

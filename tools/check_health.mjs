@@ -927,6 +927,42 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
       });
       ctx.globalThis = ctx;
       vm.runInContext(code, ctx, { filename: rel, timeout: 5000 });
+      const isLiveCap = Array.isArray(item.capabilities) && item.capabilities.includes("live");
+      if (isLiveCap && ctx.LiveParsePlugin) {
+        const live = ctx.LiveParsePlugin;
+        const cats = await live.getCategories({});
+        const categories = Array.isArray(cats) ? cats.length : 0;
+        const firstCat = cats && cats[0] ? String(cats[0].id || "") : "";
+        const rooms = firstCat ? await live.getRooms({ categoryId: firstCat, id: firstCat, page: 1 }) : [];
+        const featured = Array.isArray(rooms) ? rooms.length : 0;
+        const firstRoom = Array.isArray(rooms) ? rooms[0] : null;
+        let playback = "";
+        let playHeaders = item.network?.headers;
+        let playUa = item.network?.userAgent;
+        if (firstRoom && typeof live.getPlayback === "function") {
+          const cdns = await live.getPlayback({ roomId: firstRoom.roomId });
+          const firstCdn = Array.isArray(cdns) ? cdns[0] : null;
+          let qObj = firstCdn && Array.isArray(firstCdn.qualitys) ? firstCdn.qualitys[0] : null;
+          if (qObj && !qObj.url && typeof live.refreshPlayback === "function") {
+            qObj = await live.refreshPlayback({ roomId: firstRoom.roomId, quality: qObj });
+          }
+          playback = String(qObj?.url || "");
+          if (qObj?.headers && typeof qObj.headers === "object") {
+            playHeaders = { ...(playHeaders || {}), ...qObj.headers };
+          }
+          if (qObj?.userAgent) playUa = qObj.userAgent;
+        }
+        let mediaError = null;
+        if (probeMedia && playback && /^https?:\/\//i.test(playback)) {
+          const probe = await probeStreamMedia(playback, playHeaders, playUa, defaultTimeoutMs);
+          if (!probe.ok) {
+            mediaError = `视频流探测失败 (${probe.kind}): ${probe.error}`;
+          }
+        }
+        const status = mediaError ? "broken" : (categories > 0 && featured > 0 && playback ? "ok" : "warn");
+        const message = mediaError ? mediaError : (playback ? "OK" : "频道列表为空或未返回流地址");
+        return { ...base, status, durationMs: Date.now() - start, categories, featured, message };
+      }
       const driver = ctx.KinovoxVod;
       if (!driver || typeof driver.home !== "function") {
         throw new Error("KinovoxVod.home is missing");

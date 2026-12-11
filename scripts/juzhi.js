@@ -891,7 +891,7 @@ async function assertTvAlive() {
               episodeId: String(sIdx) + "-" + String(eIdx),
               name: ep.title || ("第" + (eIdx + 1) + "集"),
               index: eIdx,
-              playData: String(ep.val || "")
+              playData: JSON.stringify({ val: String(ep.val || ""), id: id, epIdx: eIdx, line: line.name || "" })
             };
           })
         };
@@ -911,13 +911,71 @@ async function assertTvAlive() {
     },
 
     async play(payload) {
-      var val = String((payload && payload.playData) || "").trim();
-      if (!val) Host.raise("INVALID_PLAY_DATA", "missing playData");
-      var url = await resolveEpisodeValue(val);
-      if (!url) Host.raise("NOT_FOUND", "橘汁视频解析播放地址失败");
-      return {
-        streams: [{ label: "默认线路", url: url, userAgent: UA, headers: { "User-Agent": UA } }]
-      };
+      var raw = String((payload && payload.playData) || "").trim();
+      if (!raw) Host.raise("INVALID_PLAY_DATA", "missing playData");
+      function parseQualityNum(name) {
+        var s = String(name || "").toUpperCase();
+        if (s.indexOf("4K") >= 0 || s.indexOf("2160") >= 0) return 2160;
+        if (s.indexOf("2K") >= 0 || s.indexOf("1440") >= 0) return 1440;
+        if (s.indexOf("1080") >= 0 || s.indexOf("蓝光") >= 0 || s.indexOf("超清") >= 0) return 1080;
+        if (s.indexOf("720") >= 0 || s.indexOf("高清") >= 0) return 720;
+        if (s.indexOf("480") >= 0 || s.indexOf("标清") >= 0) return 480;
+        return null;
+      }
+      function isPlayableStreamUrl(u) {
+        if (!u || typeof u !== "string" || u.indexOf("http") !== 0) return false;
+        var p = u.split("?")[0].toLowerCase();
+        if (/\.(jpg|jpeg|png|webp|gif|bmp)$/.test(p)) return false;
+        if (p.indexOf("~tplv-") >= 0 || u.indexOf("~tplv-") >= 0) return false;
+        return true;
+      }
+      var val = raw, vid = String((payload && payload.vodId) || "").trim(), epIdx = 0, lineName = "";
+      if (raw.charAt(0) === "{") {
+        try {
+          var parsed = JSON.parse(raw);
+          val = String(parsed.val || "");
+          if (parsed.id) vid = String(parsed.id);
+          if (typeof parsed.epIdx === "number") epIdx = parsed.epIdx;
+          if (parsed.line) lineName = String(parsed.line);
+        } catch (_) {}
+      }
+      var streams = [];
+      var seenUrl = Object.create(null);
+      function pushStream(lbl, u) {
+        if (!isPlayableStreamUrl(u) || seenUrl[u]) return;
+        seenUrl[u] = true;
+        var sObj = { label: lbl || "默认线路", url: u, userAgent: UA, headers: { "User-Agent": UA } };
+        var qn = parseQualityNum(lbl);
+        if (qn) sObj.quality = qn;
+        streams.push(sObj);
+      }
+      if (val) {
+        try {
+          var primary = await resolveEpisodeValue(val);
+          pushStream(lineName || "默认线路", primary);
+        } catch (_) {}
+      }
+      if (vid && streams.length < 3) {
+        try {
+          var det = await fetchDetail(vid);
+          var lines = (det && det.lines) || [];
+          for (var i = 0; i < lines.length && streams.length < 3; i++) {
+            var ln = lines[i];
+            if (!ln || !ln.eps || !ln.eps[epIdx]) continue;
+            var ep = ln.eps[epIdx];
+            if (!ep.val || (ep.val === val && streams.length > 0)) continue;
+            try {
+              var u = await resolveEpisodeValue(ep.val);
+              pushStream(ln.name || ("线路" + (i + 1)), u);
+            } catch (_) {}
+          }
+        } catch (_) {}
+      }
+      if (!streams.length) Host.raise("NOT_FOUND", "橘汁视频解析播放地址失败");
+      streams.sort(function (a, b) {
+        return (parseInt(b.quality || 0, 10) || 0) - (parseInt(a.quality || 0, 10) || 0);
+      });
+      return { streams: streams };
     }
   };
 })();
