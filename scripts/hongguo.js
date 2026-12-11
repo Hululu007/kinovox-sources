@@ -10093,11 +10093,11 @@
         const envPid = Math.floor(Math.random() * 2e3) + 10001;
         const env = proto([[1, envLaunch, "sint"], [2, 146331399, "sint"], [3, 146331396, "sint"], [5, 7, "sint"], [6, "v04.06.04.03-bugfix"], [7, envPid, "sint"], [12, deviceProto(device.device_id), "message"], [13, proto([[1, Math.floor(Date.now() / 1e3), "sint"], [2, -2, "sint"], [4, 200, "sint"]]), "message"], [14, device.version_name]]);
         const queryHash = sm3(Buffer2.concat([Buffer2.from(url.split("?")[1]), bodyMd5, Buffer2.from("none")]));
-        const message = proto([[1, Buffer2.from("f7e85ffad7d7dc3bd62ac87057cf6118", "hex"), "bytes"], [2, 3, "sint"], [3, messageRand, "sint"], [4, "8662"], [5, device.device_id], [6, "1588093228"], [7, device.version_name], [8, "v04.06.04-ml-android"], [9, 67503104, "sint"], [10, Buffer2.from("4001000000000000", "hex"), "bytes"], [12, khronos, "sint"], [13, queryBodyTs, "bytes"], [14, querySm3.subarray(0, 6), "bytes"], [15, nested, "message"], [16, PROCESS_NONCE], [17, khronos, "sint"], [19, queryHash, "bytes"], [20, "none"], [21, 312, "sint"], [23, env, "message"], [24, '{"cmr":16777216,"cmr2":16777216,"un_h":1879194040,"vpn":0,"kd":0,"fkd":3672518972,"pd":-1872573247,"dyn":"","do":0,"tk":true}']]);
+        const message = proto([[1, Buffer2.from("f7e85ffad7d7dc3bd62ac87057cf6118", "hex"), "bytes"], [2, 3, "sint"], [3, messageRand, "sint"], [4, "8662"], [5, device.device_id], [6, "1588093228"], [7, device.version_name], [8, "v04.06.04-ml-android"], [9, 67503104, "sint"], [10, Buffer2.from("0000000000000000", "hex"), "bytes"], [12, khronos, "sint"], [13, queryBodyTs, "bytes"], [14, querySm3.subarray(0, 6), "bytes"], [15, nested, "message"], [16, PROCESS_NONCE], [17, khronos, "sint"], [19, queryHash, "bytes"], [20, "none"], [21, 369, "sint"], [23, env, "message"], [24, '{"cmr":16777216,"cmr2":16777216,"un_h":1879194040,"vpn":0,"kd":0,"fkd":3672518972,"pd":-1872573247,"dyn":"","do":0,"tk":true}']]);
         const random = Math.floor(Math.random() * 4294967296);
         const [hash, seed] = keyHash(Buffer2.from("8ebdfa3806ecc5cee79423e6029ed82540bc2218bb7eae f71cb691f7aa8aa2f5".replace(/ /g, ""), "hex"), random);
         let transformed = xmxor(message, hash);
-        transformed = Buffer2.concat([Buffer2.from("4001000000000000", "hex"), transformed]).reverse();
+        transformed = Buffer2.concat([Buffer2.from("0000000000000000", "hex"), transformed]).reverse();
         for (let i = 0; i < transformed.length; i += 1) transformed[i] ^= seed[~i & 3];
         const check = (querySm3[0] & 63) << 14 | 402653185 | (queryBodyTs[0] & 63) << 8;
         const xmRand = Math.floor(Math.random() * 4294967296);
@@ -10188,7 +10188,7 @@
 // adapted from hongguo-open-player@43b5e7a (GPL-3.0). See assets/NOTICE.txt.
 // Account values, anonymous tickets, model URLs and content keys stay in memory.
 const _hg_appBaseURL = "https://api5-normal-sinfonlinea.fqnovel.com";
-const _hg_appUserAgent = "com.phoenix.read/73932 (Linux; U; Android 14; zh_CN; 23127PN0CC; Build/UKQ1.230804.001; Cronet/TTNetVersion:8d40f833 2026-03-03 QuicVersion:21ac1950 2025-11-18)";
+const _hg_appUserAgent = "com.phoenix.read/74332 (Linux; U; Android 14; zh_CN; 23127PN0CC; Build/UKQ1.230804.001; Cronet/TTNetVersion:8d40f833 2026-03-03 QuicVersion:21ac1950 2025-11-18)";
 const _hg_appCatalogs = new Map();
 const _hg_appCache = new Map();
 const _hg_appPending = new Map();
@@ -10201,6 +10201,8 @@ let _hg_appRegistrationFailures = 0;
 let _hg_appRegistrationFailure = { kind: "unavailable", status: 0 };
 let _hg_appAccountDevice = null;
 let _hg_appAccountRetryAt = 0;
+let _hg_appGuestDevice = null;
+let _hg_appGuestPending = null;
 
 function _hg_appInvalidate() {
   _hg_appEpoch += 1;
@@ -10208,16 +10210,17 @@ function _hg_appInvalidate() {
   _hg_appModelBlockedUntil = 0;
   _hg_appAccountDevice = null;
   _hg_appAccountRetryAt = 0;
+  _hg_appGuestDevice = null;
 }
 
 function _hg_appQuery(d) {
   return {
     iid: d.installID || "", device_id: d.deviceID || "", ac: "wifi", channel: "xiaomi_8662_64",
-    aid: "8662", app_name: "novelread", cdid: d.cdid, version_code: "73932", version_name: "7.3.9.32",
+    aid: "8662", app_name: "novelread", cdid: d.cdid, version_code: "74332", version_name: "7.4.3.32",
     device_platform: "android", os: "android", ssmix: "a", device_type: "23127PN0CC", device_brand: "Xiaomi",
-    language: "zh", os_api: "34", os_version: "14", manifest_version_code: "73932", resolution: "1200*2670",
-    dpi: "460", update_version_code: "73932", host_abi: "arm64-v8a", dragon_device_type: "phone",
-    pv_player: "73932", compliance_status: "0", need_personal_recommend: "1", player_so_load: "1",
+    language: "zh", os_api: "34", os_version: "14", manifest_version_code: "74332", resolution: "1200*2670",
+    dpi: "460", update_version_code: "74332", host_abi: "arm64-v8a", dragon_device_type: "phone",
+    pv_player: "74332", compliance_status: "0", need_personal_recommend: "1", player_so_load: "1",
     is_android_pad_screen: "0", openudid: d.openudid
   };
 }
@@ -10236,9 +10239,9 @@ function _hg_appUUID() {
 function _hg_appRegistrationBody(d, now) {
   const r = __hgAppRuntime, B = r.Buffer;
   const header = {
-    display_name: "红果免费短剧", update_version_code: 73932, manifest_version_code: 73932,
-    app_version_minor: "7.3.9.32", aid: 8662, channel: "xiaomi_8662_64", package: "com.phoenix.read",
-    app_version: "7.3.9.32", version_code: 73932, os: "Android", os_version: "14", os_api: 34,
+    display_name: "红果免费短剧", update_version_code: 74332, manifest_version_code: 74332,
+    app_version_minor: "7.4.3.32", aid: 8662, channel: "xiaomi_8662_64", package: "com.phoenix.read",
+    app_version: "7.4.3.32", version_code: 74332, os: "Android", os_version: "14", os_api: 34,
     device_model: "23127PN0CC", device_brand: "Xiaomi", device_manufacturer: "Xiaomi", cpu_abi: "arm64-v8a",
     language: "zh", timezone: 8, access: "wifi", region: "CN", tz_name: "Asia/Shanghai", tz_offset: 28800,
     cdid: d.cdid, openudid: d.openudid, clientudid: d.clientudid, ipv6_list: [], sim_serial_number: [],
@@ -10426,10 +10429,29 @@ async function _hg_registerAppDevice(deadline) {
   }
 }
 
+function _hg_hasValidGuestDevice(d) {
+  return !!(d && d.deviceID && d.installID && d.cookies && d.cookies.ttreq);
+}
+
+async function _hg_getAppDevice(deadline) {
+  if (_hg_hasValidGuestDevice(_hg_appGuestDevice)) return _hg_appGuestDevice;
+  if (_hg_appGuestPending) return await _hg_appGuestPending;
+  const task = _hg_registerAppDevice(deadline).then((d) => {
+    _hg_appGuestDevice = d;
+    return d;
+  });
+  _hg_appGuestPending = task;
+  task.then(() => { _hg_appGuestPending = null; }, () => { _hg_appGuestPending = null; });
+  return await task;
+}
+
 function _hg_appRememberCatalog(seriesId, vids, contentType) {
   const type = Number(contentType);
   const old = _hg_appCatalogs.get(seriesId);
-  _hg_appCatalogs.set(seriesId, { vids, type: Number.isInteger(type) && type > 0 ? type : old && old.type || null });
+  const nextIsNumeric = Array.isArray(vids) && vids.length > 0 && /^\d+$/.test(vids[0]);
+  const oldIsNumeric = old && Array.isArray(old.vids) && old.vids.length > 0 && /^\d+$/.test(old.vids[0]);
+  const finalVids = oldIsNumeric && !nextIsNumeric ? old.vids : vids;
+  _hg_appCatalogs.set(seriesId, { vids: finalVids, type: Number.isInteger(type) && type > 0 ? type : old && old.type || null });
   while (_hg_appCatalogs.size > 16) _hg_appCatalogs.delete(_hg_appCatalogs.keys().next().value);
 }
 
@@ -10441,9 +10463,7 @@ function _hg_appBatch(seriesId, vid) {
   return { type: catalog.type, vids: catalog.vids.slice(i, i + 4) };
 }
 
-async function _hg_appContentType(seriesId, device, deadline, authenticated) {
-  const catalog = _hg_appCatalogs.get(seriesId);
-  if (catalog && catalog.type) return catalog.type;
+async function _hg_fetchAppVideoDetail(seriesId, device, deadline, authenticated) {
   const r = __hgAppRuntime;
   const body = r.Buffer.from(JSON.stringify({ series_id: seriesId, biz_param: {
     caller_scene: "single_col", detail_page_version: 0, from_video_id: "", need_all_video_definition: false,
@@ -10455,23 +10475,68 @@ async function _hg_appContentType(seriesId, device, deadline, authenticated) {
     "X-SS-DP": "8662", "Sdk-Version": "2", "Passport-Sdk-Version": "50561", Lc: "101"
   });
   if (!authenticated) headers.Cookie = Object.keys(device.cookies).sort().map((k) => k + "=" + device.cookies[k]).join("; ");
+  const response = await _hg_hostHttpRequest({
+    authMode: authenticated ? "platform_cookie" : "none", followRedirects: false,
+    request: {
+      url: _hg_appBaseURL + "/novel/player/video_detail/v1/?" + signed.query,
+      method: "POST", headers, bodyBase64: body.toString("base64"), timeout: _hg_appTimeout(deadline)
+    }
+  });
+  if (Number(response && response.status) !== 200) throw new Error("detail HTTP");
+  const p = JSON.parse(_hg_appResponseBytes(response).toString("utf8"));
+  const data = p && p.data && p.data.video_data;
+  const raw = data && (data.common || data);
+  const type = Number(raw && raw.content_type);
+  const returnedID = raw && (raw.series_id_str || (raw.series_id !== undefined ? String(raw.series_id) : ""));
+  if (String(p.code) !== "0" || !Number.isInteger(type) || type <= 0 || (returnedID && returnedID !== seriesId)) {
+    throw new Error("content type missing or mismatched");
+  }
+  const vids = (Array.isArray(data && data.video_list) ? data.video_list : [])
+    .map((item) => _hg_str(item && (item.vid || item.video_id || item.item_id)).trim())
+    .filter((id) => _hg_isVidId(id));
+  if (vids.length) {
+    _hg_appRememberCatalog(seriesId, vids, type);
+  } else {
+    const old = _hg_appCatalogs.get(seriesId);
+    if (old) _hg_appRememberCatalog(seriesId, old.vids, type);
+  }
+  const epCnt = _hg_str((raw && raw.episode_cnt) || (data && data.episode_cnt)).trim();
+  const epRight = _hg_str((raw && raw.episode_right_text) || (data && data.episode_right_text)).trim();
+  return {
+    contentType: type,
+    groupId: "",
+    seriesId,
+    name: _hg_str((raw && (raw.series_title || raw.series_name)) || (data && (data.series_title || data.series_name)) || seriesId),
+    cover: _hg_httpsURL((raw && raw.series_cover) || (data && data.series_cover)),
+    intro: _hg_str((raw && raw.series_intro) || (data && data.series_intro)).trim(),
+    episodeText: epRight || (epCnt ? `共${epCnt}集` : (vids.length ? `共${vids.length}集` : "")),
+    vids,
+    accessibleCount: vids.length || null
+  };
+}
+
+async function _hg_fetchAppSeriesDetail(seriesId) {
+  const deadline = Date.now() + 18000;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const device = await _hg_getAppDevice(deadline);
+    try {
+      const detail = await _hg_fetchAppVideoDetail(seriesId, device, deadline, false);
+      if (detail.vids.length) return detail;
+      throw new Error("empty app video list");
+    } catch (_) {
+      _hg_appGuestDevice = null;
+      if (attempt === 1) break;
+    }
+  }
+  _hg_throw("UPSTREAM", "红果官方接口未返回分集目录", { stage: "appCatalog", seriesId });
+}
+
+async function _hg_appContentType(seriesId, device, deadline, authenticated) {
+  const catalog = _hg_appCatalogs.get(seriesId);
+  if (catalog && catalog.type) return catalog.type;
   try {
-    const response = await _hg_hostHttpRequest({
-      authMode: authenticated ? "platform_cookie" : "none", followRedirects: false,
-      request: {
-        url: _hg_appBaseURL + "/novel/player/video_detail/v1/?" + signed.query,
-        method: "POST", headers, bodyBase64: body.toString("base64"), timeout: _hg_appTimeout(deadline)
-      }
-    });
-    if (Number(response && response.status) !== 200) throw new Error("detail HTTP");
-    const p = JSON.parse(_hg_appResponseBytes(response).toString("utf8"));
-    const data = p && p.data && p.data.video_data;
-    const raw = data && (data.common || data);
-    const type = Number(raw && raw.content_type);
-    const returnedID = raw && raw.series_id_str;
-    if (String(p.code) !== "0" || !Number.isInteger(type) || type <= 0 || (returnedID && returnedID !== seriesId)) throw new Error("content type missing or mismatched");
-    if (catalog) catalog.type = type;
-    return type;
+    const detail = await _hg_fetchAppVideoDetail(seriesId, device, deadline, authenticated);
+    return detail.contentType;
   } catch (_) {
     _hg_throw("UPSTREAM", "红果匿名播放获取剧集信息失败。" + _hg_appRetryAdvice(0), { stage: "appCatalog", reason: "catalog_unavailable" });
   }
@@ -10504,18 +10569,21 @@ async function _hg_appResolveBatch(seriesId, vid, epoch, deadline, accountAvaila
     const authenticated = tryAccount && attempt === 0;
     if (!authenticated && Date.now() < _hg_appModelBlockedUntil) throw _hg_appModelUnavailable(seriesId, vid);
     if (epoch !== _hg_appEpoch) _hg_throw("UPSTREAM", "红果登录状态已变化，请重试", { stage: "appPlayback" });
-    const device = authenticated && _hg_appAccountDevice ? _hg_appAccountDevice : await _hg_registerAppDevice(deadline);
+    const device = authenticated && _hg_appAccountDevice ? _hg_appAccountDevice : await _hg_getAppDevice(deadline);
     if (authenticated) _hg_appAccountDevice = device;
     try {
       batch.type = await _hg_appContentType(seriesId, device, deadline, authenticated);
     } catch (error) {
-      if (!authenticated) throw error;
+      if (!authenticated) {
+        _hg_appGuestDevice = null;
+        throw error;
+      }
       _hg_appAccountRetryAt = Date.now() + 60000;
       continue;
     }
     const body = r.gzip(r.Buffer.from(JSON.stringify({
-      biz_param: { detail_page_version: 0, device_level: 3, disable_digg_stat: false, disable_video_relate_book: false,
-        need_all_video_definition: true, need_mp4_align: false, use_os_player: false, use_server_dns: true,
+      biz_param: { detail_page_version: 0, device_level: 1, disable_digg_stat: false, disable_video_relate_book: false,
+        need_all_video_definition: true, need_mp4_align: false, use_os_player: false, use_server_dns: false,
         use_server_dns_scene: "cold_start_stage", video_platform: 1024 },
       dr_scene: "player", mixed_video_id_map: { [String(batch.type)]: batch.vids }
     })));
@@ -10562,10 +10630,10 @@ async function _hg_appResolveBatch(seriesId, vid, epoch, deadline, accountAvaila
         try {
           const model = typeof (entry && entry.video_model) === "string" ? JSON.parse(entry.video_model) : entry && entry.video_model;
           if (!model || typeof model !== "object") continue;
-          const media = _hg_selectAppMedia(model);
-          const until = _hg_appCacheUntil(entry, model, media.url);
-          if (until) _hg_appCache.set(id, { media, until });
-          if (id === vid) selected = media;
+          const streams = _hg_selectAppMediaList(model);
+          const until = _hg_appCacheUntil(entry, model, streams[0].url);
+          if (until) _hg_appCache.set(id, { media: streams, until });
+          if (id === vid) selected = streams;
         } catch (error) { if (id === vid) targetError = error; }
       }
       while (_hg_appCache.size > 64) _hg_appCache.delete(_hg_appCache.keys().next().value);
@@ -10576,6 +10644,7 @@ async function _hg_appResolveBatch(seriesId, vid, epoch, deadline, accountAvaila
     } catch (error) {
       const code = _hg_errorDetails(error).code;
       if (authenticated) _hg_appAccountRetryAt = Date.now() + 60000;
+      else _hg_appGuestDevice = null;
       if (code === "BLOCKED") throw error;
       if (code === "TIMEOUT" || error && (error.name === "TimeoutError" || error.name === "AbortError")) lastKind = "timeout";
       if (code === "NETWORK") lastKind = "network";
@@ -10673,10 +10742,32 @@ function _hg_mediaURLs(info, keySeed) {
   return urls;
 }
 
-function _hg_selectAppMedia(model) {
+function _hg_appQualityMeta(meta) {
+  const defText = _hg_str(meta && meta.definition).trim().toLowerCase();
+  const match4k = /4k|2160/.test(defText);
+  const defNum = defText.match(/\d+/);
+  const width = Math.max(0, _hg_int(meta && meta.vwidth, 0));
+  const height = Math.max(0, _hg_int(meta && meta.vheight, 0));
+  const rawQuality = match4k
+    ? 2160
+    : defNum
+      ? Number(defNum[0])
+      : width && height
+        ? Math.min(width, height)
+        : width || height;
+  const quality = rawQuality > 0 ? rawQuality : 0;
+  const label = quality >= 2160
+    ? "4K"
+    : quality > 0
+      ? `${quality}P`
+      : (defText ? defText.toUpperCase() : "App高清");
+  return { quality, label };
+}
+
+function _hg_selectAppMediaList(model) {
   const list = model && model.video_list;
   const variants = Array.isArray(list) ? list : list && typeof list === "object" ? Object.keys(list).sort().map((key) => list[key]) : [];
-  const choices = [];
+  const byQuality = new Map();
   let keyError;
   for (const variant of variants) {
     if (!variant || typeof variant !== "object") continue;
@@ -10689,8 +10780,14 @@ function _hg_selectAppMedia(model) {
     const method = _hg_str(encryption.encryption_method).trim().toLowerCase();
     const spade = encryption.spade_a || variant.spade_a;
     const encrypted = !!spade || encryption.encrypt === true || String(encryption.encrypt) === "1" || !!method;
+    const qMeta = _hg_appQualityMeta(meta);
     const media = {
-      url: urls[0], source: "app", userAgent: _hg_appUserAgent,
+      label: qMeta.label,
+      quality: qMeta.quality || undefined,
+      codec: codec || undefined,
+      url: urls[0],
+      source: "app",
+      userAgent: _hg_appUserAgent,
       headers: { "Referer": "https://novel.snssdk.com/" }
     };
     if (encrypted) {
@@ -10701,16 +10798,22 @@ function _hg_selectAppMedia(model) {
         media.decryption = { method: "cenc", key: _hg_contentKey(spade) };
       } catch (error) { keyError = error; continue; }
     }
-    const definition = _hg_str(meta.definition).match(/\d+/);
-    const width = Math.max(0, _hg_int(meta.vwidth, 0));
-    const height = Math.max(0, _hg_int(meta.vheight, 0));
-    const quality = definition ? Number(definition[0]) : width && height ? Math.min(width, height) : width || height;
-    choices.push({ media, score: quality * 10 + (codec === "h264" || codec === "avc1" ? 1 : 0) });
+    const bitrate = Math.max(0, _hg_int(meta.bitrate, 0));
+    const score = qMeta.quality * 100000000 + (codec === "h264" || codec === "avc1" ? 10000000 : 0) + bitrate;
+    const tierKey = qMeta.quality > 0 ? String(qMeta.quality) : qMeta.label;
+    const prev = byQuality.get(tierKey);
+    if (!prev || score > prev.score) {
+      byQuality.set(tierKey, { media, score });
+    }
   }
-  choices.sort((a, b) => b.score - a.score);
-  if (choices.length) return choices[0].media;
+  const choices = Array.from(byQuality.values()).sort((a, b) => b.score - a.score).map((item) => item.media);
+  if (choices.length) return choices;
   if (keyError) throw keyError;
   _hg_throw("NOT_FOUND", "红果官方接口没有返回兼容的播放地址", { stage: "appPlayback" });
+}
+
+function _hg_selectAppMedia(model) {
+  return _hg_selectAppMediaList(model)[0];
 }
 
 
@@ -11309,7 +11412,10 @@ function _hg_keyvmAvailable() {
 async function _hg_fetchEpisodeMedia(seriesId, vid) {
   let appError;
   if (!_hg_appCatalogs.has(seriesId)) await _hg_fetchSeriesDetail(seriesId);
-  try { return await _hg_fetchAppEpisodeMedia(vid, seriesId); }
+  try {
+    const appRes = await _hg_fetchAppEpisodeMedia(vid, seriesId);
+    return Array.isArray(appRes) ? appRes[0] : appRes;
+  }
   catch (error) { appError = error; }
   try { return await _hg_fetchProtectedFallbackMedia(vid); }
   catch (_) { /* Try the independent public page last. */ }
@@ -12051,8 +12157,28 @@ async function _hg_buildHomeFeed() {
       var sid = String((payload && payload.vodId) || "").trim();
       var extracted = _hg_seriesIdFromText(sid) || sid;
       if (!_hg_isNumericId(extracted)) Host.raise("INVALID_ARGS", "无效的红果短剧 ID");
-      var opened = await _hg_fetchSeriesDetail(extracted);
-      var seasons = await _hg_resolveSeasons(opened);
+      var settled = await Promise.allSettled([
+        _hg_fetchAppSeriesDetail(extracted),
+        _hg_fetchSeriesDetail(extracted)
+      ]);
+      var appOpened = settled[0].status === "fulfilled" ? settled[0].value : null;
+      var webOpened = settled[1].status === "fulfilled" ? settled[1].value : null;
+      if (!appOpened && !webOpened) {
+        throw settled[0].reason || settled[1].reason;
+      }
+      var opened = appOpened
+        ? Object.assign({}, webOpened || {}, appOpened, {
+            groupId: (webOpened && webOpened.groupId) || appOpened.groupId || "",
+            name: appOpened.name || (webOpened && webOpened.name) || extracted,
+            cover: appOpened.cover || (webOpened && webOpened.cover) || "",
+            intro: appOpened.intro || (webOpened && webOpened.intro) || "",
+            episodeText: appOpened.episodeText || (webOpened && webOpened.episodeText) || ""
+          })
+        : webOpened;
+      if (opened && opened.vids && opened.vids.length) {
+        _hg_appRememberCatalog(opened.seriesId, opened.vids, opened.contentType);
+      }
+      var seasons = opened.groupId ? await _hg_resolveSeasons(opened) : null;
       var entries = seasons
         ? [seasons.find(function (e) { return e.detail.seriesId === extracted; }) || { no: _hg_seasonNo(opened.name), detail: opened }]
             .concat(seasons.filter(function (e) { return e.detail.seriesId !== extracted; }))
@@ -12060,6 +12186,9 @@ async function _hg_buildHomeFeed() {
       var sources = [];
       for (var s = 0; s < entries.length; s++) {
         var entry = entries[s];
+        if (entry.detail.seriesId === extracted && appOpened && appOpened.vids.length) {
+          entry = { no: entry.no, detail: opened };
+        }
         var label = entries.length > 1 ? _hg_seasonLabel(entry.detail, entry.no) : "红果短剧";
         var eps = [];
         for (var k = 0; k < entry.detail.vids.length; k++) {
@@ -12105,35 +12234,65 @@ async function _hg_buildHomeFeed() {
       if (!_hg_isNumericId(seriesId) || !_hg_isVidId(vid)) {
         Host.raise("INVALID_PLAY_DATA", "invalid hongguo playData");
       }
-      var media = null;
-      if (!_hg_appCatalogs.has(seriesId)) await _hg_fetchSeriesDetail(seriesId);
+      var catalog = _hg_appCatalogs.get(seriesId);
+      if (!catalog || catalog.vids.indexOf(vid) < 0) {
+        if (/^\d+$/.test(vid)) {
+          try { await _hg_fetchAppSeriesDetail(seriesId); } catch (_) {}
+          catalog = _hg_appCatalogs.get(seriesId);
+        }
+        if (!catalog || catalog.vids.indexOf(vid) < 0) {
+          try { await _hg_fetchSeriesDetail(seriesId); } catch (_) {}
+        }
+      }
+      var streams = [];
       try {
-        var appMedia = await _hg_fetchAppEpisodeMedia(vid, seriesId);
-        if (appMedia && appMedia.url && !appMedia.decryption) media = appMedia;
+        var appList = await _hg_fetchAppEpisodeMedia(vid, seriesId);
+        var items = Array.isArray(appList) ? appList : appList ? [appList] : [];
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          if (!item || !item.url) continue;
+          var st = {
+            label: item.label || "App高清",
+            url: item.url,
+            userAgent: item.userAgent || _hg_appUserAgent,
+            headers: item.headers || { Referer: "https://novel.snssdk.com/" }
+          };
+          if (item.quality) st.quality = item.quality;
+          if (item.codec) st.codec = item.codec;
+          if (item.audioUrl) st.audioUrl = item.audioUrl;
+          if (item.decryption && item.decryption.method && item.decryption.key) {
+            st.decryption = item.decryption;
+          }
+          streams.push(st);
+        }
       } catch (_) {}
-      if (!media) {
+      if (!streams.length) {
+        var media = null;
         try {
           var fb = await _hg_fetchProtectedFallbackMedia(vid);
           if (fb && fb.url) media = fb;
         } catch (_) {}
+        if (!media) {
+          try {
+            var web = await _hg_fetchWebEpisodeMedia(seriesId, vid);
+            if (web && web.url && !web.decryption) media = web;
+          } catch (_) {}
+        }
+        if (media && media.url) {
+          var fbStream = {
+            label: media.source === "web-public" ? "360P" : "默认线路",
+            url: media.url,
+            userAgent: media.userAgent || _hg_webUserAgent,
+            headers: media.headers || { Referer: _hg_baseURL + "/" }
+          };
+          if (media.audioUrl) fbStream.audioUrl = media.audioUrl;
+          streams.push(fbStream);
+        }
       }
-      if (!media) {
-        try {
-          var web = await _hg_fetchWebEpisodeMedia(seriesId, vid);
-          if (web && web.url && !web.decryption) media = web;
-        } catch (_) {}
-      }
-      if (!media || !media.url) {
+      if (!streams.length) {
         Host.raise("NOT_FOUND", "未能获取可直连的红果短剧播放地址");
       }
-      var st = {
-        label: media.source === "app" ? "App高清" : media.source === "web-public" ? "360P" : "默认线路",
-        url: media.url,
-        userAgent: media.userAgent || _hg_appUserAgent,
-        headers: media.headers || { Referer: _hg_baseURL + "/" }
-      };
-      if (media.audioUrl) st.audioUrl = media.audioUrl;
-      return { streams: [st] };
+      return { streams: streams };
     }
   };
 })();
