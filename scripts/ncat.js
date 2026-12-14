@@ -1,6 +1,7 @@
 // Ported from ncat.py -> Kinovox script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = ["https://www.ncat25.com", "https://www.ncat1.app"];
+  const DEFAULT_PIC_HOST = "https://vres.jzxjlj.com";
   const UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
 
@@ -23,6 +24,7 @@
   const NSFW_RE = /(伦理|福利|成人|情色|里番|禁片|三级片|午夜场|色情|女优|18\+|R18|NSFW|Hentai|\bAV\b)/i;
 
   let activeHost = "";
+  let activePicHost = "";
   let cachedToken = "";
   const cookieJar = Object.create(null);
 
@@ -77,6 +79,39 @@
     if (s.startsWith("//")) return "https:" + s;
     if (/^https?:\/\//i.test(s)) return s;
     return host + (s.startsWith("/") ? s : "/" + s);
+  }
+
+  function absCover(host, src) {
+    const s = String(src || "").trim();
+    if (!s) return null;
+    if (s.startsWith("//")) return "https:" + s;
+    if (/^https?:\/\//i.test(s)) return s;
+    const rel = s.startsWith("/") ? s : "/" + s;
+    if (/^\/vod1\//i.test(rel)) {
+      return (activePicHost || DEFAULT_PIC_HOST) + rel;
+    }
+    return host + rel;
+  }
+
+  async function resolvePicHost(html) {
+    if (activePicHost) return activePicHost;
+    const m = /(https?:\/\/[^"'<>\s]+\/vod_pc_static_ncat)\/js\/LazyImageLoader/i.exec(html || "");
+    if (m) {
+      try {
+        const resp = await Host.http.get(m[1] + "/js/resourceDomainChecker.js", {
+          headers: { "User-Agent": UA },
+          insecureTls: true,
+          timeout: 8,
+        });
+        const body = (resp && (resp.bodyText || resp.body)) || "";
+        const hm = /"(https:\/\/(?!\d+\.\d+\.\d+\.\d+)[a-zA-Z0-9.-]+(?::\d+)?)"/.exec(body);
+        if (hm) {
+          activePicHost = hm[1].replace(/\/+$/, "");
+          return activePicHost;
+        }
+      } catch (_) {}
+    }
+    return DEFAULT_PIC_HOST;
   }
 
   function getCookieHeader(host) {
@@ -274,7 +309,7 @@
       const item = {
         vodId: vid,
         title: name,
-        poster: absPic(host, pic),
+        poster: absCover(host, pic),
         remark: remark,
         kind: defaultKind || null,
       };
@@ -294,7 +329,7 @@
         const item = {
           vodId: vid,
           title: name,
-          poster: absPic(host, sm[3]),
+          poster: absCover(host, sm[3]),
           remark: null,
           kind: defaultKind || null,
         };
@@ -318,6 +353,7 @@
       const config = payload && payload.config;
       const host = await ensureHost(config);
       const html = await safeGet(config, "/");
+      await resolvePicHost(html);
       return {
         categories: CHANNELS.filter(function (c) {
           return !NSFW_RE.test(c.name);
@@ -337,6 +373,7 @@
         return { items: [], page: page, totalPages: 1, hasMore: false };
       }
       const html = await safeGet(config, "/channel/" + tid + ".html");
+      await resolvePicHost(html);
       const items = parseVideos(host, html, KIND_MAP[tid] || null);
       return {
         items: items,
@@ -358,6 +395,7 @@
         config,
         "/search?k=" + Host.codec.urlEncode(kw) + "&t=" + Host.codec.urlEncode(token)
       );
+      await resolvePicHost(html);
       let items = parseVideos(host, html, null);
       if (items.length === 0) {
         cachedToken = "";
@@ -386,6 +424,7 @@
       const vid = vm ? vm[1] : raw;
       const html = await safeGet(config, "/detail/" + vid + ".html");
       if (!html) return { vodId: vid, title: vid, sources: [] };
+      await resolvePicHost(html);
 
       let name = "";
       const dm = /class="detail-title[^"]*"[^>]*>([\s\S]*?)<\/div>/i.exec(html);
@@ -408,10 +447,10 @@
       let pic = null;
       const pm = /data-original="(\/vod1\/vod\/cover\/[^"]+)"/i.exec(html);
       if (pm) {
-        pic = absPic(host, pm[1]);
+        pic = absCover(host, pm[1]);
       } else {
         const pm2 = /class="[^"]*detail-pic[^"]*"[\s\S]{0,300}?(?:data-original|src)="([^"]+)"/i.exec(html);
-        if (pm2) pic = absPic(host, pm2[1]);
+        if (pm2) pic = absCover(host, pm2[1]);
       }
 
       const info = {};

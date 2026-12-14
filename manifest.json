@@ -486,7 +486,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/scripts/ncat.js"
         ],
         "format": "js",
-        "version": "1.0.1"
+        "version": "1.0.2"
       },
       "meta": {
         "tags": [
