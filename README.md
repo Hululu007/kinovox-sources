@@ -31,6 +31,7 @@ https://gh-proxy.org/https://raw.githubusercontent.com/unifangg/kinovox-sources/
 | [Bright Harbor](https://bright-harbor.pages.dev/) | `https://bright-harbor.pages.dev/v1/tvbox.json` | TVBox 社区配置参考来源 |
 | [fangkuia/XPTV](https://github.com/fangkuia/XPTV) | `https://raw.githubusercontent.com/fangkuia/XPTV/refs/heads/main/VOD/TV.json` | XPTV 点播源配置参考来源 |
 | [Yswag/xptv-extensions](https://github.com/Yswag/xptv-extensions) | `https://github.com/Yswag/xptv-extensions` | XPTV 扩展脚本规则参考来源（由 `fangkuia/XPTV` 配置引用） |
+| [git8477/wexfnw](https://github.com/git8477/wexfnw) | `https://raw.githubusercontent.com/git8477/wexfnw/refs/heads/main/index.js.md5` | CatVodOpen 社区配置与 JS 规则参考来源 |
 | [DataShare-duo/IPTV-Source](https://github.com/DataShare-duo/IPTV-Source) | `https://raw.githubusercontent.com/DataShare-duo/IPTV-Source/main/movie_live.m3u` | IPTV 直播 M3U 播放列表来源（`movie_live.m3u`） |
 
 - **移植与重写方式**：

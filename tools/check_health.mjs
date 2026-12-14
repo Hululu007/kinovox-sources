@@ -713,7 +713,8 @@ async function fetchMediaBytesLimited(url, range, headers, userAgent, timeoutMs,
 
 async function probeStreamMedia(url, headers, userAgent, timeoutMs) {
   try {
-    const looksHls = /\.m3u8(\?|$|#)/i.test(url) || url.toLowerCase().includes("m3u8");
+    const pathOnly = String(url || "").split(/[?#]/)[0].toLowerCase();
+    const looksHls = /\.m3u8$/i.test(pathOnly) || (!/\.(ts|mp4|m4s|flv|mkv|webm|aac|mp3)$/i.test(pathOnly) && pathOnly.includes("m3u8"));
     let first = await fetchMediaBytesLimited(
       url,
       looksHls ? null : "bytes=0-65535",
@@ -1006,6 +1007,34 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
           }
           if (streamObj?.userAgent) {
             playUa = streamObj.userAgent;
+          }
+          if (playback.startsWith("kinovox-proxy://") && typeof driver.proxy === "function") {
+            const rest = playback.slice("kinovox-proxy://".length);
+            const qPos = rest.indexOf("?");
+            const proxyPath = qPos >= 0 ? rest.slice(0, qPos) : rest;
+            const proxyQuery = qPos >= 0 ? rest.slice(qPos + 1) : "";
+            const proxyParams = Object.fromEntries(new URLSearchParams(proxyQuery));
+            const px = await driver.proxy({
+              path: proxyPath,
+              query: proxyQuery,
+              params: proxyParams,
+              headers: playHeaders || {},
+              config: item.config || {},
+            });
+            if (px && px.status && Number(px.status) >= 400) {
+              throw new Error(`proxy HTTP ${px.status}`);
+            }
+            if (px?.upstreamUrl) {
+              playback = String(px.upstreamUrl);
+              if (px.headers && typeof px.headers === "object") {
+                playHeaders = { ...(playHeaders || {}), ...px.headers };
+              }
+            } else if (typeof px?.body === "string" && px.body.trimStart().startsWith("#EXTM3U")) {
+              const next = extractM3u8NextUri(px.body, "http://127.0.0.1/");
+              if (next?.url && /^https?:\/\//i.test(next.url)) {
+                playback = next.url;
+              }
+            }
           }
         }
       }
