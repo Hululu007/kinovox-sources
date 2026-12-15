@@ -159,7 +159,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avdb.js"
         ],
         "format": "js",
-        "version": "1.0.3"
+        "version": "1.0.4"
       },
       "meta": {
         "tags": [
@@ -273,7 +273,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hkdoll.js"
         ],
         "format": "js",
-        "version": "1.0.2"
+        "version": "1.0.3"
       },
       "meta": {
         "tags": [
@@ -387,7 +387,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/koreapornmovie.js"
         ],
         "format": "js",
-        "version": "1.0.2"
+        "version": "1.0.3"
       },
       "meta": {
         "tags": [
@@ -425,7 +425,7 @@
           "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/ppphub.js"
         ],
         "format": "js",
-        "version": "1.0.2"
+        "version": "1.0.3"
       },
       "meta": {
         "tags": [
@@ -1345,39 +1345,6 @@
       ],
       "source": {
         "url": "https://ckbh1.xyz/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "xiangnainai",
-      "name": "香奶奶资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://www.gdlsp.com/api/json.php?ac=list"
       },
       "meta": {
         "tags": [

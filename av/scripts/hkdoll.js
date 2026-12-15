@@ -71,13 +71,31 @@
     return out;
   }
 
+  function parseCategories(html) {
+    const links = Host.html.selectAll(html, ".scrollbar a");
+    const seen = Object.create(null);
+    const out = [];
+    for (var i = 0; i < links.length; i++) {
+      const a = links[i];
+      const name = clean(a.text);
+      const href = (a.attrs && a.attrs.href) || "";
+      if (!name || !href || name.indexOf("亚洲成人视频") >= 0) continue;
+      const url = abs(href);
+      if (url.indexOf(SITE + "/") !== 0 || seen[url]) continue;
+      seen[url] = true;
+      out.push({ id: url, name: name, filters: [] });
+    }
+    if (out.length > 0) return out;
+    return CLASSES.map(function (c) {
+      return { id: abs(c[0] ? "/" + c[0] + "/" : "/"), name: c[1], filters: [] };
+    });
+  }
+
   globalThis.KinovoxVod = {
     async home() {
       const html = await fetchHtml("/");
       return {
-        categories: CLASSES.map(function (c) {
-          return { id: c[0], name: c[1], filters: [] };
-        }),
+        categories: parseCategories(html),
         featured: parseCards(html),
       };
     },
@@ -85,11 +103,11 @@
     async category(payload) {
       const tid = String((payload && payload.categoryId) || "").trim();
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
-      const url = tid
-        ? "/" + tid + (page > 1 ? "/" + page + ".html" : ".html")
-        : page > 1
-          ? "/page/" + page
-          : "/";
+      const base = abs(tid || "/");
+      const url =
+        page > 1
+          ? base.replace(/\.html$/i, "").replace(/\/?$/, "/") + page + ".html"
+          : base;
       const items = parseCards(await fetchHtml(url));
       return { items: items, page: page, hasMore: items.length >= 16 };
     },
@@ -157,8 +175,22 @@
       if (!/^https?:\/\//i.test(url)) {
         Host.raise("NO_STREAM", "hkdoll: could not decode stream URL");
       }
+      const headers = { Referer: SITE + "/" };
+      if (/^https:\/\/[^/]*cdn2020\.com\//i.test(url)) {
+        return {
+          streams: [
+            {
+              label: "直链 (HTTP)",
+              url: url.replace(/^https:/i, "http:"),
+              userAgent: UA,
+              headers: headers,
+            },
+            { label: "直链 (HTTPS)", url: url, userAgent: UA, headers: headers },
+          ],
+        };
+      }
       return {
-        streams: [{ label: "直链", url: url, userAgent: UA, headers: { Referer: SITE + "/" } }],
+        streams: [{ label: "直链", url: url, userAgent: UA, headers: headers }],
       };
     },
   };

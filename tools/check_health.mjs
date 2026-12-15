@@ -376,7 +376,7 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
       select(node, selector) {
         const html = typeof node === "string" ? node : node && node.html;
         const $ = ensureCheerio().load(String(html ?? ""));
-        return $(selector).toArray().map((el) => snapshot($, $(el)));
+        return snapshot($, $(selector).first());
       },
       nodeAttr(node, name) {
         if (!node || typeof node !== "object") return "";

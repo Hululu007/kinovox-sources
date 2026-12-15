@@ -58,6 +58,45 @@
     return items;
   }
 
+  function isValidMediaUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!/^https?:\/\//i.test(s)) return false;
+    const lower = s.toLowerCase();
+    if (
+      lower.indexOf("/wp-content/uploads/") >= 0 ||
+      lower.indexOf("videopreview") >= 0 ||
+      lower.indexOf("bsky.app/") >= 0 ||
+      lower.indexOf("t.me/share") >= 0 ||
+      lower.indexOf("reddit.com/submit") >= 0
+    ) {
+      return false;
+    }
+    const pathOnly = lower.split(/[?#]/)[0];
+    if (/\.(?:jpg|jpeg|png|webp|gif|html?)$/.test(pathOnly)) return false;
+    return /\.(?:mp4|m3u8)$/.test(pathOnly);
+  }
+
+  function pickStreamUrl(html) {
+    const tagEls = Host.html.selectAll(html, "video source, source[src], meta[itemprop='contentURL']");
+    for (var i = 0; i < tagEls.length; i++) {
+      const attrs = tagEls[i] && tagEls[i].attrs;
+      const cand = attrs && (attrs.src || attrs.content);
+      if (cand && isValidMediaUrl(Host.text.htmlUnescape(cand))) {
+        return abs(Host.text.htmlUnescape(cand));
+      }
+    }
+    const norm = Host.text
+      .htmlUnescape(String(html || ""))
+      .replace(/\\\//g, "/")
+      .replace(/\\u0026/g, "&");
+    const re = /(https?:\/\/[^\s"'<>]+\.(?:mp4|m3u8)(?:\?[^\s"'<>]*)?)(?=["'\s<>]|$)/gi;
+    let mm;
+    while ((mm = re.exec(norm)) !== null) {
+      if (isValidMediaUrl(mm[1])) return abs(mm[1]);
+    }
+    return "";
+  }
+
   globalThis.KinovoxVod = {
     async home() {
       const html = await fetchHtml("/");
@@ -87,14 +126,13 @@
       const id = abs(payload && payload.vodId);
       const html = await fetchHtml(id);
       const title = clean(Host.html.text(html, "h1")) || id;
-      const norm = html.replace(/\\\//g, "/").replace(/\\u0026/g, "&");
-      const m = /(https?:\/\/[^\s"'<>]+\.(?:mp4|m3u8)[^\s"'<>]*)/i.exec(norm);
-      const sources = m
+      const streamUrl = pickStreamUrl(html);
+      const sources = streamUrl
         ? [
             {
               sourceId: "koreapornmovie",
               name: "KoreaPorn",
-              episodes: [{ episodeId: "1", name: "正片", index: 0, playData: m[1] }],
+              episodes: [{ episodeId: "1", name: "正片", index: 0, playData: streamUrl }],
             },
           ]
         : [];

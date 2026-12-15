@@ -84,14 +84,33 @@
       const id = abs(payload && payload.vodId);
       const html = await fetchHtml(id);
       const title = clean(Host.html.text(html, "h1")) || id;
-      const norm = html.replace(/\\\//g, "/").replace(/\\u0026/g, "&");
-      const m3 = /(https?:\/\/[^\s"'<>]+\.m3u8[^\s"'<>]*)/i.exec(norm);
-      let streamUrl = m3 ? m3[1] : "";
+      const norm = Host.text
+        .htmlUnescape(html)
+        .replace(/\\\//g, "/")
+        .replace(/\\u0026/g, "&");
+      let streamUrl = "";
+      const isBadMedia = function (raw) {
+        const lower = String(raw || "").toLowerCase();
+        const pathOnly = lower.split(/[?#]/)[0];
+        if (/\.(?:jpg|jpeg|png|webp|gif|html?)$/.test(pathOnly)) return true;
+        return (
+          lower.indexOf("videos_screenshots") >= 0 ||
+          lower.indexOf("preview") >= 0 ||
+          lower.indexOf("katfile.com") >= 0
+        );
+      };
+      const m3Re = /(https?:\/\/[^\s"'<>]+\.m3u8(?:\?[^\s"'<>]*)?)(?=["'\s<>]|$)/gi;
+      let mm;
+      while ((mm = m3Re.exec(norm)) !== null) {
+        if (!isBadMedia(mm[1])) {
+          streamUrl = mm[1];
+          break;
+        }
+      }
       if (!streamUrl) {
-        const re = /(https?:\/\/[^\s"'<>]+\.mp4[^\s"'<>]*)/gi;
-        let mm;
-        while ((mm = re.exec(norm)) !== null) {
-          if (mm[1].indexOf("videos_screenshots") < 0 && mm[1].indexOf("preview") < 0) {
+        const mp4Re = /(https?:\/\/[^\s"'<>]+\.mp4(?:\?[^\s"'<>]*)?)(?=["'\s<>]|$)/gi;
+        while ((mm = mp4Re.exec(norm)) !== null) {
+          if (!isBadMedia(mm[1])) {
             streamUrl = mm[1];
             break;
           }

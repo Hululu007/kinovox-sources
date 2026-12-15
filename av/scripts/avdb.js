@@ -3,7 +3,7 @@
   const SITE = "https://avdbapi.com/api.php/provide/vod";
   const LANG = "zh";
   const UA =
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/604.1.14 (KHTML, like Gecko)";
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36";
   const CLASS_NAME_ZH = {
     censored: "有码",
     uncensored: "无码",
@@ -195,7 +195,12 @@
         } catch (_) {}
       }
       const r1 = await Host.http.get(embedUrl, {
-        headers: { "User-Agent": UA, Referer: "https://avdbapi.com/" },
+        headers: {
+          "User-Agent": UA,
+          Referer: "https://avdbapi.com/",
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+          "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        },
         timeout: 20,
       });
       if (!r1 || !r1.ok) {
