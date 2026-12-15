@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   const HOSTS = ["http://xhban.xyz:20720", "http://38.76.197.172:16969"];
@@ -81,7 +81,7 @@
     return items.length > 0 ? items : parseCards(base, html);
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const { base, html } = await fetchSite("/");
       return { categories: CATEGORIES, featured: parseCards(base, html).slice(0, 30) };

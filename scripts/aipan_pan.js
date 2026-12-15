@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://www.aipan.me";
@@ -45,7 +45,7 @@
       .filter((it) => Boolean(it.title));
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const data = await fetchApi("/api/movies/list", { page: "1" });
       return { categories: CATEGORIES, featured: mapMovies(data.movies) };

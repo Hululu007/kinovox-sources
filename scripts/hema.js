@@ -1,4 +1,4 @@
-// Ported from hema.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from hema.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.kuaikaw.cn";
   const UA =
@@ -147,7 +147,7 @@
     return list.length > 0 ? list[0].url : "";
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

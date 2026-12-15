@@ -1,4 +1,4 @@
-// Kinovox script_js driver for hongkongdollvideo.com
+// MioVid script_js driver for hongkongdollvideo.com
 (function () {
   const SITE = "https://hongkongdollvideo.com";
   const UA =
@@ -91,7 +91,7 @@
     });
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

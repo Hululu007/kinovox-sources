@@ -1,4 +1,4 @@
-// Ported from oulevod.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from oulevod.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.olevod.com";
   const DEFAULT_API = "https://api.olelive.com";
@@ -269,7 +269,7 @@
     return list;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const cfg = getCfg(payload && payload.config);
       let featured = [];

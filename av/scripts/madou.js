@@ -1,4 +1,4 @@
-// Kinovox script_js driver for madou.club
+// MioVid script_js driver for madou.club
 (function () {
   const SITE = "https://madou.club";
   const UA =
@@ -51,7 +51,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

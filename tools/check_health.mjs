@@ -553,7 +553,7 @@ function makeHostShim(defaultTimeoutMs, telemetry) {
       },
     },
     cloud: {
-      TEMP_DIR_NAME: "kinovox_temp",
+      TEMP_DIR_NAME: "miovid_temp",
       isLoggedIn: () => false,
       extractShares: (text) => {
         const raw = String(text || "");
@@ -908,7 +908,7 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
 
     if (item.driver === "script_js") {
       const url = String(item.source?.url || "");
-      const prefix = "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/";
+      const prefix = "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/";
       const rel = url.startsWith(prefix) ? url.slice(prefix.length) : `scripts/${item.id.replace(/-js$/, "")}.js`;
       const scriptPath = path.join(ROOT, rel);
       const code = fs.readFileSync(scriptPath, "utf8");
@@ -964,9 +964,9 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
         const message = mediaError ? mediaError : (playback ? "OK" : "频道列表为空或未返回流地址");
         return { ...base, status, durationMs: Date.now() - start, categories, featured, message };
       }
-      const driver = ctx.KinovoxVod;
+      const driver = ctx.MioVidVod;
       if (!driver || typeof driver.home !== "function") {
-        throw new Error("KinovoxVod.home is missing");
+        throw new Error("MioVidVod.home is missing");
       }
       const homeArg = Object.assign({}, item.config || {});
       const res = await driver.home(homeArg);
@@ -974,7 +974,7 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
       const featuredItems = Array.isArray(res?.featured) ? res.featured : [];
       const featured = featuredItems.length;
       if (featuredItems.some((item) => !item || typeof item.vodId !== "string" || typeof item.title !== "string")) {
-        throw new Error("home.featured 必须是包含 vodId/title 的 Kinovox VodItem");
+        throw new Error("home.featured 必须是包含 vodId/title 的 MioVid VodItem");
       }
       let playback = "";
       let playHeaders = item.network?.headers;
@@ -1008,8 +1008,8 @@ async function probeItem(item, defaultTimeoutMs, classifyGeo = false, probeMedia
           if (streamObj?.userAgent) {
             playUa = streamObj.userAgent;
           }
-          if (playback.startsWith("kinovox-proxy://") && typeof driver.proxy === "function") {
-            const rest = playback.slice("kinovox-proxy://".length);
+          if (playback.startsWith("miovid-proxy://") && typeof driver.proxy === "function") {
+            const rest = playback.slice("miovid-proxy://".length);
             const qPos = rest.indexOf("?");
             const proxyPath = qPos >= 0 ? rest.slice(0, qPos) : rest;
             const proxyQuery = qPos >= 0 ? rest.slice(qPos + 1) : "";
@@ -1098,7 +1098,7 @@ function buildMarkdown(report) {
 
   const geoSummaryPart = summary.geoBlocked > 0 ? ` ｜ 海外机房受限: **${summary.geoBlocked}**` : "";
   const lines = [
-    `# Kinovox 源健康巡检报告`,
+    `# MioVid 源健康巡检报告`,
     ``,
     `- 生成时间 (UTC): \`${generatedAt}\``,
     `- 总计: **${summary.total}** ｜ 正常: **${summary.ok}**${geoSummaryPart} ｜ 警告(空列表): **${summary.warn}** ｜ 失效: **${summary.broken}** ｜ 跳过: **${summary.skipped}**`,

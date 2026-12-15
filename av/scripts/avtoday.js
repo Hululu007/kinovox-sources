@@ -1,4 +1,4 @@
-// Kinovox script_js driver for avtoday.io
+// MioVid script_js driver for avtoday.io
 (function () {
   const SITE = "https://avtoday.io";
   const UA =
@@ -63,7 +63,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/cht/index.html");
       return {

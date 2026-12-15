@@ -1,4 +1,4 @@
-// Kinovox script_js driver for kanav.ad
+// MioVid script_js driver for kanav.ad
 (function () {
   const SITE = "https://kanav.ad";
   const UA =
@@ -75,7 +75,7 @@
     return val;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/index.php/vod/type/id/1/page/1.html");
       return {

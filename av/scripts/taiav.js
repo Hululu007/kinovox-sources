@@ -1,4 +1,4 @@
-// Kinovox script_js driver for taiav.com
+// MioVid script_js driver for taiav.com
 (function () {
   const SITE = "https://taiav.com";
   const UA =
@@ -59,7 +59,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

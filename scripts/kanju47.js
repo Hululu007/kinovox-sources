@@ -1,4 +1,4 @@
-// Ported from kanju47 -> Kinovox script_js (QuickJS Sandbox)
+// Ported from kanju47 -> MioVid script_js (QuickJS Sandbox)
 (function () {
   async function _kj_hostHttpRequest(input) {
     var inner = (input && input.request && typeof input.request === "object") ? input.request : (input || {});
@@ -547,7 +547,7 @@ async function assertTvAlive() {
     };
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       var cats = TOPS.filter(function (t) { return t.id !== "updates"; }).map(function (k) {
         var filters = [];

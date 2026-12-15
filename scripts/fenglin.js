@@ -1,4 +1,4 @@
-// Kinovox script_js driver for 枫林影视 (8maple.st)
+// MioVid script_js driver for 枫林影视 (8maple.st)
 (function () {
   const SITE = "https://8maple.st";
   const UA =
@@ -67,7 +67,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

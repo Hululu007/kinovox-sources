@@ -1,4 +1,4 @@
-// Ported from zip0.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from zip0.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://zip0.com";
   const UA =
@@ -350,7 +350,7 @@
     };
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const txt = await fetchText(host, host + "/api/danmaku-rooms", 15);

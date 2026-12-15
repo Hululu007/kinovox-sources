@@ -1,4 +1,4 @@
-// Kinovox script_js driver for www.pornhub.com
+// MioVid script_js driver for www.pornhub.com
 (function () {
   const SITE = "https://www.pornhub.com";
   const UA =
@@ -79,7 +79,7 @@
     return page > 1 ? "/video?page=" + page : "/video";
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/video");
       return {

@@ -1,4 +1,4 @@
-// Ported from xinhanju_py.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from xinhanju_py.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.jennyhow.com";
   const UA =
@@ -132,7 +132,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

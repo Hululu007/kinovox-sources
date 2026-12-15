@@ -1,5 +1,5 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
-// Ported from wexfnw (guazi) -> Kinovox script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
+// Ported from wexfnw (guazi) -> MioVid script_js (QuickJS Sandbox)
 
 (function () {
   "use strict";
@@ -761,7 +761,7 @@
     return direct.playable;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       configureHosts(payload && payload.config);
       loadStoredAuth();

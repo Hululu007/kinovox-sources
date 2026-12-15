@@ -1,4 +1,4 @@
-// Ported from sohu.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from sohu.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const SITE_URL = "https://tv.sohu.com";
   const API_URL = "https://api.tv.sohu.com";
@@ -225,7 +225,7 @@
     return streams;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const featured = [];
       const seen = Object.create(null);

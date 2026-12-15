@@ -1,4 +1,4 @@
-// Kinovox script_js driver for zh.xhamster.com
+// MioVid script_js driver for zh.xhamster.com
 (function () {
   const SITE = "https://zh.xhamster.com";
   const UA =
@@ -60,7 +60,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

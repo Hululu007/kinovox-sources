@@ -1,4 +1,4 @@
-// Ported from ncat.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from ncat.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = ["https://www.ncat25.com", "https://www.ncat1.app"];
   const DEFAULT_PIC_HOST = "https://vres.jzxjlj.com";
@@ -348,7 +348,7 @@
     return false;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const config = payload && payload.config;
       const host = await ensureHost(config);

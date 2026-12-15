@@ -1,4 +1,4 @@
-// Kinovox script_js driver for hanime1.me
+// MioVid script_js driver for hanime1.me
 (function () {
   const SITE = "https://hanime1.me";
   const UA =
@@ -53,7 +53,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

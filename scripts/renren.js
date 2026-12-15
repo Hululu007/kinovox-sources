@@ -1,5 +1,5 @@
-// Ported from margbug01/MyDouyin (internal/rr) -> Kinovox script_js (QuickJS Sandbox)
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+// Ported from margbug01/MyDouyin (internal/rr) -> MioVid script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   "use strict";
@@ -427,7 +427,7 @@
     return "";
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const [fltRes, idxRes] = await Promise.all([
         rrRequest("GET", "/m-station/drama/get_drama_filter").catch(() => ({ data: [] })),

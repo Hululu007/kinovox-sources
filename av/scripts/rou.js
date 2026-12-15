@@ -1,4 +1,4 @@
-// Kinovox script_js driver for rou.video (TanStack Router + roUd PNG HLS relay)
+// MioVid script_js driver for rou.video (TanStack Router + roUd PNG HLS relay)
 (function () {
   const SITE = "https://rou.video";
   const UA =
@@ -121,7 +121,7 @@
     return bytes;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml(encodePath(CLASSES[0][0]));
       return {
@@ -196,7 +196,7 @@
           {
             label: "直链",
             url:
-              "kinovox-proxy://hls.m3u8?u=" +
+              "miovid-proxy://hls.m3u8?u=" +
               encodeURIComponent(videoUrl) +
               "&ref=" +
               encodeURIComponent(playPage),
@@ -235,7 +235,7 @@
             return line.replace(/URI="([^"]+)"/g, function (_, uri) {
               const absUri = /^https?:\/\//i.test(uri) ? uri : Host.text.resolveUrl(u, uri) || uri;
               return (
-                'URI="kinovox-proxy://seg.ts?u=' +
+                'URI="miovid-proxy://seg.ts?u=' +
                 encodeURIComponent(absUri) +
                 "&ref=" +
                 encodeURIComponent(ref) +
@@ -245,7 +245,7 @@
           }
           const absSeg = /^https?:\/\//i.test(t) ? t : Host.text.resolveUrl(u, t) || t;
           return (
-            "kinovox-proxy://seg.ts?u=" +
+            "miovid-proxy://seg.ts?u=" +
             encodeURIComponent(absSeg) +
             "&ref=" +
             encodeURIComponent(ref)

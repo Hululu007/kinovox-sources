@@ -1,4 +1,4 @@
-// Ported from pianku.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from pianku.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOSTS = [
     "https://4k01.pianku.online",
@@ -182,7 +182,7 @@
     return u;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const html = await fetchHtml(payload && payload.config, "/");
       return {

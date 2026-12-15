@@ -1,4 +1,4 @@
-// Kinovox script_js driver for javmove.com
+// MioVid script_js driver for javmove.com
 (function () {
   const SITE = "https://javmove.com";
   const UA =
@@ -77,7 +77,7 @@
     return m ? String(m[1]).trim() : "";
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/release?page=1");
       return {

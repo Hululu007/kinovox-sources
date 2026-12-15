@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 // Rewritten from the 美剧迷 page rules used by TVBox/catvod sources.
 // Direct-connect verified 2026-12: https://www.meijumi.net/usa/ and /{id}.html.
 
@@ -68,7 +68,7 @@
     return shares;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       return { categories: CATEGORIES, featured: parseCards(await fetchHtml(SITE + "/usa/")) };
     },

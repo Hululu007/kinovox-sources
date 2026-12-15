@@ -1,5 +1,5 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
-// Ported from wexfnw (hanxiaoquan) -> Kinovox script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
+// Ported from wexfnw (hanxiaoquan) -> MioVid script_js (QuickJS Sandbox)
 
 (function () {
   "use strict";
@@ -489,7 +489,7 @@
     return urls;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const dev = getDevice();
@@ -639,7 +639,7 @@
       const targetUrl = urls[0];
       const streamUrl =
         /\.m3u8(\?|$)/i.test(targetUrl) || targetUrl.toLowerCase().indexOf(".m3u8") >= 0
-          ? "kinovox-proxy://hxq.m3u8?u=" + Host.crypto.base64UrlEncode(targetUrl)
+          ? "miovid-proxy://hxq.m3u8?u=" + Host.crypto.base64UrlEncode(targetUrl)
           : targetUrl;
 
       return {

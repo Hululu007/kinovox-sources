@@ -1,4 +1,4 @@
-// Ported from Bright Harbor xifan -> Kinovox script_js (QuickJS Sandbox)
+// Ported from Bright Harbor xifan -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const API = "https://xifan-api-cn.youlishipin.com";
   const UA = "Mozilla/5.0";
@@ -124,7 +124,7 @@
     });
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const genres = await loadGenres();
       let featured = [];

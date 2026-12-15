@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   "use strict";
@@ -196,7 +196,7 @@
     return records;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const list = await getCategoryPool("recommend", 12);
       const featured = list.length > 0 ? list.slice(0, 30) : (await getCategoryPool("latest", 12)).slice(0, 30);

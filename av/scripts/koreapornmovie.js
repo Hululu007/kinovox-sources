@@ -1,4 +1,4 @@
-// Kinovox script_js driver for koreanpornmovie.com
+// MioVid script_js driver for koreanpornmovie.com
 (function () {
   const SITE = "https://koreanpornmovie.com";
   const UA =
@@ -97,7 +97,7 @@
     return "";
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

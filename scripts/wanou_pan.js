@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   "use strict";
@@ -154,7 +154,7 @@
     return items.length > 0 ? items : parseCards(base, html);
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home({ config }) {
       let { base, html } = await fetchSite("/", config, 12);
       let featured = parseCards(base, html);

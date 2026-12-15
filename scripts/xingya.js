@@ -1,4 +1,4 @@
-// Ported from XPTV xingya.js -> Kinovox script_js (QuickJS Sandbox)
+// Ported from XPTV xingya.js -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const API_HOST = "https://app.whjzjx.cn";
   const LOGIN_URL = "https://u.shytkjgs.com/user/v1/account/login";
@@ -146,7 +146,7 @@
     return rawList.map(mapTheaterItem).filter(Boolean);
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const featured = await fetchCategoryPage("2", 1);
       return {

@@ -1,4 +1,4 @@
-// Ported from fangkuia/XPTV js/missav.js -> Kinovox script_js
+// Ported from fangkuia/XPTV js/missav.js -> MioVid script_js
 // Verified via proxy 2026-12: https://missav.live/dm539/cn/new?page=1
 // cards: a[href*="/cn/"][alt]
 (function () {
@@ -19,7 +19,7 @@
     return SITE + (u.charAt(0) === "/" ? u : "/" + u);
   }
   async function get(url) {
-    // Kinovox 的 Host.http 现在会补全与 User-Agent 自洽的 Chrome 头
+    // MioVid 的 Host.http 现在会补全与 User-Agent 自洽的 Chrome 头
     // （sec-ch-ua / sec-fetch-* / Accept-Encoding）并按 Chrome 线上顺序发送，
     // 脚本只保留语义头即可。
     const res = await Host.http.get(url, {
@@ -246,10 +246,10 @@
     const url = abs(String((payload && payload.playData) || ""));
     const header = { "User-Agent": UA, Referer: SITE + "/" };
     // 片源 CDN 由 Cloudflare 保护，只认脚本给出的 Referer，而且宿主/播放器
-    // 的直连 TLS 指纹会被挡；声明 always 让 Kinovox 用本地 relay 转发，
+    // 的直连 TLS 指纹会被挡；声明 always 让 MioVid 用本地 relay 转发，
     // relay 会注入 header 并在需要时换传输通道。
     if (/\.m3u8|\.mp4/i.test(url)) return { parse: 0, url: url, header: header, relay: "always" };
     return { parse: 1, url: url, header: header, relay: "always" };
   }
-  globalThis.KinovoxVod = { home: home, category: category, detail: detail, search: search, play: play };
+  globalThis.MioVidVod = { home: home, category: category, detail: detail, search: search, play: play };
 })();

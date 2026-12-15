@@ -1,4 +1,4 @@
-// Kinovox script_js driver for avdbapi.com
+// MioVid script_js driver for avdbapi.com
 (function () {
   const SITE = "https://avdbapi.com/api.php/provide/vod";
   const LANG = "zh";
@@ -96,7 +96,7 @@
     return Host.text.resolveUrl(baseUrl, s) || s;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const [clsData, listData] = await Promise.all([
         getJson(SITE + "?lang=" + LANG),

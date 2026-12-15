@@ -1,5 +1,5 @@
-// Ported from cycani.org web API -> Kinovox script_js (QuickJS Sandbox)
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+// Ported from cycani.org web API -> MioVid script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   "use strict";
@@ -155,7 +155,7 @@
     return groups;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home({ config }) {
       const base = baseOf(config);
       const [zonesData, recData] = await Promise.all([

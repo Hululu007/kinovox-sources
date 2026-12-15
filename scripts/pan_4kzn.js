@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://4kzn.cc";
@@ -44,7 +44,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/books/zuixin");
       return { categories: CATEGORIES, featured: parseCards(html).slice(0, 30) };

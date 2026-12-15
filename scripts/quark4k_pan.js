@@ -1,4 +1,4 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   const BASE_URL = "https://quark4k.com";
@@ -47,7 +47,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const payload = await fetchApi("/api/discussions", {
         "page[limit]": "20",

@@ -1,4 +1,4 @@
-// Ported from hanjuwang.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from hanjuwang.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://dyvip2.cc";
   const UA =
@@ -135,7 +135,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchText(host, "/");

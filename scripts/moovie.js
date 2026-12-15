@@ -1,4 +1,4 @@
-// Ported from moovie.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from moovie.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://moovie.c2v2.com";
   const UA =
@@ -306,7 +306,7 @@
     };
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchText(host, "/discover/movie", {

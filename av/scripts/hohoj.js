@@ -1,4 +1,4 @@
-// Kinovox script_js driver for hohoj.tv
+// MioVid script_js driver for hohoj.tv
 (function () {
   const SITE = "https://hohoj.tv";
   const UA =
@@ -60,7 +60,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/");
       return {

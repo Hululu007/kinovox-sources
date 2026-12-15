@@ -1,4 +1,4 @@
-// Kinovox script_js driver for ppp.porn
+// MioVid script_js driver for ppp.porn
 (function () {
   const SITE = "https://ppp.porn";
   const UA =
@@ -53,7 +53,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/pp1/");
       return {

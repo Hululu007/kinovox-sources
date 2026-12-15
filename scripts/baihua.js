@@ -1,4 +1,4 @@
-// Ported from baihua.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from baihua.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://www.balidwipa.com";
   const UA =
@@ -345,7 +345,7 @@
     return encrypted;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       // Skip hijacked homepage; use category 1 directly

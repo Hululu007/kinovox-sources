@@ -1,5 +1,5 @@
 /**
- * Kinovox VOD & Live Script Plugin SDK (QuickJS Sandbox)
+ * MioVid VOD & Live Script Plugin SDK (QuickJS Sandbox)
  */
 
 declare global {
@@ -646,7 +646,7 @@ declare global {
     stripImageHeader?: boolean;
   }
 
-  interface KinovoxVodPlugin {
+  interface MioVidVodPlugin {
     home(payload: { config: Record<string, unknown> }):
       | Promise<{ categories: SdkVodCategory[]; featured: SdkVodItem[] }>
       | { categories: SdkVodCategory[]; featured: SdkVodItem[] };
@@ -703,7 +703,7 @@ declare global {
       | { comments?: SdkTimedDanmakuComment[]; url?: string; format?: string };
   }
 
-  var KinovoxVod: KinovoxVodPlugin | undefined;
+  var MioVidVod: MioVidVodPlugin | undefined;
 
   interface SdkLiveSubCategory {
     id: string;
@@ -900,8 +900,8 @@ declare global {
     message?: string;
   }
 
-  /** Export onto `globalThis.KinovoxLive` inside a manifest `driver: "script_js"` (`capabilities: ["live", ...]`) extension. */
-  interface KinovoxLivePlugin {
+  /** Export onto `globalThis.MioVidLive` inside a manifest `driver: "script_js"` (`capabilities: ["live", ...]`) extension. */
+  interface MioVidLivePlugin {
     readonly apiVersion?: number;
     getCategories?(payload?: Record<string, unknown>): Promise<SdkLiveCategory[]> | SdkLiveCategory[];
     getHomeFeed?(payload?: Record<string, unknown>): Promise<SdkLiveHomeFeed> | SdkLiveHomeFeed;
@@ -953,7 +953,7 @@ declare global {
     clearCredential?(): Promise<Record<string, unknown>> | Record<string, unknown>;
   }
 
-  var KinovoxLive: KinovoxLivePlugin | undefined;
+  var MioVidLive: MioVidLivePlugin | undefined;
 }
 
 export {};

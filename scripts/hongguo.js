@@ -1,4 +1,4 @@
-// Ported from hongguojuhe -> Kinovox script_js (QuickJS Sandbox)
+// Ported from hongguojuhe -> MioVid script_js (QuickJS Sandbox)
 (function () {
   var _kvHongguoCookies = {};
 
@@ -10974,7 +10974,7 @@ async function _hg_request(url) {
 // 存在 = 在架; 下架删除后该地址返回 404 才判定失效; 断网/超时/服务器
 // 异常一律放行, 避免误杀。在架缓存 6 小时, 失效缓存 10 分钟 (重新
 // 上架可自动恢复)。
-// tv check removed for Kinovox native source
+// tv check removed for MioVid native source
 const _hg_tvState = { at: 0, dead: false };
 async function _hg_assertTvAlive() {
   const now = Date.now();
@@ -12076,7 +12076,7 @@ async function _hg_buildHomeFeed() {
     return defs;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       var cats = _kv_categoryDefs();
       var page1 = await _hg_fetchCategoryPage("real-drama", 1);

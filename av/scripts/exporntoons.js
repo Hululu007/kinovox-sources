@@ -1,4 +1,4 @@
-// Kinovox script_js driver for exporntoons.net
+// MioVid script_js driver for exporntoons.net
 (function () {
   const SITE = "https://exporntoons.net";
   const UA =
@@ -53,7 +53,7 @@
     return items;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const html = await fetchHtml("/recent");
       return {

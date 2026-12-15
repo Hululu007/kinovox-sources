@@ -1,5 +1,5 @@
-// Ported from margbug01/MyDouyin (dongpian plugin.ts) -> Kinovox script_js (QuickJS Sandbox)
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+// Ported from margbug01/MyDouyin (dongpian plugin.ts) -> MioVid script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 
 (function () {
   "use strict";
@@ -495,7 +495,7 @@
     return track && track !== "default" && base.indexOf(track) < 0 ? `${track} · ${base}` : base;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home({ config }) {
       const base = baseOf(config);
       const data = await apiJson(

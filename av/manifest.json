@@ -1,9 +1,9 @@
 {
-  "schema": "kinovox.manifest/v1",
-  "id": "unifangg-kinovox-av",
-  "name": "Kinovox AV 源",
-  "author": "unifangg",
-  "homepage": "https://github.com/unifangg/kinovox-sources",
+  "schema": "miovid.manifest/v1",
+  "id": "qqgg88-miovid-av",
+  "name": "MioVid AV 源",
+  "author": "qqgg88",
+  "homepage": "https://github.com/qqgg88/miovid-sources",
   "ttlSec": 21600,
   "mirrors": [
     "https://gh-proxy.org/{url}",
@@ -40,9 +40,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/missav.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/missav.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/missav.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/missav.js"
         ],
         "format": "js",
         "version": "1.0.12"
@@ -78,9 +78,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/avtoday.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/avtoday.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avtoday.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/avtoday.js"
         ],
         "format": "js",
         "version": "1.0.3"
@@ -116,9 +116,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/xhamster.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/xhamster.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/xhamster.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/xhamster.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -154,9 +154,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/avdb.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/avdb.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/avdb.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/avdb.js"
         ],
         "format": "js",
         "version": "1.0.4"
@@ -192,9 +192,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/kanav.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/kanav.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/kanav.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/kanav.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -230,9 +230,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/madou.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/madou.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/madou.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/madou.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -268,9 +268,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hkdoll.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/hkdoll.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hkdoll.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/hkdoll.js"
         ],
         "format": "js",
         "version": "1.0.3"
@@ -306,9 +306,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hanime1.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/hanime1.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hanime1.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/hanime1.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -344,9 +344,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/hohoj.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/hohoj.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/hohoj.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/hohoj.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -382,9 +382,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/koreapornmovie.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/koreapornmovie.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/koreapornmovie.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/koreapornmovie.js"
         ],
         "format": "js",
         "version": "1.0.3"
@@ -420,9 +420,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/ppphub.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/ppphub.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/ppphub.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/ppphub.js"
         ],
         "format": "js",
         "version": "1.0.3"
@@ -458,9 +458,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/pornhub.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/pornhub.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/pornhub.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/pornhub.js"
         ],
         "format": "js",
         "version": "1.0.3"
@@ -496,9 +496,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/rou.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/rou.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/rou.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/rou.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -534,9 +534,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/taiav.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/taiav.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/taiav.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/taiav.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -572,9 +572,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/javmove.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/javmove.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/javmove.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/javmove.js"
         ],
         "format": "js",
         "version": "1.0.2"
@@ -610,9 +610,9 @@
         "vod"
       ],
       "source": {
-        "url": "https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/scripts/exporntoons.js",
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/exporntoons.js",
         "urls": [
-          "https://cdn.jsdelivr.net/gh/unifangg/kinovox-sources@main/av/scripts/exporntoons.js"
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/exporntoons.js"
         ],
         "format": "js",
         "version": "1.0.3"

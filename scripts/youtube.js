@@ -1,5 +1,5 @@
-// Ported from youtb (v1.0.3) -> Kinovox script_js (QuickJS Sandbox)
-globalThis.KinovoxVod = (function () {
+// Ported from youtb (v1.0.3) -> MioVid script_js (QuickJS Sandbox)
+globalThis.MioVidVod = (function () {
   var _yt_origHost = globalThis.Host;
   async function _yt_hostHttpRequest(input) {
     var inner = (input && input.request && typeof input.request === "object") ? input.request : (input || {});

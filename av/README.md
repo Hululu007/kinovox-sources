@@ -1,15 +1,15 @@
-# Kinovox AV 源
+# MioVid AV 源
 
 成人向点播订阅，不并入仓库根目录 `manifest.json`。
 
 ```text
-https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/manifest.json
+https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/manifest.json
 ```
 
 GitHub raw 打不开时用这个加速地址：
 
 ```text
-https://gh-proxy.org/https://raw.githubusercontent.com/unifangg/kinovox-sources/main/av/manifest.json
+https://gh-proxy.org/https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/manifest.json
 ```
 
 本地调试直接导入本目录 `manifest.json`。
@@ -27,4 +27,4 @@ AVDB、KanAV、xHamster、avtoday 已按实测页面单独写解析。其余脚�
 
 ## 显示
 
-这些站点都标记了 `meta.nsfw = true`，并且默认关闭。导入后先到 Kinovox 的「设置 -> 通用」打开 NSFW 内容开关，订阅里的 AV 站点才会显示。
+这些站点都标记了 `meta.nsfw = true`，并且默认关闭。导入后先到 MioVid 的「设置 -> 通用」打开 NSFW 内容开关，订阅里的 AV 站点才会显示。

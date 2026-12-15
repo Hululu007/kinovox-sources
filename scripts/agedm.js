@@ -1,4 +1,4 @@
-// Ported from XPTV agedm.js -> Kinovox script_js (QuickJS Sandbox)
+// Ported from XPTV agedm.js -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const API_BASE = "https://api.agedm.io/v2";
   const WEB_ORIGIN = "https://m.agedm.io";
@@ -136,7 +136,7 @@
     return resp.json();
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const filters = buildFilters();
       const data = await apiGet("/catalog", {

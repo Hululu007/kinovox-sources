@@ -1,4 +1,4 @@
-// Ported from daishu.py -> Kinovox script_js (QuickJS Sandbox)
+// Ported from daishu.py -> MioVid script_js (QuickJS Sandbox)
 (function () {
   const DEFAULT_HOST = "https://dsystv.com";
   const UA =
@@ -357,7 +357,7 @@
     return sources;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home(payload) {
       const host = getHost(payload && payload.config);
       const html = await fetchHtml(host, "/");

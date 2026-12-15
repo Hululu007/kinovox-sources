@@ -1,5 +1,5 @@
-// Ported from fiveinone (v1.1.2) -> Kinovox script_js (QuickJS Sandbox)
-globalThis.KinovoxVod = (function (_fi_origHost) {
+// Ported from fiveinone (v1.1.2) -> MioVid script_js (QuickJS Sandbox)
+globalThis.MioVidVod = (function (_fi_origHost) {
   async function _fi_hostHttpRequest(input) {
     var inner = (input && input.request && typeof input.request === "object") ? input.request : (input || {});
     var flat = {

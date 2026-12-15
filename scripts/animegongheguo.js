@@ -1,5 +1,5 @@
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
-// Ported from wexfnw (animegongheguo) -> Kinovox script_js (QuickJS Sandbox)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
+// Ported from wexfnw (animegongheguo) -> MioVid script_js (QuickJS Sandbox)
 
 (function () {
   "use strict";
@@ -402,7 +402,7 @@
     return urls;
   }
 
-  globalThis.KinovoxVod = {
+  globalThis.MioVidVod = {
     async home() {
       const channels = await loadChannels();
       const categories = buildCategories(channels);

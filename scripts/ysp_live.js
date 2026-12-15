@@ -1,5 +1,5 @@
-// Ported from yysMWjb8m (ysp 2.0.2 央视频直播) -> Kinovox script_js (live)
-/// <reference path="../sdk/kinovox-sdk.d.ts" />
+// Ported from yysMWjb8m (ysp 2.0.2 央视频直播) -> MioVid script_js (live)
+/// <reference path="../sdk/miovid-sdk.d.ts" />
 /* ================= dx150-edge-v1 加密库 (纯 JS) ================= */
 /* =====================================================================
    dx150-edge-v1 加密通道客户端 (纯 JS, 无 BigInt / 无 WebCrypto 依赖)
