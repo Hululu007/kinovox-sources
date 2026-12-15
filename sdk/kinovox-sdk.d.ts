@@ -102,6 +102,19 @@ declare global {
     platformId?: string;
     authMode?: "platform_cookie" | "login_transaction";
     transactionId?: string;
+    /**
+     * Transport channel override:
+     * - `"auto"` (default): starts on `ureq`, auto-upgrades to the platform-native TLS stack (`libcurl` / `NSURLSession` / `HttpURLConnection`) on 403/429/CF and caches host affinity for 30m.
+     * - `"native"` (or `"curl"` alias): starts directly on the platform-native TLS stack.
+     * - `"ureq"` (or `"rustls"` alias): forces pure Rust `ureq` (disables native upgrade and WebView challenge fallback).
+     */
+    channel?: "auto" | "native" | "ureq" | "curl" | "rustls";
+    /**
+     * Request header normalization preset:
+     * - `"browser"` (default): fills missing Chrome browser defaults without overwriting explicit headers.
+     * - `"raw"`: sends only caller-supplied headers.
+     */
+    headersPreset?: "browser" | "raw";
   }
 
   interface HostHttpResponse {
@@ -240,6 +253,7 @@ declare global {
       ): Promise<HostHttpResponse>;
       delete(url: string, options?: Omit<HostHttpRequestOptions, "url" | "method">): Promise<HostHttpResponse>;
       batch(requests: HostHttpRequestOptions[], concurrency?: number): Promise<HostHttpBatchItemResult[]>;
+      batch(options: { requests: HostHttpRequestOptions[]; concurrency?: number }): Promise<HostHttpBatchItemResult[]>;
     };
     html: {
       select(html: string, selector: string): DomNodeSnapshot | null;
@@ -368,6 +382,9 @@ declare global {
     };
     runtime?: {
       loadBuiltinScript(name: string): unknown;
+      inflateZlib(input: BinaryInput): number[];
+      inflateGzip(input: BinaryInput): number[];
+      decompressGzip(input: BinaryInput): number[];
     };
     makeError(code: string, message: string, context?: Record<string, unknown>): Error;
     raise(code: string, message: string, context?: Record<string, unknown>): never;
@@ -545,6 +562,14 @@ declare global {
     commentCount?: number | null;
   }
 
+  interface SdkPlayerHints {
+    hwdec?: string | null;
+    demuxerFormat?: string | null;
+    preferCodec?: string[];
+    lowLatency?: boolean | null;
+    rangeSeek?: boolean | null;
+  }
+
   interface SdkStreamDecryption {
     /** Common Encryption (MP4 CENC AES-128-CTR), passed natively to libmpv `demuxer-lavf-o=decryption_key=...`. */
     method: "cenc";
@@ -555,7 +580,8 @@ declare global {
   interface SdkMediaPlayResult {
     streams: Array<{
       label: string;
-      quality?: number | string | null;
+      /** Integer quality height in pixels (`u32`, e.g. `2160` or `1080`). Passing a string like `"1080p"` fails Rust deserialization with `PARSE_ERROR`. */
+      quality?: number | null;
       codec?: string | null;
       url?: string | null;
       videoUrl?: string | null;
@@ -566,6 +592,7 @@ declare global {
       parse?: boolean;
       ttlSec?: number | null;
       expiresAt?: number | null;
+      playerHints?: SdkPlayerHints | null;
       decryption?: SdkStreamDecryption | null;
     }>;
     subtitles?: Array<{
@@ -580,7 +607,29 @@ declare global {
       label: string;
       lang?: string | null;
       url: string;
+      headers?: Record<string, string>;
     }>;
+    skip?: SdkSkipInfo | null;
+    danmakuTracks?: SdkDanmakuTrack[];
+    renewable?: boolean;
+  }
+
+  interface SdkVodPlayShorthand {
+    url: string;
+    label?: string;
+    quality?: number | null;
+    codec?: string | null;
+    headers?: Record<string, string>;
+    header?: Record<string, string>;
+    userAgent?: string | null;
+    relay?: "auto" | "always" | "off";
+    parse?: boolean | number;
+    ttlSec?: number | null;
+    expiresAt?: number | null;
+    playerHints?: SdkPlayerHints | null;
+    decryption?: SdkStreamDecryption | null;
+    subtitles?: SdkMediaPlayResult["subtitles"];
+    audioTracks?: SdkMediaPlayResult["audioTracks"];
     skip?: SdkSkipInfo | null;
     danmakuTracks?: SdkDanmakuTrack[];
     renewable?: boolean;
@@ -622,8 +671,9 @@ declare global {
       playData: string;
       config: Record<string, unknown>;
     }):
-      | Promise<SdkMediaPlayResult>
-      | SdkMediaPlayResult;
+      | Promise<SdkMediaPlayResult | SdkVodPlayShorthand>
+      | SdkMediaPlayResult
+      | SdkVodPlayShorthand;
     proxy?(payload: {
       path: string;
       query: string;
@@ -637,7 +687,6 @@ declare global {
       keyword: string;
       year?: number | null;
       season?: number | null;
-      episode?: number | null;
       config: Record<string, unknown>;
     }):
       | Promise<{ matches: SdkDanmakuSearchMatch[] } | SdkDanmakuSearchMatch[]>
@@ -650,12 +699,261 @@ declare global {
       playUrl?: string | null;
       config: Record<string, unknown>;
     }):
-      | Promise<{ comments?: SdkTimedDanmakuComment[]; url?: string; format?: string } | SdkTimedDanmakuComment[]>
-      | { comments?: SdkTimedDanmakuComment[]; url?: string; format?: string }
-      | SdkTimedDanmakuComment[];
+      | Promise<{ comments?: SdkTimedDanmakuComment[]; url?: string; format?: string }>
+      | { comments?: SdkTimedDanmakuComment[]; url?: string; format?: string };
   }
 
   var KinovoxVod: KinovoxVodPlugin | undefined;
+
+  interface SdkLiveSubCategory {
+    id: string;
+    parentId?: string;
+    title: string;
+    icon?: string;
+    pic?: string;
+    biz?: string;
+  }
+
+  interface SdkLiveCategory {
+    id: string;
+    title: string;
+    icon?: string;
+    biz?: string;
+    subList: SdkLiveSubCategory[];
+  }
+
+  interface SdkLiveRoomItem {
+    roomId: string;
+    userId?: string;
+    title: string;
+    cover: string;
+    userName?: string;
+    userAvatar?: string;
+    online?: string | number;
+    liveState?: "0" | "1" | "2" | "3" | string;
+    areaName?: string;
+    liveType?: string;
+    url?: string;
+  }
+
+  interface SdkLiveHomeBanner {
+    id: string;
+    title: string;
+    imageUrl: string;
+    roomId?: string;
+    userId?: string;
+    url?: string;
+    room?: SdkLiveRoomItem;
+  }
+
+  interface SdkLiveHomeSection {
+    id: string;
+    title: string;
+    items: SdkLiveRoomItem[];
+    seeAll?: {
+      id: string;
+      parentId?: string;
+      title?: string;
+    };
+  }
+
+  interface SdkLiveHomeFeed {
+    schemaVersion?: number;
+    banners?: SdkLiveHomeBanner[];
+    sections: SdkLiveHomeSection[];
+  }
+
+  interface SdkLiveRoomListResult {
+    hasMore?: boolean;
+    rooms: SdkLiveRoomItem[];
+  }
+
+  interface SdkLiveRoomDetail extends SdkLiveRoomItem {
+    status?: boolean;
+    isRecord?: boolean;
+    introduction?: string;
+    danmakuData?: Record<string, unknown>;
+  }
+
+  interface SdkLivePlaybackQuality {
+    roomId?: string;
+    title: string;
+    qn: number;
+    url: string;
+    liveCodeType?: "m3u8" | "flv" | string;
+    liveType?: string;
+    userAgent?: string;
+    headers?: Record<string, string>;
+    playbackHints?: Record<string, unknown>;
+  }
+
+  interface SdkLivePlaybackLine {
+    cdn: string;
+    qualitys: SdkLivePlaybackQuality[];
+  }
+
+  interface SdkLiveState {
+    state?: "live" | "living" | "offline" | string;
+    liveState?: string;
+    isLive?: boolean;
+  }
+
+  interface SdkLiveDanmakuPlan {
+    args: Record<string, unknown>;
+    headers?: Record<string, string>;
+    transport: {
+      kind: "websocket" | "http_polling" | string;
+      url: string;
+      frameType?: "binary" | "text" | string;
+      subprotocols?: string[];
+      polling?: {
+        method?: string;
+        intervalMs?: number;
+        sendOnConnect?: boolean;
+      };
+    };
+    runtime?: {
+      driver: "plugin_js_v1" | string;
+      protocolId?: string;
+      protocolVersion?: string;
+      webSocketHeaderMode?: string;
+    };
+  }
+
+  interface SdkLiveDanmakuStepOutput {
+    writes?: Array<{
+      kind: "binary" | "text";
+      bytesBase64?: string;
+      text?: string;
+    }>;
+    timer?: {
+      mode: "heartbeat" | "off" | string;
+      intervalMs?: number;
+    } | null;
+    poll?: {
+      url?: string;
+      method?: string;
+      headers?: Record<string, string>;
+      query?: Record<string, string>;
+      bodyText?: string;
+      bodyBase64?: string;
+    } | null;
+    messages?: Array<{
+      nickname: string;
+      text: string;
+      color?: string;
+      image?: { url: string; width?: number; height?: number };
+      segments?: Array<Record<string, unknown>>;
+    }>;
+  }
+
+  interface SdkLiveSendDanmakuResult {
+    ok: boolean;
+    echo?: {
+      nickname?: string;
+      text?: string;
+      color?: string;
+    };
+  }
+
+  interface SdkLiveLoginChallenge {
+    kind: "qrcode" | string;
+    challengeId: string;
+    qrContent: string;
+    pollIntervalMs?: number;
+    expiresAt?: number;
+    hint?: string;
+  }
+
+  interface SdkLiveLoginPollResult {
+    state: "waiting" | "scanned" | "confirmed" | "expired" | "failed";
+    rawStatus?: number | null;
+    message?: string;
+  }
+
+  interface SdkLiveDeviceCredential {
+    schemaVersion: 1 | number;
+    kind: "oauth_device_code";
+    clientId: string;
+    accessToken: string;
+    refreshToken: string;
+    expireAt: number;
+  }
+
+  interface SdkLiveDeviceLoginResult {
+    state: "waiting" | "authorized" | "expired" | "denied" | "failed";
+    loginId: string;
+    userCode?: string;
+    verificationUri?: string;
+    expiresAt?: number;
+    interval?: number;
+    retryAfter?: number;
+    credential?: SdkLiveDeviceCredential;
+  }
+
+  interface SdkLiveCredentialStatus {
+    state: "valid" | "missing" | "invalid" | "expired" | "risk_control" | "unknown";
+    expireAt?: number;
+    userId?: string;
+    userName?: string;
+    clientId?: string;
+    message?: string;
+  }
+
+  /** Export onto `globalThis.KinovoxLive` inside a manifest `driver: "script_js"` (`capabilities: ["live", ...]`) extension. */
+  interface KinovoxLivePlugin {
+    readonly apiVersion?: number;
+    getCategories?(payload?: Record<string, unknown>): Promise<SdkLiveCategory[]> | SdkLiveCategory[];
+    getHomeFeed?(payload?: Record<string, unknown>): Promise<SdkLiveHomeFeed> | SdkLiveHomeFeed;
+    getRooms(payload: { id: string; parentId?: string; page: number; apiToken?: string; clientId?: string }): Promise<SdkLiveRoomListResult> | SdkLiveRoomListResult;
+    search?(payload: { keyword: string; page: number; apiToken?: string; clientId?: string }): Promise<SdkLiveRoomListResult> | SdkLiveRoomListResult;
+    getRoomDetail(payload: { roomId: string; userId?: string; apiToken?: string; clientId?: string }): Promise<SdkLiveRoomDetail> | SdkLiveRoomDetail;
+    getPlayback(payload: { roomId: string; userId?: string }): Promise<SdkLivePlaybackLine[]> | SdkLivePlaybackLine[];
+    getLiveState?(payload: { roomId: string; userId?: string; apiToken?: string; clientId?: string }): Promise<SdkLiveState> | SdkLiveState;
+    resolveShare?(payload: { shareCode: string; apiToken?: string; clientId?: string }): Promise<SdkLiveRoomDetail | null> | SdkLiveRoomDetail | null;
+    getDanmaku?(payload: { roomId: string; userId?: string }): Promise<SdkLiveDanmakuPlan> | SdkLiveDanmakuPlan;
+    createDanmakuSession?(payload: { connectionId: string; sessionId?: string; roomId?: string; args?: Record<string, unknown> }): Promise<unknown> | unknown;
+    onDanmakuOpen?(payload: { connectionId: string; sessionId?: string; args?: Record<string, unknown> }): Promise<SdkLiveDanmakuStepOutput> | SdkLiveDanmakuStepOutput;
+    onDanmakuFrame?(payload: { connectionId: string; sessionId?: string; frameType?: string; bytesBase64?: string; text?: string }): Promise<SdkLiveDanmakuStepOutput> | SdkLiveDanmakuStepOutput;
+    onDanmakuTick?(payload: { connectionId: string; sessionId?: string; reason?: string }): Promise<SdkLiveDanmakuStepOutput> | SdkLiveDanmakuStepOutput;
+    destroyDanmakuSession?(payload: { connectionId: string; sessionId?: string; reason?: string }): Promise<unknown> | unknown;
+    /** Enabled when manifest declares `live: { sendDanmaku: true }`. */
+    sendDanmaku?(payload: {
+      roomId: string;
+      userId?: string;
+      authUserId?: string;
+      apiToken?: string;
+      clientId?: string;
+      credentialKind?: string;
+      content: string;
+    }): Promise<SdkLiveSendDanmakuResult> | SdkLiveSendDanmakuResult;
+    createLoginChallenge?(payload: { transactionId: string }): Promise<SdkLiveLoginChallenge> | SdkLiveLoginChallenge;
+    pollLoginChallenge?(payload: { challengeId: string; transactionId: string }): Promise<SdkLiveLoginPollResult> | SdkLiveLoginPollResult;
+    cancelLoginChallenge?(payload: { challengeId: string }): Promise<{ ok: boolean }> | { ok: boolean };
+    startDeviceLogin?(payload: { loginId: string; clientId?: string }): Promise<SdkLiveDeviceLoginResult> | SdkLiveDeviceLoginResult;
+    pollDeviceLogin?(payload: { loginId: string }): Promise<SdkLiveDeviceLoginResult> | SdkLiveDeviceLoginResult;
+    cancelDeviceLogin?(payload: { loginId: string }): Promise<{ ok: boolean }> | { ok: boolean };
+    refreshDeviceCredential?(payload: {
+      clientId?: string;
+      refreshToken?: string;
+      credential?: SdkLiveDeviceCredential;
+    }): Promise<Partial<SdkLiveDeviceCredential> & { credential?: SdkLiveDeviceCredential }> | (Partial<SdkLiveDeviceCredential> & { credential?: SdkLiveDeviceCredential });
+    resetDeviceAuth?(): Promise<{ ok: boolean }> | { ok: boolean };
+    validateCredential?(payload: {
+      credentialAvailable?: boolean;
+      credentialKind?: string;
+      apiToken?: string;
+      clientId?: string;
+      userId?: string;
+    }): Promise<SdkLiveCredentialStatus> | SdkLiveCredentialStatus;
+    getCredentialStatus?(): Promise<SdkLiveCredentialStatus> | SdkLiveCredentialStatus;
+    setCookie?(): Promise<{ ok: boolean }> | { ok: boolean };
+    clearCookie?(): Promise<{ ok: boolean }> | { ok: boolean };
+    setCredential?(): Promise<Record<string, unknown>> | Record<string, unknown>;
+    clearCredential?(): Promise<Record<string, unknown>> | Record<string, unknown>;
+  }
+
+  var KinovoxLive: KinovoxLivePlugin | undefined;
 }
 
 export {};
