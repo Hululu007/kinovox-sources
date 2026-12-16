@@ -33,6 +33,51 @@
   ],
   "items": [
     {
+      "id": "dongpiandi-js",
+      "name": "懂片帝",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "requiredPermissions": [
+        "network:public",
+        "storage"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/scripts/dongpiandi.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/scripts/dongpiandi.js"
+        ],
+        "format": "js",
+        "version": "1.0.2",
+        "apiVersion": 1
+      },
+      "meta": {
+        "tags": [
+          "影视",
+          "高清",
+          "电影",
+          "剧集",
+          "动漫"
+        ],
+        "geoHint": "CN",
+        "nsfw": false,
+        "enabledByDefault": true
+      },
+      "rateLimit": {
+        "maxConcurrent": 6,
+        "minIntervalMs": 50
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": true
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
       "id": "hhkan0-js",
       "name": "好好看",
       "driver": "script_js",
@@ -81,51 +126,6 @@
         "searchable": true,
         "quickSearch": true,
         "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "dongpiandi-js",
-      "name": "懂片帝",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "requiredPermissions": [
-        "network:public",
-        "storage"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/scripts/dongpiandi.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/scripts/dongpiandi.js"
-        ],
-        "format": "js",
-        "version": "1.0.2",
-        "apiVersion": 1
-      },
-      "meta": {
-        "tags": [
-          "影视",
-          "高清",
-          "电影",
-          "剧集",
-          "动漫"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 6,
-        "minIntervalMs": 50
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
       },
       "playback": {
         "relay": "auto"
