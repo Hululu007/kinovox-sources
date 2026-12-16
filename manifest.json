@@ -71,7 +71,11 @@
       },
       "rateLimit": {
         "maxConcurrent": 3,
-        "minIntervalMs": 150
+        "minIntervalMs": 150,
+        "image": {
+          "maxConcurrent": 4,
+          "minIntervalMs": 120
+        }
       },
       "vod": {
         "searchable": true,
