@@ -4,6 +4,7 @@
   const UA = "okhttp/4.12.0";
   const PAGE_SIZE = 20;
 
+  // 官网 getDataInit.menu0ListMap 中的视频分类（typeMid=1）作为接口失败时的兜底
   const CATEGORIES = [
     { id: "6", name: "91传媒" },
     { id: "7", name: "精东传媒" },
@@ -116,9 +117,37 @@
     return pagedResult(mapped.items, mapped.count, page);
   }
 
+  async function fetchCategories() {
+    const data = await post("/getDataInit", { age: 31, city: "New York", name: "John" });
+    const menus = data && Array.isArray(data.menu0ListMap) ? data.menu0ListMap : [];
+    const out = [];
+    const seen = Object.create(null);
+    for (let i = 0; i < menus.length; i++) {
+      const group = menus[i];
+      if (!group || Number(group.typeMid) !== 1 || !Array.isArray(group.menu2List)) continue;
+      for (let j = 0; j < group.menu2List.length; j++) {
+        const c = group.menu2List[j];
+        if (!c || Number(c.typeMid2) !== 1) continue;
+        const id = clean(c.typeId2);
+        const name = clean(c.typeName2);
+        if (!id || !name || seen[id]) continue;
+        seen[id] = true;
+        out.push({ id: id, name: name });
+      }
+    }
+    return out;
+  }
+
   globalThis.MioVidVod = {
     async home() {
-      const categories = CATEGORIES.map(function (c) {
+      let cats = [];
+      try {
+        cats = await fetchCategories();
+      } catch (e) {
+        cats = [];
+      }
+      if (!cats.length) cats = CATEGORIES;
+      const categories = cats.map(function (c) {
         return { id: c.id, name: c.name, filters: [] };
       });
       let featured = [];
@@ -130,7 +159,7 @@
             content: "",
             languageType: "CN",
             pageNumber: 1,
-            typeId: CATEGORIES[0].id,
+            typeId: cats[0].id,
             typeMid: 1,
           },
           1
