@@ -223,6 +223,44 @@
       }
     },
     {
+      "id": "xiongmao",
+      "name": "熊猫视频",
+      "driver": "script_js",
+      "capabilities": [
+        "vod"
+      ],
+      "source": {
+        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/xiongmao.js",
+        "urls": [
+          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/xiongmao.js"
+        ],
+        "format": "js",
+        "version": "1.0.0"
+      },
+      "meta": {
+        "tags": [
+          "AV",
+          "XPTV",
+          "NSFW"
+        ],
+        "geoHint": "GLOBAL",
+        "nsfw": true,
+        "enabledByDefault": false
+      },
+      "rateLimit": {
+        "maxConcurrent": 2,
+        "minIntervalMs": 250
+      },
+      "vod": {
+        "searchable": true,
+        "quickSearch": true,
+        "filterable": false
+      },
+      "playback": {
+        "relay": "auto"
+      }
+    },
+    {
       "id": "hkdoll",
       "name": "玩偶姐姐",
       "driver": "script_js",
