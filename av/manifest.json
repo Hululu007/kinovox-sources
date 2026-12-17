@@ -147,44 +147,6 @@
       }
     },
     {
-      "id": "avdb",
-      "name": "AVDB",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/av/scripts/avdb.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/avdb.js"
-        ],
-        "format": "js",
-        "version": "1.0.4"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "XPTV",
-          "NSFW"
-        ],
-        "geoHint": "GLOBAL",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 250
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "kanav",
       "name": "KanAV",
       "driver": "script_js",
@@ -971,39 +933,6 @@
       }
     },
     {
-      "id": "lsb",
-      "name": "lsb资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://apilsbzy1.com/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "baihuazy",
       "name": "百花资源",
       "driver": "cms",
@@ -1012,39 +941,6 @@
       ],
       "source": {
         "url": "https://bhziyuan.com/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "souav",
-      "name": "搜AV资源",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://souavzy.net/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
@@ -1312,39 +1208,6 @@
       ],
       "source": {
         "url": "https://api.heiapi.cc/api.php/provide/vod/?ac=list"
-      },
-      "meta": {
-        "tags": [
-          "AV",
-          "CMS",
-          "NSFW"
-        ],
-        "geoHint": "CN",
-        "nsfw": true,
-        "enabledByDefault": false
-      },
-      "rateLimit": {
-        "maxConcurrent": 2,
-        "minIntervalMs": 200
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": false
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
-      "id": "ckbaihuo",
-      "name": "ck百货",
-      "driver": "cms",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://ckbh1.xyz/api.php/provide/vod/?ac=list"
       },
       "meta": {
         "tags": [
