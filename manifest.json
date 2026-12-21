@@ -180,48 +180,6 @@
       }
     },
     {
-      "id": "kanju47-js",
-      "name": "看剧AI",
-      "driver": "script_js",
-      "capabilities": [
-        "vod"
-      ],
-      "source": {
-        "url": "https://raw.githubusercontent.com/qqgg88/miovid-sources/main/scripts/kanju47.js",
-        "urls": [
-          "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/scripts/kanju47.js"
-        ],
-        "format": "js",
-        "version": "1.0.1"
-      },
-      "meta": {
-        "tags": [
-          "电影",
-          "剧集",
-          "动漫",
-          "综艺",
-          "短剧",
-          "筛选",
-          "原生态JS"
-        ],
-        "geoHint": "CN",
-        "nsfw": false,
-        "enabledByDefault": true
-      },
-      "rateLimit": {
-        "maxConcurrent": 5,
-        "minIntervalMs": 50
-      },
-      "vod": {
-        "searchable": true,
-        "quickSearch": true,
-        "filterable": true
-      },
-      "playback": {
-        "relay": "auto"
-      }
-    },
-    {
       "id": "rebo-js",
       "name": "热播影视",
       "driver": "script_js",
