@@ -312,7 +312,7 @@
           "https://cdn.jsdelivr.net/gh/qqgg88/miovid-sources@main/av/scripts/chengguo.js"
         ],
         "format": "js",
-        "version": "1.0.0"
+        "version": "1.0.1"
       },
       "meta": {
         "tags": [
@@ -324,6 +324,9 @@
         "geoHint": "GLOBAL",
         "nsfw": true,
         "enabledByDefault": false
+      },
+      "network": {
+        "timeoutMs": 20000
       },
       "rateLimit": {
         "maxConcurrent": 2,

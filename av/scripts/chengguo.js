@@ -1,7 +1,11 @@
 // Ported from 橙果短剧 (https://chengguodj.com) -> MioVid script_js
 (function () {
   const SITE = "https://chengguodj.com";
-  const API_BASE = "https://api2.chengguodj.com";
+  const API_BASES = [
+    "https://api.chengguodj.com",
+    "https://api2.chengguodj.com",
+  ];
+  let activeApiBase = API_BASES[0];
   const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
   const API_KEY = "2acf7e91e9864673";
   const API_IV = "1c29882d3ddfcfd6";
@@ -9,9 +13,8 @@
   const FALLBACK_CHANNELS = [
     { id: "yuanchuang", name: "橙果原创" },
     { id: "aiduanju", name: "AI短剧" },
-    { id: "zhenren", name: "真人短剧" },
-    { id: "mogai", name: "AI魔改" },
     { id: "manju", name: "AI漫剧" },
+    { id: "mogai", name: "AI魔改" },
   ];
 
   function clean(s) {
@@ -28,16 +31,32 @@
     };
   }
 
+  function candidateBases() {
+    const out = [activeApiBase];
+    for (let i = 0; i < API_BASES.length; i++) {
+      if (API_BASES[i] !== activeApiBase) out.push(API_BASES[i]);
+    }
+    return out;
+  }
+
+  function isBusinessError(err) {
+    return !!(err && err.__chengguoBusinessError);
+  }
+
   function unwrapInner(parsed, path) {
     if (parsed && typeof parsed.success === "boolean") {
       if (!parsed.success) {
         const err = parsed.error || {};
-        Host.raise("UPSTREAM_ERROR", "chengguo api error: " + clean(err.message || parsed.message || path));
+        const e = new Error("chengguo api error: " + clean(err.message || parsed.message || path));
+        e.__chengguoBusinessError = true;
+        throw e;
       }
       return parsed.data || {};
     }
     if (parsed && parsed.errcode != null && Number(parsed.errcode) !== 0) {
-      Host.raise("UPSTREAM_ERROR", "chengguo api error: " + clean(parsed.message || parsed.msg || parsed.errcode));
+      const e = new Error("chengguo api error: " + clean(parsed.message || parsed.msg || parsed.errcode));
+      e.__chengguoBusinessError = true;
+      throw e;
     }
     return parsed || {};
   }
@@ -57,45 +76,86 @@
         outputEncoding: "utf8",
       });
     } catch (e) {
-      Host.raise("PARSE_ERROR", "chengguo decrypt failed: " + path);
+      throw new Error("chengguo decrypt failed: " + path);
     }
     let parsed;
     try {
       parsed = JSON.parse(plain);
     } catch (e) {
-      Host.raise("PARSE_ERROR", "chengguo invalid decrypted json: " + path);
+      throw new Error("chengguo invalid decrypted json: " + path);
     }
     return unwrapInner(parsed, path);
   }
 
   async function apiPost(path, body) {
-    const res = await Host.http.post(API_BASE + path, JSON.stringify(body || {}), {
-      headers: headerObj(),
-      timeout: 20,
-    });
-    if (!res || !res.ok) {
-      Host.raise("UPSTREAM_ERROR", "chengguo HTTP " + (res ? res.status : 0) + " " + path);
+    const bases = candidateBases();
+    const payload = JSON.stringify(body || {});
+    let lastErr = null;
+    for (let i = 0; i < bases.length; i++) {
+      const base = bases[i];
+      try {
+        const res = await Host.http.post(base + path, payload, {
+          headers: headerObj(),
+          timeout: 8,
+        });
+        if (!res || !res.ok) {
+          const status = res ? res.status : 0;
+          if (status === 422) {
+            let msg = "HTTP 422 " + path;
+            try {
+              const raw422 = res.json();
+              if (raw422 && typeof raw422.data === "string") {
+                decryptEnvelope(raw422.data, path);
+              } else if (raw422) {
+                unwrapInner(raw422, path);
+              }
+            } catch (bizErr) {
+              if (isBusinessError(bizErr)) throw bizErr;
+              if (bizErr && bizErr.message) msg = bizErr.message;
+            }
+            const err422 = new Error("chengguo " + msg);
+            err422.__chengguoBusinessError = true;
+            throw err422;
+          }
+          throw new Error("chengguo HTTP " + status + " " + path);
+        }
+        let raw;
+        try {
+          raw = res.json();
+        } catch (e) {
+          throw new Error("chengguo invalid json: " + path);
+        }
+        const data =
+          raw && typeof raw.data === "string"
+            ? decryptEnvelope(raw.data, path)
+            : unwrapInner(raw, path);
+        activeApiBase = base;
+        return data;
+      } catch (err) {
+        if (isBusinessError(err)) {
+          Host.raise("UPSTREAM_ERROR", err.message);
+        }
+        lastErr = err;
+      }
     }
-    let raw;
-    try {
-      raw = res.json();
-    } catch (e) {
-      Host.raise("PARSE_ERROR", "chengguo invalid json: " + path);
-    }
-    if (raw && typeof raw.data === "string") {
-      return decryptEnvelope(raw.data, path);
-    }
-    return unwrapInner(raw, path);
+    const msg = lastErr && lastErr.message ? lastErr.message : "request failed: " + path;
+    Host.raise(msg.indexOf("decrypt") >= 0 || msg.indexOf("json") >= 0 ? "PARSE_ERROR" : "UPSTREAM_ERROR", msg);
   }
 
   function coverUrl(cover) {
     let url = "";
-    if (typeof cover === "string") url = cover;
-    else if (cover && typeof cover === "object") url = cover.url || cover.cover || "";
+    let encrypted = true;
+    if (typeof cover === "string") {
+      url = cover;
+    } else if (cover && typeof cover === "object") {
+      url = cover.url || cover.cover || "";
+      if (cover.encrypted === false) encrypted = false;
+    }
     url = clean(url);
     if (!url) return null;
     if (url.indexOf("//") === 0) url = "https:" + url;
     if (!/^https?:\/\//i.test(url)) return url;
+    if (!encrypted) return url;
     const pathPart = url.split("?")[0].split("#")[0];
     const m = /\.([a-zA-Z0-9]+)$/.exec(pathPart);
     let ext = m ? m[1].toLowerCase() : "jpg";
@@ -171,19 +231,29 @@
 
   globalThis.MioVidVod = {
     async home() {
-      let chs = [];
-      try {
-        chs = await fetchChannels();
-      } catch (e) {
-        chs = [];
+      let chErr = null;
+      let homeErr = null;
+      const results = await Promise.all([
+        fetchChannels().catch(function (e) {
+          chErr = e;
+          return [];
+        }),
+        apiPost("/api/v1/home", {}).catch(function (e) {
+          homeErr = e;
+          return null;
+        }),
+      ]);
+      let chs = results[0];
+      const data = results[1];
+      if (chErr && homeErr) {
+        throw homeErr;
       }
-      if (!chs.length) chs = FALLBACK_CHANNELS;
+      if (!chs || !chs.length) chs = FALLBACK_CHANNELS;
       const categories = chs.map(function (c) {
         return { id: c.id, name: c.name, filters: [] };
       });
-      let featured = [];
-      try {
-        const data = await apiPost("/api/v1/home", {});
+      const featured = [];
+      if (data) {
         const groups = [data.featured, data.hot, data.freshest];
         for (let i = 0; i < groups.length && featured.length < 20; i++) {
           const g = groups[i];
@@ -195,17 +265,17 @@
             }
           }
         }
-      } catch (e) {
-        featured = [];
       }
       return { categories: categories, featured: featured };
     },
 
     async category(payload) {
-      const channel = clean(payload && payload.categoryId) || FALLBACK_CHANNELS[1].id;
+      let channel = clean(payload && payload.categoryId) || FALLBACK_CHANNELS[0].id;
+      if (channel === "zhenren") channel = "aiduanju";
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       const data = await apiPost("/api/v1/channels/" + encodeURIComponent(channel) + "?page=" + page, {});
-      const items = mapList(data && data.items);
+      const list = (data && (data.items || data.dramas || data.list)) || [];
+      const items = mapList(list);
       const pg = (data && data.pagination) || {};
       const totalPages = parseInt(pg.total_pages, 10) || 0;
       return {
@@ -221,13 +291,19 @@
       const page = Math.max(1, parseInt((payload && payload.page) || 1, 10) || 1);
       if (!keyword) return { items: [], page: page, totalPages: 0, hasMore: false };
       const data = await apiPost("/api/v1/search?q=" + encodeURIComponent(keyword) + "&page=" + page, {});
-      const items = mapList(data && data.dramas);
+      const rawDramas =
+        data && Array.isArray(data.dramas)
+          ? data.dramas
+          : data && data.dramas && Array.isArray(data.dramas.items)
+            ? data.dramas.items
+            : (data && (data.items || data.list)) || [];
+      const items = mapList(rawDramas);
       const pg = (data && data.pagination) || {};
       return {
         items: items,
         page: page,
         totalPages: null,
-        hasMore: !!pg.dramas_has_more,
+        hasMore: !!(pg.dramas_has_more || pg.has_more),
       };
     },
 
@@ -298,23 +374,33 @@
         {}
       );
       const media = (data && data.media) || {};
-      let streamUrl = clean(media.source_url || media.h265_url);
-      if (!streamUrl || !/^https?:\/\//i.test(streamUrl)) {
+      const primaryUrl = clean(media.source_url);
+      const h265Url = clean(media.h265_url);
+      const headers = {
+        "Referer": SITE + "/",
+        "Origin": SITE,
+      };
+      const streams = [];
+      if (primaryUrl && /^https?:\/\//i.test(primaryUrl)) {
+        streams.push({
+          label: "HLS",
+          url: primaryUrl,
+          userAgent: UA,
+          headers: headers,
+        });
+      }
+      if (h265Url && /^https?:\/\//i.test(h265Url) && h265Url !== primaryUrl) {
+        streams.push({
+          label: "H265",
+          url: h265Url,
+          userAgent: UA,
+          headers: headers,
+        });
+      }
+      if (!streams.length) {
         Host.raise("NO_STREAM", "chengguo: no playable url for " + id + " ep" + ep);
       }
-      return {
-        streams: [
-          {
-            label: "HLS",
-            url: streamUrl,
-            userAgent: UA,
-            headers: {
-              "Referer": SITE + "/",
-              "Origin": SITE,
-            },
-          },
-        ],
-      };
+      return { streams: streams };
     },
   };
 })();
